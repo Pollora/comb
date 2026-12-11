@@ -41,6 +41,9 @@ final class EmbedsModule implements Module
 
     /**
      * Answers an `/embed/` page with a 404: the embed template does not ask whether the post may be embedded.
+     *
+     * The canonical redirect is turned off for that request: on a 404 it would guess the post from the `name` or `p`
+     * of the embed URL and send a 301 to it, so the embed page would still answer.
      */
     public static function notFound(): void
     {
@@ -53,5 +56,6 @@ final class EmbedsModule implements Module
         $wp_query->set_404();
         status_header(404);
         nocache_headers();
+        add_filter('redirect_canonical', '__return_false');
     }
 }

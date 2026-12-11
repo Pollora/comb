@@ -140,14 +140,16 @@ it('answers an embed page with a 404, and nothing else', function (): void {
     $GLOBALS['wp_query'] = new WP_Query(embed: false);
     EmbedsModule::notFound();
 
-    expect(Wp::$status)->toBeNull();
+    expect(Wp::$status)->toBeNull()
+        ->and(Wp::$calls)->toBe([]);
 
     $GLOBALS['wp_query'] = $query = new WP_Query(embed: true);
     EmbedsModule::notFound();
 
     expect($query->is_404)->toBeTrue()
         ->and(Wp::$status)->toBe(404)
-        ->and(Wp::$noCache)->toBeTrue();
+        ->and(Wp::$noCache)->toBeTrue()
+        ->and(Wp::$calls)->toBe([['add_filter', 'redirect_canonical', '__return_false', 10, 1]]);
 });
 
 it('turns pings off in every direction by default, without touching XML-RPC', function (): void {

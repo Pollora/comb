@@ -93,6 +93,34 @@ it('stops the site from being embedded, and keeps the proxy route', function ():
     wp_delete_post($post, true);
 });
 
+it('answers an embed page with a 404 that no canonical redirect turns into the post', function (): void {
+    $structure = (string) get_option('permalink_structure');
+    usePermalinks('/%postname%/');
+    $post = wp_insert_post(['post_title' => 'Embed me', 'post_name' => 'embed-me', 'post_status' => 'publish']);
+    $wp = $GLOBALS['wp'];
+    assert($wp instanceof WP);
+    $url = home_url('/embed-me/embed/');
+
+    try {
+        // Control: without the module, the embed page answers.
+        $wp->main(['name' => 'embed-me', 'embed' => 'true']);
+        expect(is_embed())->toBeTrue();
+
+        $this->hooks = enable(new EmbedsModule);
+        $wp->main(['name' => 'embed-me', 'embed' => 'true']);
+
+        expect(is_404())->toBeTrue()
+            ->and(redirect_canonical($url, false))->toBeNull();
+
+        // Control: WordPress itself would send the 404 to the post.
+        remove_filter('redirect_canonical', '__return_false');
+        expect(redirect_canonical($url, false))->toBe(get_permalink($post));
+    } finally {
+        wp_delete_post($post, true);
+        usePermalinks($structure);
+    }
+});
+
 it('closes pings, drops the trackback rules and keeps XML-RPC methods', function (): void {
     $structure = (string) get_option('permalink_structure');
     $post = wp_insert_post(['post_title' => 'Ping', 'post_status' => 'publish', 'ping_status' => 'open']);
