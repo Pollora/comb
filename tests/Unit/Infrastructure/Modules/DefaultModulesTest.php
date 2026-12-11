@@ -1,0 +1,281 @@
+<?php
+
+declare(strict_types=1);
+
+use Pollora\Comb\Application\Module;
+use Pollora\Comb\Domain\Module\ModuleKey;
+use Pollora\Comb\Domain\Settings\ModuleSettings;
+use Pollora\Comb\Infrastructure\WordPress\DefaultModules;
+use Pollora\Comb\Infrastructure\WordPress\Modules\CommentsModule;
+use Pollora\Comb\Infrastructure\WordPress\Modules\EmbedsModule;
+use Pollora\Comb\Infrastructure\WordPress\Modules\EmojiModule;
+use Pollora\Comb\Infrastructure\WordPress\Modules\FeedsModule;
+use Pollora\Comb\Infrastructure\WordPress\Modules\HeadLinksModule;
+use Pollora\Comb\Infrastructure\WordPress\Modules\NiceSearchModule;
+use Pollora\Comb\Infrastructure\WordPress\Modules\PingsModule;
+use Pollora\Comb\Infrastructure\WordPress\Modules\RandomContentModule;
+use Pollora\Comb\Infrastructure\WordPress\Modules\SelfPingsModule;
+use Pollora\Comb\Tests\Support\RecordingHooks;
+use Pollora\Comb\Tests\Support\Wp;
+
+/*
+ * What each module asks of the hook system. The priorities matter: a removal at another priority than the one core
+ * used removes nothing. The integration suite checks the effect on a real WordPress.
+ */
+
+function registered(object $module, ?ModuleSettings $settings = null): RecordingHooks
+{
+    assert($module instanceof Module);
+    $hooks = new RecordingHooks;
+    $module->register($hooks, $settings ?? ModuleSettings::defaults($module->key())->switched(true));
+
+    return $hooks;
+}
+
+it('implements one module per key, each once', function (): void {
+    $keys = array_map(static fn (Module $module): ModuleKey => $module->key(), DefaultModules::all());
+
+    expect($keys)->toBe(ModuleKey::cases());
+});
+
+it('supports the random content redirect only where WordPress has it', function (): void {
+    expect((new RandomContentModule)->isSupported())->toBe(function_exists('wp_is_random_content_redirect_enabled'))
+        ->and((new HeadLinksModule)->isSupported())->toBeTrue();
+});
+
+it('turns the random content redirect off, whoever else filters it', function (): void {
+    $hooks = registered(new RandomContentModule);
+
+    expect($hooks->added('wp_enable_random_content_redirect'))->toBe('__return_false')
+        ->and($hooks->priority('wp_enable_random_content_redirect'))->toBe(PHP_INT_MAX);
+});
+
+it('removes the head links and headers, and leaves X-Pingback to Hornet', function (): void {
+    $hooks = registered(new HeadLinksModule);
+
+    expect($hooks->removals())->toBe([
+        'wp_head wp_shortlink_wp_head 10',
+        'template_redirect wp_shortlink_header 11',
+        'wp_head rest_output_link_wp_head 10',
+        'template_redirect rest_output_link_header 11',
+        'wp_head feed_links_extra 3',
+    ])
+        ->and($hooks->added('feed_links_show_comments_feed'))->toBe('__return_false')
+        ->and($hooks->added('x_redirect_by'))->toBe('__return_false')
+        ->and($hooks->added('wp_headers'))->toBeNull()
+        ->and($hooks->added('xmlrpc_methods'))->toBeNull();
+});
+
+it('removes the emoji script and styles from the site only, by default', function (): void {
+    $hooks = registered(new EmojiModule);
+
+    expect($hooks->removals())->toBe([
+        'wp_head print_emoji_detection_script 7',
+        'wp_enqueue_scripts wp_enqueue_emoji_styles 10',
+        'wp_print_styles print_emoji_styles 10',
+        'embed_head print_emoji_detection_script 10',
+        'enqueue_embed_scripts wp_enqueue_emoji_styles 10',
+    ])
+        ->and($hooks->added('emoji_svg_url'))->toBe('__return_false')
+        ->and($hooks->added('tiny_mce_plugins'))->toBeNull();
+});
+
+it('removes them from the administration on demand', function (): void {
+    $hooks = registered(new EmojiModule, new ModuleSettings(ModuleKey::Emoji, true, ['front' => false, 'admin' => true]));
+
+    expect($hooks->removals())->toBe([
+        'admin_print_scripts print_emoji_detection_script 10',
+        'admin_enqueue_scripts wp_enqueue_emoji_styles 10',
+        'admin_print_styles print_emoji_styles 10',
+    ]);
+
+    $plugins = $hooks->added('tiny_mce_plugins');
+    assert(is_callable($plugins));
+
+    expect($plugins(['wplink', 'wpemoji', 'lists']))->toBe(['wplink', 'lists'])
+        ->and($plugins('not a list'))->toBe('not a list');
+});
+
+it('drops the links to the site from the pings, by reference', function (): void {
+    Wp::$home = 'https://example.test';
+    $hooks = registered(new SelfPingsModule);
+    $callback = $hooks->added('pre_ping');
+    assert($callback instanceof Closure);
+
+    $links = ['https://example.test/hello/', 'https://other.test/', 'https://example.test.evil.test/'];
+    $callback($links);
+
+    expect($links)->toBe(['https://other.test/', 'https://example.test.evil.test/']);
+});
+
+it('removes the feed templates and links', function (): void {
+    $hooks = registered(new FeedsModule);
+
+    expect($hooks->removals())->toBe([
+        'do_feed_rdf do_feed_rdf 10',
+        'do_feed_rss do_feed_rss 10',
+        'do_feed_rss2 do_feed_rss2 10',
+        'do_feed_atom do_feed_atom 10',
+        'wp_head feed_links 2',
+        'wp_head feed_links_extra 3',
+    ])
+        ->and($hooks->added('feed_links_show_posts_feed'))->toBe('__return_false')
+        ->and($hooks->added('feed_links_show_comments_feed'))->toBe('__return_false');
+});
+
+it('stops the site from being embedded, and keeps the consumer side', function (): void {
+    $hooks = registered(new EmbedsModule);
+
+    expect($hooks->removals())->toBe([
+        'wp_head wp_oembed_add_discovery_links 4',
+        'wp_head wp_oembed_add_discovery_links 10',
+        'wp_head wp_oembed_add_host_js 10',
+        'embed_oembed_html wp_maybe_enqueue_oembed_host_js 10',
+    ])
+        ->and($hooks->added('is_post_embeddable'))->toBe('__return_false')
+        ->and($hooks->removals())->not()->toContain('rest_api_init wp_oembed_register_route 10');
+});
+
+it('answers an embed page with a 404, and nothing else', function (): void {
+    $GLOBALS['wp_query'] = new WP_Query(embed: false);
+    EmbedsModule::notFound();
+
+    expect(Wp::$status)->toBeNull();
+
+    $GLOBALS['wp_query'] = $query = new WP_Query(embed: true);
+    EmbedsModule::notFound();
+
+    expect($query->is_404)->toBeTrue()
+        ->and(Wp::$status)->toBe(404)
+        ->and(Wp::$noCache)->toBeTrue();
+});
+
+it('turns pings off in every direction by default, without touching XML-RPC', function (): void {
+    $hooks = registered(new PingsModule);
+
+    expect($hooks->removals())->toBe([
+        'do_all_pings do_all_pingbacks 10',
+        'do_all_pings do_all_trackbacks 10',
+        'do_all_pings generic_ping 10',
+        'do_all_pings do_all_enclosures 10',
+    ])
+        ->and($hooks->added('pings_open'))->toBe('__return_false')
+        ->and($hooks->added('xmlrpc_methods'))->toBeNull();
+
+    $rules = $hooks->added('rewrite_rules_array');
+    assert(is_callable($rules));
+
+    expect($rules(['(.+)/trackback/?$' => 'index.php?name=$matches[1]&tb=1', '(.+)/?$' => 'index.php?name=$matches[1]', 'x' => 3]))
+        ->toBe(['(.+)/?$' => 'index.php?name=$matches[1]', 'x' => 3])
+        ->and($rules('not rules'))->toBe('not rules');
+});
+
+it('turns only the chosen pings off', function (): void {
+    $hooks = registered(new PingsModule, new ModuleSettings(ModuleKey::Pings, true, ['outgoing' => false, 'incoming' => false, 'enclosures' => true]));
+
+    expect($hooks->removals())->toBe(['do_all_pings do_all_enclosures 10'])
+        ->and($hooks->added('pings_open'))->toBeNull();
+});
+
+it('closes comments except on the content types it keeps', function (): void {
+    Wp::$posts = [1 => 'post', 2 => 'product'];
+    $hooks = registered(new CommentsModule);
+    $close = $hooks->added('comments_open');
+    assert(is_callable($close));
+
+    expect($close(true, 1))->toBeFalse()
+        ->and($close(true, 2))->toBeTrue()
+        ->and($close(false, 2))->toBeFalse()
+        ->and($close(true, new WP_Post(3, 'product')))->toBeTrue()
+        ->and($close(true, '2'))->toBeTrue()
+        ->and($close(true, null))->toBeFalse()
+        ->and($close(true, 99))->toBeFalse()
+        ->and($hooks->priority('comments_open'))->toBe(PHP_INT_MAX)
+        ->and($hooks->added('pings_open'))->toBe($close);
+});
+
+it('closes comments everywhere when nothing is kept', function (): void {
+    Wp::$posts = [2 => 'product'];
+
+    expect(CommentsModule::isKept(2, []))->toBeFalse();
+});
+
+it('takes comments out of the administration', function (): void {
+    Wp::$postTypes = ['post', 'page', 'product'];
+    $hooks = registered(new CommentsModule);
+
+    foreach (['init', 'admin_menu', 'wp_dashboard_setup', 'widgets_init'] as $hook) {
+        $callback = $hooks->added($hook);
+        assert(is_callable($callback));
+        $callback();
+    }
+
+    $bar = new WP_Admin_Bar;
+    $node = $hooks->added('admin_bar_menu');
+    assert(is_callable($node));
+    $node($bar);
+    $node('not a bar');
+
+    expect(Wp::$removedSupport)->toBe([['post', 'comments'], ['post', 'trackbacks'], ['page', 'comments'], ['page', 'trackbacks']])
+        ->and(Wp::$removed)->toBe(['menu:edit-comments.php', 'meta_box:dashboard_recent_comments:dashboard:normal', 'widget:WP_Widget_Recent_Comments'])
+        ->and($bar->removed)->toBe(['comments']);
+});
+
+it('only closes, or only hides, on demand', function (): void {
+    $closeOnly = registered(new CommentsModule, new ModuleSettings(ModuleKey::Comments, true, ['close' => true, 'hide_ui' => false, 'keep' => []]));
+    $hideOnly = registered(new CommentsModule, new ModuleSettings(ModuleKey::Comments, true, ['close' => false, 'hide_ui' => true, 'keep' => []]));
+
+    expect($closeOnly->added('admin_menu'))->toBeNull()
+        ->and($hideOnly->added('comments_open'))->toBeNull();
+});
+
+it('moves a plain search to its pretty URL', function (): void {
+    $hooks = registered(new NiceSearchModule);
+    $GLOBALS['wp_rewrite'] = new WP_Rewrite;
+    Wp::$search = true;
+    $_SERVER['REQUEST_URI'] = '/?s=terms';
+
+    expect($hooks->priority('template_redirect'))->toBe(1)
+        ->and(NiceSearchModule::target())->toBe('https://example.test/search/terms/');
+
+    NiceSearchModule::redirect();
+
+    expect(Wp::$redirect)->toBe('301 https://example.test/search/terms/ Comb');
+});
+
+it('leaves the other requests where they are', function (string $uri, bool $search, bool $admin, ?WP_Rewrite $rewrite): void {
+    $GLOBALS['wp_rewrite'] = $rewrite;
+    Wp::$search = $search;
+    Wp::$admin = $admin;
+    $_SERVER['REQUEST_URI'] = $uri;
+
+    NiceSearchModule::redirect();
+
+    expect(NiceSearchModule::target())->toBeNull()
+        ->and(Wp::$redirect)->toBeNull();
+})->with([
+    'not a search' => ['/?s=terms', false, false, new WP_Rewrite],
+    'in the administration' => ['/?s=terms', true, true, new WP_Rewrite],
+    'no rewrite rules' => ['/?s=terms', true, false, null],
+    'plain permalinks' => ['/?s=terms', true, false, new WP_Rewrite('search', '')],
+    'already pretty' => ['/search/terms/', true, false, new WP_Rewrite],
+    'narrowed' => ['/?s=terms&post_type=product', true, false, new WP_Rewrite],
+]);
+
+it('reads a request URI that is not a string as none', function (): void {
+    $GLOBALS['wp_rewrite'] = new WP_Rewrite;
+    Wp::$search = true;
+    $_SERVER['REQUEST_URI'] = ['not', 'a', 'string'];
+
+    expect(NiceSearchModule::target())->toBeNull();
+});
+
+it('tells Yoast SEO the pretty search URL', function (): void {
+    $GLOBALS['wp_rewrite'] = new WP_Rewrite('recherche');
+
+    expect(NiceSearchModule::searchUrlTemplate())->toBe('https://example.test/recherche/{search_term_string}');
+
+    $GLOBALS['wp_rewrite'] = null;
+
+    expect(NiceSearchModule::searchUrlTemplate())->toBe('https://example.test/search/{search_term_string}');
+});

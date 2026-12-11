@@ -1,0 +1,253 @@
+<?php
+
+declare(strict_types=1);
+
+/*
+ * Doubles of the WordPress functions and classes the adapters call, for the unit suite. Their state is in Wp.
+ */
+
+namespace {
+    use Pollora\Comb\Tests\Support\Wp;
+
+    function add_action(string $hook, callable $callback, int $priority = 10, int $acceptedArgs = 1): true
+    {
+        Wp::$calls[] = ['add_action', $hook, $callback, $priority, $acceptedArgs];
+
+        return true;
+    }
+
+    function add_filter(string $hook, callable $callback, int $priority = 10, int $acceptedArgs = 1): true
+    {
+        Wp::$calls[] = ['add_filter', $hook, $callback, $priority, $acceptedArgs];
+
+        return true;
+    }
+
+    function remove_action(string $hook, callable|string $callback, int $priority = 10): bool
+    {
+        Wp::$calls[] = ['remove_action', $hook, $callback, $priority];
+
+        return true;
+    }
+
+    function remove_filter(string $hook, callable|string $callback, int $priority = 10): bool
+    {
+        Wp::$calls[] = ['remove_filter', $hook, $callback, $priority];
+
+        return true;
+    }
+
+    function did_action(string $hook): int
+    {
+        return Wp::$did[$hook] ?? 0;
+    }
+
+    function __return_false(): bool
+    {
+        return false;
+    }
+
+    function get_option(string $name, mixed $default = false): mixed
+    {
+        return array_key_exists($name, Wp::$options) ? Wp::$options[$name] : $default;
+    }
+
+    function update_option(string $name, mixed $value, ?bool $autoload = null): bool
+    {
+        Wp::$options[$name] = $value;
+        Wp::$autoload[$name] = $autoload === true;
+
+        return true;
+    }
+
+    function flush_rewrite_rules(bool $hard = true): void
+    {
+        Wp::$flushes++;
+    }
+
+    function home_url(string $path = ''): string
+    {
+        return Wp::$home.$path;
+    }
+
+    function get_current_blog_id(): int
+    {
+        return Wp::$blogId;
+    }
+
+    function get_post_type(int|WP_Post|null $post = null): string|false
+    {
+        if ($post instanceof WP_Post) {
+            return $post->post_type;
+        }
+
+        return Wp::$posts[(int) $post] ?? false;
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    function get_post_types(): array
+    {
+        return array_combine(Wp::$postTypes, Wp::$postTypes);
+    }
+
+    function remove_post_type_support(string $type, string $feature): void
+    {
+        Wp::$removedSupport[] = [$type, $feature];
+    }
+
+    function remove_menu_page(string $slug): false
+    {
+        Wp::$removed[] = 'menu:'.$slug;
+
+        return false;
+    }
+
+    function remove_meta_box(string $id, string $screen, string $context): void
+    {
+        Wp::$removed[] = 'meta_box:'.$id.':'.$screen.':'.$context;
+    }
+
+    function unregister_widget(string $widget): void
+    {
+        Wp::$removed[] = 'widget:'.$widget;
+    }
+
+    function esc_html(string $text): string
+    {
+        return htmlspecialchars($text, ENT_QUOTES);
+    }
+
+    function is_admin(): bool
+    {
+        return Wp::$admin;
+    }
+
+    function is_search(): bool
+    {
+        return Wp::$search;
+    }
+
+    function get_search_link(): string
+    {
+        return Wp::$home.'/search/terms/';
+    }
+
+    function wp_safe_redirect(string $location, int $status = 302, string $by = 'WordPress'): bool
+    {
+        Wp::$redirect = $status.' '.$location.' '.$by;
+
+        return false;
+    }
+
+    function status_header(int $code): void
+    {
+        Wp::$status = $code;
+    }
+
+    function nocache_headers(): void
+    {
+        Wp::$noCache = true;
+    }
+
+    function config(string $key): mixed
+    {
+        if (Wp::$configThrows) {
+            throw new RuntimeException('No application.');
+        }
+
+        return $key === 'pollora.comb' ? Wp::$config : null;
+    }
+
+    class WP_Post
+    {
+        public function __construct(public int $ID = 1, public string $post_type = 'post') {}
+    }
+
+    class WP_Admin_Bar
+    {
+        /** @var list<string> */
+        public array $removed = [];
+
+        public function remove_node(string $id): void
+        {
+            $this->removed[] = $id;
+        }
+    }
+
+    class WP_Query
+    {
+        public bool $is_404 = false;
+
+        public function __construct(public bool $embed = false) {}
+
+        public function is_embed(): bool
+        {
+            return $this->embed;
+        }
+
+        public function set_404(): void
+        {
+            $this->embed = false;
+            $this->is_404 = true;
+        }
+    }
+
+    class WP_Rewrite
+    {
+        public function __construct(public string $search_base = 'search', public string $permastruct = 'search/%search%') {}
+
+        public function get_search_permastruct(): string
+        {
+            return $this->permastruct;
+        }
+    }
+
+    class WP_CLI
+    {
+        /** @var list<string> */
+        public static array $out = [];
+
+        /** @var array<string, mixed> */
+        public static array $commands = [];
+
+        public static function reset(): void
+        {
+            self::$out = [];
+            self::$commands = [];
+        }
+
+        public static function add_command(string $name, mixed $callable): bool
+        {
+            self::$commands[$name] = $callable;
+
+            return true;
+        }
+
+        public static function warning(string $message): void
+        {
+            self::$out[] = 'warning: '.$message;
+        }
+
+        public static function error(string $message): void
+        {
+            self::$out[] = 'error: '.$message;
+        }
+    }
+}
+
+namespace WP_CLI\Utils {
+    use WP_CLI;
+
+    /**
+     * @param  array<mixed>  $items
+     * @param  list<string>  $fields
+     */
+    function format_items(string $format, array $items, array $fields): void
+    {
+        foreach ($items as $item) {
+            WP_CLI::$out[] = implode(' | ', is_array($item) ? array_map(strval(...), $item) : []);
+        }
+    }
+}

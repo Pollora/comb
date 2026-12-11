@@ -1,0 +1,121 @@
+<?php
+
+declare(strict_types=1);
+
+use Pollora\Comb\Application\Module;
+use Pollora\Comb\Application\Port\HookRegistrar;
+use Pollora\Comb\Domain\Settings\ModuleSettings;
+use Pollora\Comb\Infrastructure\WordPress\Modules\CommentsModule;
+use Pollora\Comb\Infrastructure\WordPress\Modules\EmbedsModule;
+use Pollora\Comb\Infrastructure\WordPress\Modules\FeedsModule;
+use Pollora\Comb\Infrastructure\WordPress\Modules\PingsModule;
+
+/*
+ * The opt-in modules on a real WordPress. Each test registers one, then takes its hooks off again.
+ */
+
+function removableHooks(): HookRegistrar
+{
+    return new class implements HookRegistrar
+    {
+        /** @var list<array{0: string, 1: string, 2: callable|string, 3: int}> */
+        public array $undo = [];
+
+        public function addAction(string $hook, callable $callback, int $priority = 10, int $acceptedArgs = 1): void
+        {
+            add_action($hook, $callback, $priority, $acceptedArgs);
+            $this->undo[] = ['remove_action', $hook, $callback, $priority];
+        }
+
+        public function addFilter(string $hook, callable $callback, int $priority = 10, int $acceptedArgs = 1): void
+        {
+            add_filter($hook, $callback, $priority, $acceptedArgs);
+            $this->undo[] = ['remove_filter', $hook, $callback, $priority];
+        }
+
+        public function removeAction(string $hook, callable|string $callback, int $priority = 10): void
+        {
+            if (remove_action($hook, $callback, $priority)) {
+                $this->undo[] = ['add_action', $hook, $callback, $priority];
+            }
+        }
+
+        public function removeFilter(string $hook, callable|string $callback, int $priority = 10): void
+        {
+            if (remove_filter($hook, $callback, $priority)) {
+                $this->undo[] = ['add_filter', $hook, $callback, $priority];
+            }
+        }
+
+        public function restore(): void
+        {
+            foreach (array_reverse($this->undo) as [$function, $hook, $callback, $priority]) {
+                $function($hook, $callback, $priority, 99);
+            }
+        }
+    };
+}
+
+function enable(Module $module): HookRegistrar
+{
+    $hooks = removableHooks();
+    $module->register($hooks, ModuleSettings::defaults($module->key())->switched(true));
+
+    return $hooks;
+}
+
+afterEach(function (): void {
+    if (isset($this->hooks) && method_exists($this->hooks, 'restore')) {
+        $this->hooks->restore();
+    }
+});
+
+it('removed every feed template, so that WordPress answers a 404', function (): void {
+    $this->hooks = enable(new FeedsModule);
+
+    foreach (['rdf', 'rss', 'rss2', 'atom'] as $format) {
+        expect(has_action('do_feed_'.$format))->toBeFalse();
+    }
+
+    expect(has_action('wp_head', 'feed_links'))->toBeFalse();
+});
+
+it('stops the site from being embedded, and keeps the proxy route', function (): void {
+    $this->hooks = enable(new EmbedsModule);
+    $post = wp_insert_post(['post_title' => 'Embed me', 'post_status' => 'publish']);
+
+    expect(is_post_embeddable($post))->toBeFalse()
+        ->and(has_action('wp_head', 'wp_oembed_add_discovery_links'))->toBeFalse()
+        ->and(rest_get_server()->get_routes())->toHaveKey('/oembed/1.0/proxy');
+
+    wp_delete_post($post, true);
+});
+
+it('closes pings, drops the trackback rules and keeps XML-RPC methods', function (): void {
+    $this->hooks = enable(new PingsModule);
+    $post = wp_insert_post(['post_title' => 'Ping', 'post_status' => 'publish', 'ping_status' => 'open']);
+    update_option('permalink_structure', '/%postname%/');
+    flush_rewrite_rules(false);
+    $rules = get_option('rewrite_rules');
+
+    expect(pings_open($post))->toBeFalse()
+        ->and(has_action('do_all_pings', 'do_all_pingbacks'))->toBeFalse()
+        ->and(is_array($rules) ? array_filter($rules, static fn (mixed $q): bool => is_string($q) && str_contains($q, 'tb=1')) : null)->toBe([])
+        ->and(apply_filters('xmlrpc_methods', ['pingback.ping' => 'this:pingback_ping', 'demo.sayHello' => 'this:sayHello']))->toHaveKey('demo.sayHello');
+
+    wp_delete_post($post, true);
+});
+
+it('closes comments except on the content types it keeps', function (): void {
+    $this->hooks = enable(new CommentsModule);
+    register_post_type('product', ['public' => true, 'supports' => ['title', 'comments']]);
+    $post = wp_insert_post(['post_title' => 'Closed', 'post_status' => 'publish', 'comment_status' => 'open']);
+    $product = wp_insert_post(['post_title' => 'Open', 'post_type' => 'product', 'post_status' => 'publish', 'comment_status' => 'open']);
+
+    expect(comments_open($post))->toBeFalse()
+        ->and(comments_open($product))->toBeTrue()
+        ->and(rest_get_server()->get_routes())->toHaveKey('/wp/v2/comments');
+
+    wp_delete_post($post, true);
+    wp_delete_post($product, true);
+});
