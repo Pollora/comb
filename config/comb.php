@@ -18,7 +18,7 @@ declare(strict_types=1);
  */
 
 return [
-    'enabled' => env('COMB_ENABLED', true),
+    'enabled' => true,
 
     // On by default: nothing known breaks.
 

@@ -61,7 +61,7 @@ final readonly class InternalLinks
     {
         $url = trim($url);
 
-        if (preg_match('#^(?:[a-z][a-z0-9+.-]*:)?//([^/?\#]*)(.*)$#is', $url, $parts) !== 1) {
+        if (preg_match('#^(?:[a-z][a-z0-9+.-]*:)?//([^/?\#]*)(.*)$#isD', $url, $parts) !== 1) {
             return '';
         }
 

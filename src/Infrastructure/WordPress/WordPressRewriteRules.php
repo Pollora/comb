@@ -44,7 +44,7 @@ final class WordPressRewriteRules implements RewriteRules
         }
 
         foreach ($rules as $target) {
-            if (is_string($target) && preg_match('/[?&]random=1(?:&|$)/', $target) === 1) {
+            if (is_string($target) && preg_match('/[?&]random=1(?:&|$)/D', $target) === 1) {
                 return true;
             }
         }

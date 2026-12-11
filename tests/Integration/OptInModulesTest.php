@@ -10,6 +10,8 @@ use Pollora\Comb\Infrastructure\WordPress\Modules\EmbedsModule;
 use Pollora\Comb\Infrastructure\WordPress\Modules\FeedsModule;
 use Pollora\Comb\Infrastructure\WordPress\Modules\PingsModule;
 
+require_once __DIR__.'/helpers.php';
+
 /*
  * The opt-in modules on a real WordPress. Each test registers one, then takes its hooks off again.
  */
@@ -65,7 +67,7 @@ function enable(Module $module): HookRegistrar
 }
 
 afterEach(function (): void {
-    if (isset($this->hooks) && method_exists($this->hooks, 'restore')) {
+    if (isset($this->hooks) && is_object($this->hooks) && method_exists($this->hooks, 'restore')) {
         $this->hooks->restore();
     }
 });
@@ -92,23 +94,46 @@ it('stops the site from being embedded, and keeps the proxy route', function ():
 });
 
 it('closes pings, drops the trackback rules and keeps XML-RPC methods', function (): void {
-    $this->hooks = enable(new PingsModule);
+    $structure = (string) get_option('permalink_structure');
     $post = wp_insert_post(['post_title' => 'Ping', 'post_status' => 'publish', 'ping_status' => 'open']);
-    update_option('permalink_structure', '/%postname%/');
-    flush_rewrite_rules(false);
+
+    try {
+        usePermalinks('/%postname%/');
+        $before = trackbackRules();
+        $openBefore = pings_open($post);
+
+        $this->hooks = enable(new PingsModule);
+        usePermalinks('/%postname%/');
+
+        expect($before)->not()->toBe([])
+            ->and($openBefore)->toBeTrue()
+            ->and(trackbackRules())->toBe([])
+            ->and(pings_open($post))->toBeFalse()
+            ->and(has_action('do_all_pings', 'do_all_pingbacks'))->toBeFalse()
+            ->and(apply_filters('xmlrpc_methods', ['pingback.ping' => 'this:pingback_ping', 'demo.sayHello' => 'this:sayHello']))->toHaveKey('demo.sayHello');
+    } finally {
+        $this->hooks->restore();
+        $this->hooks = null;
+        usePermalinks($structure);
+        wp_delete_post($post, true);
+    }
+});
+
+/**
+ * The stored rules that lead to a trackback.
+ *
+ * @return array<mixed>
+ */
+function trackbackRules(): array
+{
     $rules = get_option('rewrite_rules');
 
-    expect(pings_open($post))->toBeFalse()
-        ->and(has_action('do_all_pings', 'do_all_pingbacks'))->toBeFalse()
-        ->and(is_array($rules) ? array_filter($rules, static fn (mixed $q): bool => is_string($q) && str_contains($q, 'tb=1')) : null)->toBe([])
-        ->and(apply_filters('xmlrpc_methods', ['pingback.ping' => 'this:pingback_ping', 'demo.sayHello' => 'this:sayHello']))->toHaveKey('demo.sayHello');
-
-    wp_delete_post($post, true);
-});
+    return is_array($rules) ? array_filter($rules, static fn (mixed $query): bool => is_string($query) && str_contains($query, 'tb=1')) : [];
+}
 
 it('closes comments except on the content types it keeps', function (): void {
     $this->hooks = enable(new CommentsModule);
-    register_post_type('product', ['public' => true, 'supports' => ['title', 'comments']]);
+    post_type_exists('product') || register_post_type('product', ['public' => true, 'supports' => ['title', 'comments']]);
     $post = wp_insert_post(['post_title' => 'Closed', 'post_status' => 'publish', 'comment_status' => 'open']);
     $product = wp_insert_post(['post_title' => 'Open', 'post_type' => 'product', 'post_status' => 'publish', 'comment_status' => 'open']);
 

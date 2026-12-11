@@ -2,16 +2,23 @@
 
 declare(strict_types=1);
 
+use Pollora\Comb\Application\RewriteSync;
 use Pollora\Comb\Comb;
 use Pollora\Comb\Infrastructure\WordPress\WordPressRewriteRules;
+
+require_once __DIR__.'/helpers.php';
 
 /*
  * The package on a real WordPress, as Composer loads it: booted on muplugins_loaded with the defaults. A removal at
  * the wrong priority removes nothing, which only a real WordPress shows.
  */
 
-function headOutput(): string
+function headOutput(int $post): string
 {
+    $wp = $GLOBALS['wp'];
+    assert($wp instanceof WP);
+    $wp->main(['p' => (string) $post]);
+
     ob_start();
     wp_head();
     wp_footer();
@@ -49,10 +56,8 @@ it('left what other packages own alone', function (): void {
 
 it('prints no shortlink, REST discovery link or emoji script', function (): void {
     $post = wp_insert_post(['post_title' => 'Comb', 'post_status' => 'publish']);
-    $GLOBALS['wp_query'] = new WP_Query(['p' => $post]);
-    $GLOBALS['wp_the_query'] = $GLOBALS['wp_query'];
 
-    $html = headOutput();
+    $html = headOutput($post);
 
     expect($html)->not()->toContain("rel='shortlink'")
         ->not()->toContain('api.w.org')
@@ -69,12 +74,30 @@ it('turned the random content redirect off and flushed its rules', function (): 
         return;
     }
 
-    update_option('permalink_structure', '/%postname%/');
-    do_action('wp_loaded');
+    $rules = new WordPressRewriteRules;
+    $structure = (string) get_option('permalink_structure');
 
-    expect(wp_is_random_content_redirect_enabled())->toBeFalse()
-        ->and((new WordPressRewriteRules)->hasRandomContentRule())->toBeFalse()
-        ->and(get_option(WordPressRewriteRules::OPTION))->toBeString();
+    try {
+        // The control: without the module's filter, WordPress generates the rules.
+        remove_filter('wp_enable_random_content_redirect', '__return_false', PHP_INT_MAX);
+        usePermalinks('/%postname%/');
+        $withoutModule = $rules->hasRandomContentRule();
+        add_filter('wp_enable_random_content_redirect', '__return_false', PHP_INT_MAX);
+
+        // The sync flushes once when the stored digest is missing or stale, and the rules are gone.
+        delete_option(WordPressRewriteRules::OPTION);
+        $report = Comb::report();
+        assert($report !== null);
+        $flushed = (new RewriteSync($rules))->sync($report);
+
+        expect($withoutModule)->toBeTrue()
+            ->and(wp_is_random_content_redirect_enabled())->toBeFalse()
+            ->and($flushed)->toBeTrue()
+            ->and($rules->hasRandomContentRule())->toBeFalse()
+            ->and((new RewriteSync($rules))->sync($report))->toBeFalse();
+    } finally {
+        usePermalinks($structure);
+    }
 });
 
 it('keeps a post from pinging the site itself', function (): void {

@@ -1,0 +1,12 @@
+# Changelog
+
+All notable changes to this package are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package follows [Semantic Versioning](https://semver.org/).
+
+## Unreleased
+
+### Added
+
+- Nine modules that turn WordPress features off: `random_content`, `head_links`, `emoji` and `self_pings` on by default; `feeds`, `embeds`, `pings`, `comments` and `nice_search` on demand.
+- Configuration from `COMB_CONFIG` or `config('pollora.comb')`, per-site overrides, `COMB_<MODULE>` switches and the `COMB_DISABLED` kill switch.
+- A single flush of the rewrite rules when a module that changes them is turned on or off.
+- Site Health test and section, `wp comb status`, a `pollora:doctor` line and `Comb::isActive()`.

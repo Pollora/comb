@@ -58,6 +58,6 @@ final class PingsModule implements Module
             return $rules;
         }
 
-        return array_filter($rules, static fn (mixed $query): bool => ! is_string($query) || preg_match('/[?&]tb=1(?:&|$)/', $query) !== 1);
+        return array_filter($rules, static fn (mixed $query): bool => ! is_string($query) || preg_match('/[?&]tb=1(?:&|$)/D', $query) !== 1);
     }
 }
