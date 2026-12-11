@@ -19,11 +19,26 @@ function headOutput(int $post): string
     assert($wp instanceof WP);
     $wp->main(['p' => (string) $post]);
 
+    // A web request names its host; the CLI does not, and wp_resource_hints() reads SERVER_NAME without a guard.
+    $serverName = $_SERVER['SERVER_NAME'] ?? null;
+    $_SERVER['SERVER_NAME'] = (string) parse_url(home_url(), PHP_URL_HOST);
+
     // wp_head() only: since WordPress 7.0 the emoji script is scheduled there and printed in the footer.
     ob_start();
-    wp_head();
 
-    return (string) ob_get_clean();
+    try {
+        wp_head();
+    } finally {
+        $html = (string) ob_get_clean();
+
+        if ($serverName === null) {
+            unset($_SERVER['SERVER_NAME']);
+        } else {
+            $_SERVER['SERVER_NAME'] = $serverName;
+        }
+    }
+
+    return $html;
 }
 
 it('booted on muplugins_loaded, with the defaults', function (): void {
