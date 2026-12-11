@@ -19,9 +19,9 @@ function headOutput(int $post): string
     assert($wp instanceof WP);
     $wp->main(['p' => (string) $post]);
 
+    // wp_head() only: since WordPress 7.0 the emoji script is scheduled there and printed in the footer.
     ob_start();
     wp_head();
-    wp_footer();
 
     return (string) ob_get_clean();
 }
@@ -62,6 +62,7 @@ it('prints no shortlink, REST discovery link or emoji script', function (): void
     expect($html)->not()->toContain("rel='shortlink'")
         ->not()->toContain('api.w.org')
         ->not()->toContain('wpemojiSettings')
+        ->and(has_action('wp_print_footer_scripts', '_print_emoji_detection_script'))->toBeFalse()
         ->and(apply_filters('x_redirect_by', 'WordPress', 302, '/'))->toBeFalse();
 
     wp_delete_post($post, true);
