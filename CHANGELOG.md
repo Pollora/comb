@@ -4,6 +4,12 @@ All notable changes to this package are documented here. The format follows [Kee
 
 ## Unreleased
 
+## 0.1.1 - 2026-12-14
+
+### Fixed
+
+- The description of the `random_content` module: the released WordPress 7.2 does not sort the posts table on each `/random/` visit. No change in behaviour.
+
 ## 0.1.0 - 2026-12-14
 
 ### Added
