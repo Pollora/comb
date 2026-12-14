@@ -1,12 +1,27 @@
-# Comb
+<p align="center">
+  <a href="https://pollora.dev">
+    <img src="https://raw.githubusercontent.com/Pollora/.github/main/brand/banners/comb.png" width="100%" alt="Pollora Comb: turn off what your WordPress site does not use">
+  </a>
+</p>
 
-Cleans WordPress up: turns off the features a site does not use and trims what WordPress prints in every page. Works on classic WordPress, Bedrock and Pollora, with nothing to activate: requiring the package is enough.
+<p align="center">
+  <a href="https://packagist.org/packages/pollora/comb"><img src="https://img.shields.io/packagist/v/pollora/comb" alt="Latest version"></a>
+  <a href="https://packagist.org/packages/pollora/comb"><img src="https://img.shields.io/packagist/dt/pollora/comb" alt="Total downloads"></a>
+  <a href="https://github.com/Pollora/comb/actions/workflows/harness.yml"><img src="https://github.com/Pollora/comb/actions/workflows/harness.yml/badge.svg" alt="Harness"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/Pollora/comb" alt="License"></a>
+</p>
+
+Comb cleans WordPress up, for [Pollora](https://pollora.dev) and beyond: it turns off the features a site does not use and trims what WordPress prints in every page. It runs on a classic WordPress, on Bedrock and on Pollora, with nothing to activate: requiring the package is enough.
+
+> **Status: early release (`0.1`).** The settings, the switches and `wp comb status` can still change before 1.0: pin the version.
+
+## Installation
 
 ```bash
 composer require pollora/comb
 ```
 
-Requires PHP 8.3 and WordPress 6.9 or later.
+Requires PHP 8.3+ and WordPress 6.9+.
 
 ## What it turns off
 
@@ -82,6 +97,23 @@ Composer loads the package before WordPress; it boots on `muplugins_loaded`, bef
 
 On Pollora, hooks go through the framework's `Action` and `Filter` layer; elsewhere through the WordPress plugin API.
 
+## Development
+
+```bash
+composer install
+composer qa     # every gate of the Pollora harness
+```
+
+The integration suite (`composer test:integration`) runs against a real WordPress; CI runs it on PHP 8.3 and 8.4, with WooCommerce.
+
+## Documentation
+
+[WordPress Cleanup (Comb)](https://github.com/Pollora/documentation/blob/main/comb.md), in the Pollora documentation.
+
+## Contributing
+
+Contributions are welcome: see the [contributing guide](https://github.com/Pollora/.github/blob/main/CONTRIBUTING.md). Report security issues privately, as described in the [security policy](https://github.com/Pollora/.github/blob/main/SECURITY.md).
+
 ## License
 
-MIT.
+Pollora Comb is open-source software licensed under the [MIT license](LICENSE). © [RuBee group](https://rubee.group)
