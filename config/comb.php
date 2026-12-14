@@ -22,7 +22,7 @@ return [
 
     // On by default: nothing known breaks.
 
-    // The /random/ redirect of WordPress 7.2 (an ORDER BY RAND() query any visitor can run, never cached).
+    // The /random/ redirect of WordPress 7.2 (a public URL that queries the database on every visit, never cached).
     'random_content' => true,
 
     // Shortlink, REST discovery links and headers, comments and extra feed links, X-Redirect-By.
