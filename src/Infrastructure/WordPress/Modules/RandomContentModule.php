@@ -12,7 +12,7 @@ use Pollora\Comb\Domain\Settings\ModuleSettings;
 /**
  * Turns off the random content redirect of WordPress 7.2 (`/random/`, `/random/category/x/`, `?random=1`).
  *
- * An anonymous visitor could otherwise run an `ORDER BY RAND()` query on every visit, on a response no cache keeps.
+ * Otherwise every anonymous visit reaches PHP and queries the database, on a response no cache keeps.
  * The filter removes the rewrite rules as well, once they are generated again: the package flushes them when the
  * module is turned on or off. The base of the URL follows the language of the site and the `wp_random_base` option,
  * which is why a server rule on `/random/` would not do.
