@@ -1,0 +1,96 @@
+<?php
+
+declare(strict_types=1);
+
+use Pollora\Comb\Domain\Exception\InvalidSettingsException;
+use Pollora\Comb\Domain\Module\ModuleKey;
+use Pollora\Comb\Domain\Settings\Settings;
+use Pollora\Comb\Domain\Settings\SettingsResolver;
+
+it('runs the modules that break nothing when nothing is configured', function (): void {
+    $settings = SettingsResolver::resolve([]);
+
+    expect($settings->enabled)->toBeTrue()
+        ->and($settings->enabledModules())->toBe([ModuleKey::RandomContent, ModuleKey::HeadLinks, ModuleKey::Emoji, ModuleKey::SelfPings])
+        ->and($settings->module(ModuleKey::Emoji)->options)->toBe(['front' => true, 'admin' => false]);
+});
+
+it('turns modules on and off with booleans', function (): void {
+    $settings = SettingsResolver::resolve(['random_content' => false, 'feeds' => true]);
+
+    expect($settings->module(ModuleKey::RandomContent)->enabled)->toBeFalse()
+        ->and($settings->module(ModuleKey::Feeds)->enabled)->toBeTrue();
+});
+
+it('reads an array of options as a module turned on, over its defaults', function (): void {
+    $settings = SettingsResolver::resolve(['comments' => ['hide_ui' => false, 'keep' => ['product', 'course']]]);
+    $comments = $settings->module(ModuleKey::Comments);
+
+    expect($comments->enabled)->toBeTrue()
+        ->and($comments->flag('close'))->toBeTrue()
+        ->and($comments->flag('hide_ui'))->toBeFalse()
+        ->and($comments->list('keep'))->toBe(['product', 'course']);
+});
+
+it('reads enabled inside an array of options', function (): void {
+    $settings = SettingsResolver::resolve(['emoji' => ['enabled' => false, 'admin' => true]]);
+
+    expect($settings->module(ModuleKey::Emoji)->enabled)->toBeFalse()
+        ->and($settings->module(ModuleKey::Emoji)->flag('admin'))->toBeTrue();
+});
+
+it('switches the whole package off with enabled', function (): void {
+    $settings = SettingsResolver::resolve(['enabled' => false]);
+
+    expect($settings->enabled)->toBeFalse()
+        ->and($settings->enabledModules())->toBe([]);
+});
+
+it('lets a switch win over the configuration', function (): void {
+    $settings = SettingsResolver::resolve(['feeds' => false, 'comments' => ['keep' => []]], 1, ['feeds' => true, 'comments' => false, 'random_content' => false]);
+
+    expect($settings->module(ModuleKey::Feeds)->enabled)->toBeTrue()
+        ->and($settings->module(ModuleKey::Comments)->enabled)->toBeFalse()
+        ->and($settings->module(ModuleKey::Comments)->list('keep'))->toBe([])
+        ->and($settings->module(ModuleKey::RandomContent)->enabled)->toBeFalse();
+});
+
+it('lets the kill switch win over everything', function (): void {
+    $settings = SettingsResolver::resolve(['enabled' => true], 1, ['feeds' => true], true);
+
+    expect($settings->enabled)->toBeFalse()
+        ->and($settings->enabledModules())->toBe([]);
+});
+
+it('applies the settings of the site being served over the shared ones', function (): void {
+    $config = ['feeds' => true, 'sites' => [2 => ['feeds' => false, 'nice_search' => true]]];
+
+    expect(SettingsResolver::resolve($config, 2)->module(ModuleKey::Feeds)->enabled)->toBeFalse()
+        ->and(SettingsResolver::resolve($config, 2)->module(ModuleKey::NiceSearch)->enabled)->toBeTrue()
+        ->and(SettingsResolver::resolve($config, 3)->module(ModuleKey::Feeds)->enabled)->toBeTrue();
+});
+
+it('refuses what it does not understand', function (array $config, string $message): void {
+    expect(fn (): Settings => SettingsResolver::resolve($config, 2))
+        ->toThrow(InvalidSettingsException::class, $message);
+})->with([
+    'unknown module' => [['random' => false], 'Unknown setting "random".'],
+    'unknown option' => [['emoji' => ['frontend' => true]], 'Unknown setting "emoji.frontend".'],
+    'option of a module without options' => [['feeds' => ['enabled' => true, 'atom' => false]], 'Unknown setting "feeds.atom".'],
+    'enabled not a boolean' => [['enabled' => 'yes'], 'The setting "enabled" must be true or false.'],
+    'module not a boolean' => [['feeds' => 1], 'The setting "feeds" must be true, false or an array of options.'],
+    'flag not a boolean' => [['emoji' => ['admin' => 1]], 'The setting "emoji.admin" must be true or false.'],
+    'nested enabled not a boolean' => [['emoji' => ['enabled' => 'no']], 'The setting "emoji.enabled" must be true or false.'],
+    'list not a list' => [['comments' => ['keep' => 'product']], 'The setting "comments.keep" must be a list of strings.'],
+    'list with keys' => [['comments' => ['keep' => ['a' => 'product']]], 'The setting "comments.keep" must be a list of strings.'],
+    'list with an empty string' => [['comments' => ['keep' => ['']]], 'The setting "comments.keep" must be a list of strings.'],
+    'list with a number' => [['comments' => ['keep' => [3]]], 'The setting "comments.keep" must be a list of strings.'],
+    'sites not an array' => [['sites' => true], 'The setting "sites" must be an array of settings keyed by site ID.'],
+    'site not an array' => [['sites' => [2 => false]], 'The setting "sites.2" must be an array.'],
+    'sites inside a site' => [['sites' => [2 => ['sites' => []]]], 'Unknown setting "sites.2.sites".'],
+]);
+
+it('refuses a switch for an unknown module', function (): void {
+    expect(fn (): Settings => SettingsResolver::resolve([], 1, ['random' => true]))
+        ->toThrow(InvalidSettingsException::class, 'Unknown setting "random".');
+});

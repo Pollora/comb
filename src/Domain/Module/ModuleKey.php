@@ -1,0 +1,89 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Pollora\Comb\Domain\Module;
+
+/**
+ * The modules of the package, by the key that configures them.
+ *
+ * The key is the name of the configuration entry (`'random_content' => false`) and, upper-cased behind `COMB_`, the
+ * name of the constant or environment variable that switches the module on or off (`COMB_RANDOM_CONTENT=false`).
+ */
+enum ModuleKey: string
+{
+    /** The `/random/` redirect of WordPress 7.2, and its rewrite rules. */
+    case RandomContent = 'random_content';
+
+    /** The shortlink, the REST discovery links, the comment and extra feed links, and `X-Redirect-By`. */
+    case HeadLinks = 'head_links';
+
+    /** The emoji detection script and styles. */
+    case Emoji = 'emoji';
+
+    /** Pingbacks a post sends to the site itself. */
+    case SelfPings = 'self_pings';
+
+    /** RSS, RDF and Atom feeds, which then answer a 404. */
+    case Feeds = 'feeds';
+
+    /** The site as an oEmbed provider: `/embed/` pages, discovery links, the host script. */
+    case Embeds = 'embeds';
+
+    /** Pingbacks and trackbacks, sent and received, and enclosures. */
+    case Pings = 'pings';
+
+    /** Comments, closed by content type, and their administration screens. */
+    case Comments = 'comments';
+
+    /** Search results served from `/search/<terms>/` instead of `?s=<terms>`. */
+    case NiceSearch = 'nice_search';
+
+    /**
+     * Whether the module runs when the configuration says nothing about it.
+     *
+     * Only the modules that break nothing known are on by default.
+     */
+    public function enabledByDefault(): bool
+    {
+        return match ($this) {
+            self::RandomContent, self::HeadLinks, self::Emoji, self::SelfPings => true,
+            self::Feeds, self::Embeds, self::Pings, self::Comments, self::NiceSearch => false,
+        };
+    }
+
+    /**
+     * The options of the module and their default values. A flag is a boolean; a list holds strings.
+     *
+     * @return array<string, bool|list<string>>
+     */
+    public function defaultOptions(): array
+    {
+        return match ($this) {
+            self::Emoji => ['front' => true, 'admin' => false],
+            self::Pings => ['outgoing' => true, 'incoming' => true, 'enclosures' => true],
+            self::Comments => ['close' => true, 'hide_ui' => true, 'keep' => ['product']],
+            default => [],
+        };
+    }
+
+    /**
+     * Whether turning the module on or off changes the rewrite rules WordPress generates, so that the stored rules
+     * have to be flushed once: the random content rules, and the trackback rules of each permalink.
+     */
+    public function changesRewriteRules(): bool
+    {
+        return match ($this) {
+            self::RandomContent, self::Pings => true,
+            default => false,
+        };
+    }
+
+    /**
+     * The constant, or environment variable, that switches the module on or off.
+     */
+    public function switchName(): string
+    {
+        return 'COMB_'.strtoupper($this->value);
+    }
+}

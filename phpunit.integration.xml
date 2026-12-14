@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Configuration of the integration suite: `composer test:integration`, with WP_PATH pointing at a WordPress install.
+    It is kept apart from phpunit.xml.dist so that the unit suite (doubles of WordPress) never loads a real WordPress,
+    and the other way round.
+-->
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
+         bootstrap="tests/Integration/bootstrap.php"
+         colors="true"
+         backupGlobals="false"
+         cacheDirectory=".phpunit.cache/integration"
+         failOnWarning="true"
+         failOnRisky="true"
+>
+    <testsuites>
+        <testsuite name="Integration">
+            <directory>tests/Integration</directory>
+        </testsuite>
+    </testsuites>
+</phpunit>

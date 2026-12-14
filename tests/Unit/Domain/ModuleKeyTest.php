@@ -1,0 +1,40 @@
+<?php
+
+declare(strict_types=1);
+
+use Pollora\Comb\Domain\Module\ModuleKey;
+use Pollora\Comb\Domain\Settings\ModuleSettings;
+use Pollora\Comb\Domain\Settings\Settings;
+
+it('names the switch of each module after its key', function (): void {
+    expect(ModuleKey::RandomContent->switchName())->toBe('COMB_RANDOM_CONTENT')
+        ->and(ModuleKey::NiceSearch->switchName())->toBe('COMB_NICE_SEARCH');
+});
+
+it('marks the modules that change the rewrite rules', function (): void {
+    $changing = array_values(array_filter(ModuleKey::cases(), static fn (ModuleKey $key): bool => $key->changesRewriteRules()));
+
+    expect($changing)->toBe([ModuleKey::RandomContent, ModuleKey::Pings]);
+});
+
+it('gives the options of each module', function (): void {
+    expect(ModuleKey::Pings->defaultOptions())->toBe(['outgoing' => true, 'incoming' => true, 'enclosures' => true])
+        ->and(ModuleKey::Comments->defaultOptions())->toBe(['close' => true, 'hide_ui' => true, 'keep' => ['product']])
+        ->and(ModuleKey::Feeds->defaultOptions())->toBe([]);
+});
+
+it('reads an option of the wrong kind as empty', function (): void {
+    $settings = new ModuleSettings(ModuleKey::Comments, true, ['close' => true, 'keep' => ['product']]);
+
+    expect($settings->flag('keep'))->toBeFalse()
+        ->and($settings->flag('missing'))->toBeFalse()
+        ->and($settings->list('close'))->toBe([])
+        ->and($settings->list('missing'))->toBe([]);
+});
+
+it('keeps the defaults of the modules it is not given', function (): void {
+    $settings = Settings::of(true, new ModuleSettings(ModuleKey::Feeds, true, []));
+
+    expect($settings->enabledModules())->toContain(ModuleKey::Feeds, ModuleKey::RandomContent)
+        ->and(Settings::defaults()->module(ModuleKey::Feeds)->enabled)->toBeFalse();
+});
