@@ -4,6 +4,8 @@ All notable changes to this package are documented here. The format follows [Kee
 
 ## Unreleased
 
+## 0.1.0 - 2026-12-14
+
 ### Added
 
 - Nine modules that turn WordPress features off: `random_content`, `head_links`, `emoji` and `self_pings` on by default; `feeds`, `embeds`, `pings`, `comments` and `nice_search` on demand.
