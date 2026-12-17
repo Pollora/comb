@@ -193,6 +193,8 @@ it('empties the footer of the administration and the Post via email settings, an
 });
 
 it('takes the Events and News widget and the welcome panel off the dashboard', function (): void {
+    require_once ABSPATH.'wp-admin/includes/class-wp-screen.php';
+    require_once ABSPATH.'wp-admin/includes/screen.php';
     require_once ABSPATH.'wp-admin/includes/template.php';
 
     $GLOBALS['wp_meta_boxes']['dashboard']['side']['core']['dashboard_primary'] = ['id' => 'dashboard_primary'];
@@ -213,11 +215,20 @@ it('hides the admin bar on the site and keeps it in the administration, when ask
     $this->hooks = removableHooks();
     $module->register($this->hooks, $settings);
 
-    set_current_screen('front');
+    require_once ABSPATH.'wp-admin/includes/class-wp-screen.php';
+    require_once ABSPATH.'wp-admin/includes/screen.php';
+
+    // is_admin() reads the current screen, then WP_ADMIN: with neither, the request is on the site.
+    $screen = $GLOBALS['current_screen'] ?? null;
+    unset($GLOBALS['current_screen']);
     $onTheSite = apply_filters('show_admin_bar', true);
     set_current_screen('dashboard');
     $inTheAdmin = apply_filters('show_admin_bar', true);
-    set_current_screen('front');
+    unset($GLOBALS['current_screen']);
+
+    if ($screen !== null) {
+        $GLOBALS['current_screen'] = $screen;
+    }
 
     expect($onTheSite)->toBeFalse()
         ->and($inTheAdmin)->toBeTrue();
