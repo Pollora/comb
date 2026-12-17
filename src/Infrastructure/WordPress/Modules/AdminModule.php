@@ -17,7 +17,7 @@ use Pollora\Comb\Domain\Settings\ModuleSettings;
  * - `dashboard`: the "WordPress Events and News" widget (a request to wordpress.org each time it loads) and the
  *   welcome panel go. The other widgets stay;
  * - `footer`: the "Thank you for creating with WordPress" text and the version and update notice go. The Updates
- *   screens and the Site Health status still tell about updates;
+ *   screen still tells about updates;
  * - `prefetch`: WordPress 7.2 prefetches the assets of the administration from the login screen and from the
  *   dashboard and the lists of content (to speed up the next click). Off, the first screen after a login is a
  *   little slower and the login page is lighter;
