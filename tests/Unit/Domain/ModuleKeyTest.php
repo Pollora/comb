@@ -20,6 +20,9 @@ it('marks the modules that change the rewrite rules', function (): void {
 it('gives the options of each module', function (): void {
     expect(ModuleKey::Pings->defaultOptions())->toBe(['outgoing' => true, 'incoming' => true, 'enclosures' => true])
         ->and(ModuleKey::Comments->defaultOptions())->toBe(['close' => true, 'hide_ui' => true, 'keep' => ['product']])
+        ->and(ModuleKey::Admin->defaultOptions())->toBe(['dashboard' => true, 'footer' => true, 'prefetch' => true, 'post_by_email' => true, 'admin_bar' => false])
+        ->and(ModuleKey::Admin->enabledByDefault())->toBeFalse()
+        ->and(ModuleKey::Admin->switchName())->toBe('COMB_ADMIN')
         ->and(ModuleKey::Feeds->defaultOptions())->toBe([]);
 });
 

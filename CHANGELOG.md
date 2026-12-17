@@ -4,6 +4,10 @@ All notable changes to this package are documented here. The format follows [Kee
 
 ## Unreleased
 
+### Added
+
+- The `admin` module (off by default): the Events and News widget and the welcome panel, the admin footer text and version, the assets WordPress 7.2 prefetches, the Post via email settings, and, with `admin_bar`, the admin bar on the site.
+
 ## 0.1.1 - 2026-12-14
 
 ### Fixed

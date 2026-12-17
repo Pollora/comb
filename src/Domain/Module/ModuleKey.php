@@ -39,6 +39,9 @@ enum ModuleKey: string
     /** Search results served from `/search/<terms>/` instead of `?s=<terms>`. */
     case NiceSearch = 'nice_search';
 
+    /** The dashboard widgets, the footer, the prefetch of the administration assets, the admin bar. */
+    case Admin = 'admin';
+
     /**
      * Whether the module runs when the configuration says nothing about it.
      *
@@ -48,7 +51,7 @@ enum ModuleKey: string
     {
         return match ($this) {
             self::RandomContent, self::HeadLinks, self::Emoji, self::SelfPings => true,
-            self::Feeds, self::Embeds, self::Pings, self::Comments, self::NiceSearch => false,
+            self::Feeds, self::Embeds, self::Pings, self::Comments, self::NiceSearch, self::Admin => false,
         };
     }
 
@@ -63,6 +66,7 @@ enum ModuleKey: string
             self::Emoji => ['front' => true, 'admin' => false],
             self::Pings => ['outgoing' => true, 'incoming' => true, 'enclosures' => true],
             self::Comments => ['close' => true, 'hide_ui' => true, 'keep' => ['product']],
+            self::Admin => ['dashboard' => true, 'footer' => true, 'prefetch' => true, 'post_by_email' => true, 'admin_bar' => false],
             default => [],
         };
     }
