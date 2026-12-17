@@ -215,14 +215,17 @@ it('hides the admin bar on the site and keeps it in the administration, when ask
     $this->hooks = removableHooks();
     $module->register($this->hooks, $settings);
 
-    require_once ABSPATH.'wp-admin/includes/class-wp-screen.php';
-    require_once ABSPATH.'wp-admin/includes/screen.php';
-
     // is_admin() reads the current screen, then WP_ADMIN: with neither, the request is on the site.
     $screen = $GLOBALS['current_screen'] ?? null;
     unset($GLOBALS['current_screen']);
     $onTheSite = apply_filters('show_admin_bar', true);
-    set_current_screen('dashboard');
+    $GLOBALS['current_screen'] = new class
+    {
+        public function in_admin(): bool
+        {
+            return true;
+        }
+    };
     $inTheAdmin = apply_filters('show_admin_bar', true);
     unset($GLOBALS['current_screen']);
 
