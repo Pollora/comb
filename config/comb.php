@@ -51,4 +51,9 @@ return [
 
     // /?s=terms moves to /search/terms/ (301).
     'nice_search' => false,
+
+    // The administration: the Events and News widget and the welcome panel ('dashboard'), the footer text and version
+    // ('footer'), the assets WordPress 7.2 prefetches ('prefetch'), the Post via email settings ('post_by_email'),
+    // and, off unless you ask, the admin bar on the site ('admin_bar'). The Heartbeat is not touched.
+    'admin' => false,
 ];

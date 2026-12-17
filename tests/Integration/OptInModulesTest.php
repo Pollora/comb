@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 use Pollora\Comb\Application\Module;
 use Pollora\Comb\Application\Port\HookRegistrar;
+use Pollora\Comb\Domain\Module\ModuleKey;
 use Pollora\Comb\Domain\Settings\ModuleSettings;
+use Pollora\Comb\Infrastructure\WordPress\Modules\AdminModule;
 use Pollora\Comb\Infrastructure\WordPress\Modules\CommentsModule;
 use Pollora\Comb\Infrastructure\WordPress\Modules\EmbedsModule;
 use Pollora\Comb\Infrastructure\WordPress\Modules\FeedsModule;
@@ -171,4 +173,52 @@ it('closes comments except on the content types it keeps', function (): void {
 
     wp_delete_post($post, true);
     wp_delete_post($product, true);
+});
+
+it('empties the footer of the administration and the Post via email settings, and lists no asset to prefetch', function (): void {
+    $assets = [['href' => 'https://example.test/wp-admin/load-scripts.php', 'as' => 'script']];
+
+    // The controls: without the module, WordPress keeps all three.
+    expect(apply_filters('admin_footer_text', 'Thank you'))->toBe('Thank you')
+        ->and(apply_filters('update_footer', 'Version'))->toBe('Version')
+        ->and(apply_filters('wp_prefetch_admin_assets', $assets, '/wp-admin/'))->toBe($assets)
+        ->and(apply_filters('enable_post_by_email_configuration', true))->toBeTrue();
+
+    $this->hooks = enable(new AdminModule);
+
+    expect(apply_filters('admin_footer_text', 'Thank you'))->toBe('')
+        ->and(apply_filters('update_footer', 'Version'))->toBe('')
+        ->and(apply_filters('wp_prefetch_admin_assets', $assets, '/wp-admin/'))->toBe([])
+        ->and(apply_filters('enable_post_by_email_configuration', true))->toBeFalse();
+});
+
+it('takes the Events and News widget and the welcome panel off the dashboard', function (): void {
+    require_once ABSPATH.'wp-admin/includes/template.php';
+
+    $GLOBALS['wp_meta_boxes']['dashboard']['side']['core']['dashboard_primary'] = ['id' => 'dashboard_primary'];
+    add_action('welcome_panel', 'wp_welcome_panel');
+
+    expect(has_action('welcome_panel', 'wp_welcome_panel'))->toBe(10);
+
+    AdminModule::removeDashboardWidgets();
+    AdminModule::removeWelcomePanel();
+
+    expect($GLOBALS['wp_meta_boxes']['dashboard']['side']['core']['dashboard_primary'])->toBeFalse()
+        ->and(has_action('welcome_panel', 'wp_welcome_panel'))->toBeFalse();
+});
+
+it('hides the admin bar on the site and keeps it in the administration, when asked to', function (): void {
+    $settings = new ModuleSettings(ModuleKey::Admin, true, ['dashboard' => false, 'footer' => false, 'prefetch' => false, 'post_by_email' => false, 'admin_bar' => true]);
+    $module = new AdminModule;
+    $this->hooks = removableHooks();
+    $module->register($this->hooks, $settings);
+
+    set_current_screen('front');
+    $onTheSite = apply_filters('show_admin_bar', true);
+    set_current_screen('dashboard');
+    $inTheAdmin = apply_filters('show_admin_bar', true);
+    set_current_screen('front');
+
+    expect($onTheSite)->toBeFalse()
+        ->and($inTheAdmin)->toBeTrue();
 });

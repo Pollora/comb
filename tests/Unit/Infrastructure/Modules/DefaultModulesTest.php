@@ -6,6 +6,7 @@ use Pollora\Comb\Application\Module;
 use Pollora\Comb\Domain\Module\ModuleKey;
 use Pollora\Comb\Domain\Settings\ModuleSettings;
 use Pollora\Comb\Infrastructure\WordPress\DefaultModules;
+use Pollora\Comb\Infrastructure\WordPress\Modules\AdminModule;
 use Pollora\Comb\Infrastructure\WordPress\Modules\CommentsModule;
 use Pollora\Comb\Infrastructure\WordPress\Modules\EmbedsModule;
 use Pollora\Comb\Infrastructure\WordPress\Modules\EmojiModule;
@@ -280,4 +281,42 @@ it('tells Yoast SEO the pretty search URL', function (): void {
     $GLOBALS['wp_rewrite'] = null;
 
     expect(NiceSearchModule::searchUrlTemplate())->toBe('https://example.test/search/{search_term_string}');
+});
+
+it('lightens the administration, and leaves the admin bar for those who ask', function (): void {
+    $hooks = registered(new AdminModule);
+
+    expect($hooks->added('wp_dashboard_setup'))->not()->toBeNull()
+        ->and($hooks->priority('wp_dashboard_setup'))->toBe(PHP_INT_MAX)
+        ->and($hooks->priority('admin_init'))->toBe(PHP_INT_MAX)
+        ->and($hooks->added('admin_footer_text'))->toBe('__return_empty_string')
+        ->and($hooks->added('update_footer'))->toBe('__return_empty_string')
+        ->and($hooks->added('wp_prefetch_admin_assets'))->toBe('__return_empty_array')
+        ->and($hooks->added('enable_post_by_email_configuration'))->toBe('__return_false')
+        ->and($hooks->added('show_admin_bar'))->toBeNull()
+        ->and($hooks->removals())->toBe([]);
+});
+
+it('takes the Events and News widget and the welcome panel off the dashboard', function (): void {
+    AdminModule::removeDashboardWidgets();
+    AdminModule::removeWelcomePanel();
+
+    expect(Wp::$removed)->toBe(['meta_box:dashboard_primary:dashboard:side'])
+        ->and(Wp::$calls)->toBe([['remove_action', 'welcome_panel', 'wp_welcome_panel', 10]]);
+});
+
+it('hides the admin bar on the site only, when asked to', function (): void {
+    $hooks = registered(new AdminModule, new ModuleSettings(ModuleKey::Admin, true, ['dashboard' => false, 'footer' => false, 'prefetch' => false, 'post_by_email' => false, 'admin_bar' => true]));
+    $hide = $hooks->added('show_admin_bar');
+    assert(is_callable($hide));
+
+    Wp::$admin = false;
+    $onTheSite = $hide(true);
+    Wp::$admin = true;
+
+    expect($onTheSite)->toBeFalse()
+        ->and($hide(true))->toBeTrue()
+        ->and($hide(false))->toBeFalse()
+        ->and($hooks->priority('show_admin_bar'))->toBe(PHP_INT_MAX)
+        ->and(count($hooks->calls))->toBe(1);
 });

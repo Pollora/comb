@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Pollora\Comb\Infrastructure\WordPress;
 
 use Pollora\Comb\Application\Module;
+use Pollora\Comb\Infrastructure\WordPress\Modules\AdminModule;
 use Pollora\Comb\Infrastructure\WordPress\Modules\CommentsModule;
 use Pollora\Comb\Infrastructure\WordPress\Modules\EmbedsModule;
 use Pollora\Comb\Infrastructure\WordPress\Modules\EmojiModule;
@@ -37,6 +38,7 @@ final class DefaultModules
             new PingsModule,
             new CommentsModule,
             new NiceSearchModule,
+            new AdminModule,
         ];
     }
 }

@@ -47,6 +47,19 @@ namespace {
         return false;
     }
 
+    function __return_empty_string(): string
+    {
+        return '';
+    }
+
+    /**
+     * @return array<never>
+     */
+    function __return_empty_array(): array
+    {
+        return [];
+    }
+
     function get_option(string $name, mixed $default = false): mixed
     {
         return array_key_exists($name, Wp::$options) ? Wp::$options[$name] : $default;
