@@ -4,10 +4,6 @@ All notable changes to this package are documented here. The format follows [Kee
 
 ## Unreleased
 
-### Changed
-
-- `ModuleKey` gains the case `Admin`. Code that matches every case of the enum without a default has to handle it (accepted for 0.2).
-
 ### Added
 
 - The `admin` module (off by default): the Events and News widget and the welcome panel, the admin footer text and version, the assets WordPress 7.2 prefetches, the Post via email settings, and, with `admin_bar`, the admin bar on the site.
