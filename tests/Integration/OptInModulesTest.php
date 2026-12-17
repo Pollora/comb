@@ -212,6 +212,11 @@ it('takes the Events and News widget and the welcome panel off the dashboard', f
 it('hides the admin bar on the site and keeps it in the administration, when asked to', function (): void {
     $settings = new ModuleSettings(ModuleKey::Admin, true, ['dashboard' => false, 'footer' => false, 'prefetch' => false, 'post_by_email' => false, 'admin_bar' => true]);
     $module = new AdminModule;
+
+    // Whatever else filters the admin bar (a plugin, a test double) would answer before the module: set it aside.
+    $others = $GLOBALS['wp_filter']['show_admin_bar'] ?? null;
+    unset($GLOBALS['wp_filter']['show_admin_bar']);
+
     $this->hooks = removableHooks();
     $module->register($this->hooks, $settings);
 
@@ -231,6 +236,13 @@ it('hides the admin bar on the site and keeps it in the administration, when ask
 
     if ($screen !== null) {
         $GLOBALS['current_screen'] = $screen;
+    }
+
+    $this->hooks->restore();
+    unset($GLOBALS['wp_filter']['show_admin_bar']);
+
+    if ($others !== null) {
+        $GLOBALS['wp_filter']['show_admin_bar'] = $others;
     }
 
     expect($onTheSite)->toBeFalse()
