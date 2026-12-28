@@ -210,7 +210,7 @@ it('takes the Events and News widget and the welcome panel off the dashboard', f
 });
 
 it('hides the admin bar on the site and keeps it in the administration, when asked to', function (): void {
-    $settings = new ModuleSettings(ModuleKey::Admin, true, ['dashboard' => false, 'footer' => false, 'prefetch' => false, 'post_by_email' => false, 'admin_bar' => true]);
+    $settings = new ModuleSettings(ModuleKey::Admin, true, ['dashboard' => false, 'footer' => false, 'prefetch' => false, 'post_by_email' => false, 'wp_logo' => false, 'admin_bar' => true]);
     $module = new AdminModule;
 
     // Whatever else filters the admin bar (a plugin, a test double) would answer before the module: set it aside.
@@ -247,4 +247,18 @@ it('hides the admin bar on the site and keeps it in the administration, when ask
 
     expect($onTheSite)->toBeFalse()
         ->and($inTheAdmin)->toBeTrue();
+});
+
+it('takes the WordPress menu off the admin bar', function (): void {
+    $bar = new WP_Admin_Bar;
+    $bar->add_node(['id' => 'wp-logo', 'title' => 'WordPress']);
+    $bar->add_node(['id' => 'about', 'parent' => 'wp-logo', 'title' => 'About']);
+    $bar->add_node(['id' => 'site-name', 'title' => 'Site']);
+
+    expect($bar->get_node('wp-logo'))->not()->toBeNull();
+
+    AdminModule::removeWpLogo($bar);
+
+    expect($bar->get_node('wp-logo'))->toBeNull()
+        ->and($bar->get_node('site-name'))->not()->toBeNull();
 });

@@ -4,6 +4,10 @@ All notable changes to this package are documented here. The format follows [Kee
 
 ## Unreleased
 
+### Added
+
+- The `wp_logo` option of the `admin` module (on): the WordPress menu of the admin bar goes.
+
 ## 0.2.0 - 2026-12-17
 
 ### Added
