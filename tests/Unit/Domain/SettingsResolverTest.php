@@ -94,3 +94,14 @@ it('refuses a switch for an unknown module', function (): void {
     expect(fn (): Settings => SettingsResolver::resolve([], 1, ['random' => true]))
         ->toThrow(InvalidSettingsException::class, 'Unknown setting "random".');
 });
+
+it('reads the groups of the menu, and refuses what is not a group', function (): void {
+    $groups = ['Content' => ['edit.php', 'upload.php'], 'Admin' => ['users.php']];
+
+    expect(SettingsResolver::resolve(['menu' => ['groups' => $groups]])->module(ModuleKey::Menu)->groups('groups'))->toBe($groups)
+        ->and(SettingsResolver::resolve([])->module(ModuleKey::Menu)->groups('groups'))->toBe([])
+        ->and(fn () => SettingsResolver::resolve(['menu' => ['groups' => ['edit.php', 'upload.php']]]))->toThrow(InvalidSettingsException::class)
+        ->and(fn () => SettingsResolver::resolve(['menu' => ['groups' => ['Content' => 'edit.php']]]))->toThrow(InvalidSettingsException::class)
+        ->and(fn () => SettingsResolver::resolve(['menu' => ['groups' => ['Content' => ['edit.php', '']]]]))->toThrow(InvalidSettingsException::class)
+        ->and(fn () => SettingsResolver::resolve(['menu' => ['groups' => 'edit.php']]))->toThrow(InvalidSettingsException::class);
+});

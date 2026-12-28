@@ -42,6 +42,9 @@ enum ModuleKey: string
     /** The dashboard widgets, the footer, the prefetch of the administration assets, the admin bar. */
     case Admin = 'admin';
 
+    /** The side menu, with entries gathered into groups. */
+    case Menu = 'menu';
+
     /**
      * Whether the module runs when the configuration says nothing about it.
      *
@@ -51,14 +54,14 @@ enum ModuleKey: string
     {
         return match ($this) {
             self::RandomContent, self::HeadLinks, self::Emoji, self::SelfPings => true,
-            self::Feeds, self::Embeds, self::Pings, self::Comments, self::NiceSearch, self::Admin => false,
+            self::Feeds, self::Embeds, self::Pings, self::Comments, self::NiceSearch, self::Admin, self::Menu => false,
         };
     }
 
     /**
      * The options of the module and their default values. A flag is a boolean; a list holds strings.
      *
-     * @return array<string, bool|list<string>>
+     * @return array<string, bool|list<string>|array<string, list<string>>>
      */
     public function defaultOptions(): array
     {
@@ -67,8 +70,17 @@ enum ModuleKey: string
             self::Pings => ['outgoing' => true, 'incoming' => true, 'enclosures' => true],
             self::Comments => ['close' => true, 'hide_ui' => true, 'keep' => ['product']],
             self::Admin => ['dashboard' => true, 'footer' => true, 'prefetch' => true, 'post_by_email' => true, 'wp_logo' => true, 'available_tools' => true, 'admin_bar' => false],
+            self::Menu => ['groups' => []],
             default => [],
         };
+    }
+
+    /**
+     * Whether the option holds groups (a label and the list of strings it gathers) rather than a list of strings.
+     */
+    public function isGroupsOption(string $option): bool
+    {
+        return $this === self::Menu && $option === 'groups';
     }
 
     /**

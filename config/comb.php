@@ -56,4 +56,8 @@ return [
     // ('footer'), the assets WordPress 7.2 prefetches ('prefetch'), the Post via email settings ('post_by_email'), the WordPress menu of the admin bar ('wp_logo'), the first entry of the Tools menu ('available_tools'),
     // and, off unless you ask, the admin bar on the site ('admin_bar'). The Heartbeat is not touched.
     'admin' => false,
+
+    // The side menu of the administration, with entries gathered into groups (a label, the slugs it gathers).
+    // For example: 'menu' => ['groups' => ['Content' => ['edit.php', 'edit.php?post_type=page', 'upload.php']]],
+    'menu' => false,
 ];

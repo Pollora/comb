@@ -23,6 +23,9 @@ it('gives the options of each module', function (): void {
         ->and(ModuleKey::Admin->defaultOptions())->toBe(['dashboard' => true, 'footer' => true, 'prefetch' => true, 'post_by_email' => true, 'wp_logo' => true, 'available_tools' => true, 'admin_bar' => false])
         ->and(ModuleKey::Admin->enabledByDefault())->toBeFalse()
         ->and(ModuleKey::Admin->switchName())->toBe('COMB_ADMIN')
+        ->and(ModuleKey::Menu->defaultOptions())->toBe(['groups' => []])
+        ->and(ModuleKey::Menu->isGroupsOption('groups'))->toBeTrue()
+        ->and(ModuleKey::Admin->isGroupsOption('groups'))->toBeFalse()
         ->and(ModuleKey::Feeds->defaultOptions())->toBe([]);
 });
 

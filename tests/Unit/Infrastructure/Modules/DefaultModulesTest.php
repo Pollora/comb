@@ -12,6 +12,7 @@ use Pollora\Comb\Infrastructure\WordPress\Modules\EmbedsModule;
 use Pollora\Comb\Infrastructure\WordPress\Modules\EmojiModule;
 use Pollora\Comb\Infrastructure\WordPress\Modules\FeedsModule;
 use Pollora\Comb\Infrastructure\WordPress\Modules\HeadLinksModule;
+use Pollora\Comb\Infrastructure\WordPress\Modules\MenuModule;
 use Pollora\Comb\Infrastructure\WordPress\Modules\NiceSearchModule;
 use Pollora\Comb\Infrastructure\WordPress\Modules\PingsModule;
 use Pollora\Comb\Infrastructure\WordPress\Modules\RandomContentModule;
@@ -335,4 +336,24 @@ it('takes Available Tools off the Tools menu', function (): void {
     AdminModule::removeAvailableTools();
 
     expect(Wp::$removed)->toBe(['submenu:tools.php:tools.php']);
+});
+
+it('regroups the side menu only when groups are configured', function (): void {
+    $none = registered(new MenuModule);
+    $some = registered(new MenuModule, new ModuleSettings(ModuleKey::Menu, true, ['groups' => ['Content' => ['edit.php', 'upload.php']]]));
+
+    expect($none->calls)->toBe([])
+        ->and($some->priority('parent_file'))->toBe(PHP_INT_MAX)
+        ->and($some->priority('submenu_file'))->toBe(PHP_INT_MAX)
+        ->and($some->priority('in_admin_header'))->toBe(0)
+        ->and($some->added('admin_print_styles'))->not()->toBeNull();
+});
+
+it('prints styles that set no colour of their own', function (): void {
+    ob_start();
+    MenuModule::printStyles();
+    $css = (string) ob_get_clean();
+
+    expect($css)->toContain('var(--wp-admin-theme-color', 'color-mix(in srgb,currentColor')
+        ->and($css)->not()->toMatch('/#[0-9a-f]{3,6}\b(?!\s*[;,)])|rgb\(|hsl\(/i');
 });

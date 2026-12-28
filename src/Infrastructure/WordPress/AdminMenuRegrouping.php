@@ -1,0 +1,138 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Pollora\Comb\Infrastructure\WordPress;
+
+use Pollora\Comb\Domain\Menu\MenuRegrouper;
+use Pollora\Comb\Domain\Menu\Regrouping;
+
+/**
+ * Regroups the side menu of the administration, once, as WordPress is about to print it.
+ *
+ * It runs in the `parent_file` filter, at the top of `menu-header.php`: the access checks, the page hooks and the page
+ * title have all been settled on the menu as plugins built it, and only the printing is left. The entry of the screen
+ * being shown is then told to WordPress as the group that holds it, and the row for the screen as the current row.
+ *
+ * @internal
+ */
+final class AdminMenuRegrouping
+{
+    private ?Regrouping $regrouping = null;
+
+    /** @var array<string, array<int|string, array<int|string, mixed>>> the submenus as plugins built them */
+    private array $originalSubmenu = [];
+
+    private ?string $current = null;
+
+    private string $originalParent = '';
+
+    /**
+     * @param  array<string, list<string>>  $groups  group label => the slugs of the entries it gathers
+     */
+    public function __construct(private readonly array $groups) {}
+
+    /**
+     * The `parent_file` filter: gathers the entries, and names the group of the current entry.
+     */
+    public function parentFile(mixed $parentFile): mixed
+    {
+        if ($this->regrouping !== null) {
+            return $this->current === null ? $parentFile : $this->regrouping->groupOf[$this->current];
+        }
+
+        /** @var array<int|string, array<int|string, mixed>> $menu */
+        $menu = is_array($GLOBALS['menu'] ?? null) ? $GLOBALS['menu'] : [];
+        /** @var array<string, array<int|string, array<int|string, mixed>>> $submenu */
+        $submenu = is_array($GLOBALS['submenu'] ?? null) ? $GLOBALS['submenu'] : [];
+
+        $this->originalSubmenu = $submenu;
+        $this->regrouping = MenuRegrouper::regroup($menu, $submenu, $this->groups, self::address(...));
+        $GLOBALS['menu'] = $this->regrouping->menu;
+        $GLOBALS['submenu'] = $this->regrouping->submenu;
+
+        $this->originalParent = is_string($parentFile) ? $parentFile : '';
+        $self = $GLOBALS['self'] ?? null;
+
+        foreach (array_keys($this->regrouping->groupOf) as $slug) {
+            if ($this->originalParent === $slug || (empty($GLOBALS['typenow']) && $self === $slug)) {
+                $this->current = $slug;
+
+                return $this->regrouping->groupOf[$slug];
+            }
+        }
+
+        return $parentFile;
+    }
+
+    /**
+     * The `submenu_file` filter: names the row of the current screen in its group.
+     */
+    public function submenuFile(mixed $submenuFile): mixed
+    {
+        if ($this->regrouping === null || $this->current === null) {
+            return $submenuFile;
+        }
+
+        $screen = is_string($submenuFile) ? $submenuFile : $this->currentScreen($this->current);
+
+        return $this->regrouping->rowOf[$this->current."\n".$screen] ?? $submenuFile;
+    }
+
+    /**
+     * Gives `$parent_file` back as it was, for what reads it after the menu (the screen's parent base, in particular).
+     */
+    public function restoreParentFile(): void
+    {
+        if ($this->current !== null) {
+            $GLOBALS['parent_file'] = $this->originalParent;
+        }
+    }
+
+    /**
+     * The address `_wp_menu_output()` prints for a screen under a parent.
+     */
+    public static function address(string $parent, string $slug): string
+    {
+        $parentFile = (string) strtok($parent, '?');
+        $screenFile = (string) strtok($slug, '?');
+        $hook = get_plugin_page_hook($slug, $parent);
+
+        if (empty($hook) && ($slug === 'index.php' || ! file_exists(WP_PLUGIN_DIR.'/'.$screenFile) || file_exists(ABSPATH.'/wp-admin/'.$screenFile))) {
+            return $slug;
+        }
+
+        $viaParent = (file_exists(WP_PLUGIN_DIR.'/'.$parentFile) && ! is_dir(WP_PLUGIN_DIR.'/'.$parent)) || file_exists($parentFile);
+
+        return esc_url(add_query_arg(['page' => $slug], $viaParent ? $parent : 'admin.php'));
+    }
+
+    /**
+     * The screen of an entry that WordPress would have marked as current: the rule of `_wp_menu_output()`, for the
+     * entry as it was before it was moved.
+     */
+    private function currentScreen(string $parent): string
+    {
+        $screens = array_values($this->originalSubmenu[$parent] ?? []);
+
+        if ($screens === []) {
+            return $parent;
+        }
+
+        $self = is_string($GLOBALS['self'] ?? null) ? $GLOBALS['self'] : '';
+        $page = is_string($GLOBALS['plugin_page'] ?? null) ? $GLOBALS['plugin_page'] : null;
+        $type = is_string($GLOBALS['typenow'] ?? null) ? $GLOBALS['typenow'] : '';
+        $selfType = $type !== '' ? $self.'?post_type='.$type : 'nothing';
+        $file = strtok($parent, '?');
+
+        foreach ($screens as $screen) {
+            $slug = is_string($screen[2] ?? null) ? $screen[2] : '';
+
+            if ($page === null ? $self === $slug : ($page === $slug && ($parent === $selfType || $parent === $self || ! file_exists((string) $file)))) {
+                return $slug;
+            }
+        }
+
+        return is_string($screens[0][2] ?? null) ? $screens[0][2] : $parent;
+    }
+}
