@@ -210,7 +210,7 @@ it('takes the Events and News widget and the welcome panel off the dashboard', f
 });
 
 it('hides the admin bar on the site and keeps it in the administration, when asked to', function (): void {
-    $settings = new ModuleSettings(ModuleKey::Admin, true, ['dashboard' => false, 'footer' => false, 'prefetch' => false, 'post_by_email' => false, 'admin_bar' => true]);
+    $settings = new ModuleSettings(ModuleKey::Admin, true, ['dashboard' => false, 'footer' => false, 'prefetch' => false, 'post_by_email' => false, 'wp_logo' => false, 'available_tools' => false, 'admin_bar' => true]);
     $module = new AdminModule;
 
     // Whatever else filters the admin bar (a plugin, a test double) would answer before the module: set it aside.
@@ -247,4 +247,45 @@ it('hides the admin bar on the site and keeps it in the administration, when ask
 
     expect($onTheSite)->toBeFalse()
         ->and($inTheAdmin)->toBeTrue();
+});
+
+it('takes the WordPress menu off the admin bar', function (): void {
+    // WordPress loads the class when it builds the bar of a request, which a CLI run never does.
+    class_exists('WP_Admin_Bar') || require_once ABSPATH.WPINC.'/class-wp-admin-bar.php';
+
+    $bar = new WP_Admin_Bar;
+    $bar->add_node(['id' => 'wp-logo', 'title' => 'WordPress']);
+    $bar->add_node(['id' => 'about', 'parent' => 'wp-logo', 'title' => 'About']);
+    $bar->add_node(['id' => 'site-name', 'title' => 'Site']);
+
+    expect($bar->get_node('wp-logo'))->not()->toBeNull();
+
+    AdminModule::removeWpLogo($bar);
+
+    expect($bar->get_node('wp-logo'))->toBeNull()
+        ->and($bar->get_node('site-name'))->not()->toBeNull();
+});
+
+it('takes Available Tools off the Tools menu and keeps the other entries', function (): void {
+    require_once ABSPATH.'wp-admin/includes/plugin.php';
+
+    $submenu = $GLOBALS['submenu'] ?? null;
+    $GLOBALS['submenu'] = [
+        'tools.php' => [
+            5 => ['Available Tools', 'edit_posts', 'tools.php'],
+            10 => ['Import', 'import', 'import.php'],
+            15 => ['Export', 'export', 'export.php'],
+        ],
+    ];
+
+    AdminModule::removeAvailableTools();
+    $left = array_column($GLOBALS['submenu']['tools.php'], 2);
+
+    if ($submenu === null) {
+        unset($GLOBALS['submenu']);
+    } else {
+        $GLOBALS['submenu'] = $submenu;
+    }
+
+    expect(array_values($left))->toBe(['import.php', 'export.php']);
 });

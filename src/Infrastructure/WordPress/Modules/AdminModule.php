@@ -8,6 +8,7 @@ use Pollora\Comb\Application\Module;
 use Pollora\Comb\Application\Port\HookRegistrar;
 use Pollora\Comb\Domain\Module\ModuleKey;
 use Pollora\Comb\Domain\Settings\ModuleSettings;
+use WP_Admin_Bar;
 
 /**
  * Lightens the WordPress administration: the dashboard, the footer, what the login screen preloads, the admin bar.
@@ -22,6 +23,10 @@ use Pollora\Comb\Domain\Settings\ModuleSettings;
  *   dashboard and the lists of content (to speed up the next click). Off, the first screen after a login is a
  *   little slower and the login page is lighter;
  * - `post_by_email`: the "Post via email" settings, which almost no site uses (and already off on a multisite);
+ * - `wp_logo`: the WordPress menu at the left of the admin bar (About WordPress, the wordpress.org links). It goes
+ *   from the administration and from the site;
+ * - `available_tools`: the first entry of the Tools menu, "Available Tools", goes from the menu. Import, Export and
+ *   Site Health stay, and the screen itself stays reachable by its address;
  * - `admin_bar` (off): the admin bar is hidden on the site for everyone. It stays in the administration, which
  *   needs it. Editors lose the shortcuts it gives them on the front end.
  *
@@ -61,6 +66,14 @@ final class AdminModule implements Module
             $hooks->addFilter('enable_post_by_email_configuration', '__return_false', PHP_INT_MAX);
         }
 
+        if ($settings->flag('wp_logo')) {
+            $hooks->addAction('admin_bar_menu', self::removeWpLogo(...), PHP_INT_MAX);
+        }
+
+        if ($settings->flag('available_tools')) {
+            $hooks->addAction('admin_menu', self::removeAvailableTools(...), PHP_INT_MAX, 0);
+        }
+
         if ($settings->flag('admin_bar')) {
             $hooks->addFilter('show_admin_bar', self::hideOnTheSite(...), PHP_INT_MAX);
         }
@@ -77,6 +90,24 @@ final class AdminModule implements Module
     public static function removeWelcomePanel(): void
     {
         remove_action('welcome_panel', 'wp_welcome_panel');
+    }
+
+    /**
+     * Takes the "Available Tools" entry off the Tools menu: the menu then opens on its next entry.
+     */
+    public static function removeAvailableTools(): void
+    {
+        remove_submenu_page('tools.php', 'tools.php');
+    }
+
+    /**
+     * Takes the WordPress menu off the admin bar.
+     */
+    public static function removeWpLogo(mixed $bar): void
+    {
+        if ($bar instanceof WP_Admin_Bar) {
+            $bar->remove_node('wp-logo');
+        }
     }
 
     /**

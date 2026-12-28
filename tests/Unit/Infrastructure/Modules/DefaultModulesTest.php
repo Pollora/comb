@@ -293,6 +293,8 @@ it('lightens the administration, and leaves the admin bar for those who ask', fu
         ->and($hooks->added('update_footer'))->toBe('__return_empty_string')
         ->and($hooks->added('wp_prefetch_admin_assets'))->toBe('__return_empty_array')
         ->and($hooks->added('enable_post_by_email_configuration'))->toBe('__return_false')
+        ->and($hooks->priority('admin_bar_menu'))->toBe(PHP_INT_MAX)
+        ->and($hooks->priority('admin_menu'))->toBe(PHP_INT_MAX)
         ->and($hooks->added('show_admin_bar'))->toBeNull()
         ->and($hooks->removals())->toBe([]);
 });
@@ -306,7 +308,7 @@ it('takes the Events and News widget and the welcome panel off the dashboard', f
 });
 
 it('hides the admin bar on the site only, when asked to', function (): void {
-    $hooks = registered(new AdminModule, new ModuleSettings(ModuleKey::Admin, true, ['dashboard' => false, 'footer' => false, 'prefetch' => false, 'post_by_email' => false, 'admin_bar' => true]));
+    $hooks = registered(new AdminModule, new ModuleSettings(ModuleKey::Admin, true, ['dashboard' => false, 'footer' => false, 'prefetch' => false, 'post_by_email' => false, 'wp_logo' => false, 'available_tools' => false, 'admin_bar' => true]));
     $hide = $hooks->added('show_admin_bar');
     assert(is_callable($hide));
 
@@ -319,4 +321,18 @@ it('hides the admin bar on the site only, when asked to', function (): void {
         ->and($hide(false))->toBeFalse()
         ->and($hooks->priority('show_admin_bar'))->toBe(PHP_INT_MAX)
         ->and(count($hooks->calls))->toBe(1);
+});
+
+it('takes the WordPress menu off the admin bar', function (): void {
+    $bar = new WP_Admin_Bar;
+    AdminModule::removeWpLogo($bar);
+    AdminModule::removeWpLogo('not a bar');
+
+    expect($bar->removed)->toBe(['wp-logo']);
+});
+
+it('takes Available Tools off the Tools menu', function (): void {
+    AdminModule::removeAvailableTools();
+
+    expect(Wp::$removed)->toBe(['submenu:tools.php:tools.php']);
 });
