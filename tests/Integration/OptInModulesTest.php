@@ -313,12 +313,19 @@ function withSideMenu(callable $test): void
     $GLOBALS['typenow'] = '';
     unset($GLOBALS['plugin_page'], $GLOBALS['submenu_file']);
 
+    // WordPress registers a page and its hook only for a user who may see it.
+    $user = get_current_user_id();
+    $admins = get_users(['role' => 'administrator', 'number' => 1, 'fields' => 'ID']);
+    wp_set_current_user((int) ($admins[0] ?? 1));
+
     add_menu_page('Comb shop', 'Comb shop', 'read', 'comb-shop', static fn () => null);
     add_submenu_page('comb-shop', 'Comb settings', 'Comb settings', 'read', 'comb-shop-settings', static fn () => null);
 
     try {
         $test();
     } finally {
+        wp_set_current_user($user);
+
         foreach ($saved as $name => $value) {
             if ($value === null) {
                 unset($GLOBALS[$name]);
