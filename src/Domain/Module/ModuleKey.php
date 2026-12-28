@@ -66,7 +66,7 @@ enum ModuleKey: string
             self::Emoji => ['front' => true, 'admin' => false],
             self::Pings => ['outgoing' => true, 'incoming' => true, 'enclosures' => true],
             self::Comments => ['close' => true, 'hide_ui' => true, 'keep' => ['product']],
-            self::Admin => ['dashboard' => true, 'footer' => true, 'prefetch' => true, 'post_by_email' => true, 'wp_logo' => true, 'admin_bar' => false],
+            self::Admin => ['dashboard' => true, 'footer' => true, 'prefetch' => true, 'post_by_email' => true, 'wp_logo' => true, 'tools_menu' => true, 'admin_bar' => false],
             default => [],
         };
     }

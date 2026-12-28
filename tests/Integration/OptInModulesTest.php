@@ -210,7 +210,7 @@ it('takes the Events and News widget and the welcome panel off the dashboard', f
 });
 
 it('hides the admin bar on the site and keeps it in the administration, when asked to', function (): void {
-    $settings = new ModuleSettings(ModuleKey::Admin, true, ['dashboard' => false, 'footer' => false, 'prefetch' => false, 'post_by_email' => false, 'wp_logo' => false, 'admin_bar' => true]);
+    $settings = new ModuleSettings(ModuleKey::Admin, true, ['dashboard' => false, 'footer' => false, 'prefetch' => false, 'post_by_email' => false, 'wp_logo' => false, 'tools_menu' => false, 'admin_bar' => true]);
     $module = new AdminModule;
 
     // Whatever else filters the admin bar (a plugin, a test double) would answer before the module: set it aside.
@@ -261,4 +261,25 @@ it('takes the WordPress menu off the admin bar', function (): void {
 
     expect($bar->get_node('wp-logo'))->toBeNull()
         ->and($bar->get_node('site-name'))->not()->toBeNull();
+});
+
+it('takes the Tools menu off the menu', function (): void {
+    require_once ABSPATH.'wp-admin/includes/plugin.php';
+
+    $menu = $GLOBALS['menu'] ?? null;
+    $GLOBALS['menu'] = [
+        70 => ['Users', 'list_users', 'users.php', '', 'menu-top', 'menu-users', 'dashicons-admin-users'],
+        75 => ['Tools', 'edit_posts', 'tools.php', '', 'menu-top', 'menu-tools', 'dashicons-admin-tools'],
+    ];
+
+    AdminModule::removeToolsMenu();
+    $left = array_column($GLOBALS['menu'], 2);
+
+    if ($menu === null) {
+        unset($GLOBALS['menu']);
+    } else {
+        $GLOBALS['menu'] = $menu;
+    }
+
+    expect($left)->toBe(['users.php']);
 });
