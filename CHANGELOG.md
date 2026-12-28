@@ -7,7 +7,7 @@ All notable changes to this package are documented here. The format follows [Kee
 ### Added
 
 - The `wp_logo` option of the `admin` module (on): the WordPress menu of the admin bar goes.
-- The `tools_menu` option (on): the Tools menu goes from the menu; `'tools_menu' => false` brings it back.
+- The `available_tools` option (on): the "Available Tools" entry of the Tools menu goes; `'available_tools' => false` brings it back.
 
 ## 0.2.0 - 2026-12-17
 

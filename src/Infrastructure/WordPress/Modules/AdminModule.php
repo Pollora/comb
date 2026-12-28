@@ -25,8 +25,8 @@ use WP_Admin_Bar;
  * - `post_by_email`: the "Post via email" settings, which almost no site uses (and already off on a multisite);
  * - `wp_logo`: the WordPress menu at the left of the admin bar (About WordPress, the wordpress.org links). It goes
  *   from the administration and from the site;
- * - `tools_menu`: the Tools menu (Available Tools, Import, Export, Site Health) goes from the menu. The screens stay
- *   reachable by their address, and so do the ones plugins add under it, which then lose their menu entry;
+ * - `available_tools`: the first entry of the Tools menu, "Available Tools", goes from the menu. Import, Export and
+ *   Site Health stay, and the screen itself stays reachable by its address;
  * - `admin_bar` (off): the admin bar is hidden on the site for everyone. It stays in the administration, which
  *   needs it. Editors lose the shortcuts it gives them on the front end.
  *
@@ -70,8 +70,8 @@ final class AdminModule implements Module
             $hooks->addAction('admin_bar_menu', self::removeWpLogo(...), PHP_INT_MAX);
         }
 
-        if ($settings->flag('tools_menu')) {
-            $hooks->addAction('admin_menu', self::removeToolsMenu(...), PHP_INT_MAX, 0);
+        if ($settings->flag('available_tools')) {
+            $hooks->addAction('admin_menu', self::removeAvailableTools(...), PHP_INT_MAX, 0);
         }
 
         if ($settings->flag('admin_bar')) {
@@ -93,11 +93,11 @@ final class AdminModule implements Module
     }
 
     /**
-     * Takes the Tools menu, and what is under it, off the menu.
+     * Takes the "Available Tools" entry off the Tools menu: the menu then opens on its next entry.
      */
-    public static function removeToolsMenu(): void
+    public static function removeAvailableTools(): void
     {
-        remove_menu_page('tools.php');
+        remove_submenu_page('tools.php', 'tools.php');
     }
 
     /**

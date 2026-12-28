@@ -210,7 +210,7 @@ it('takes the Events and News widget and the welcome panel off the dashboard', f
 });
 
 it('hides the admin bar on the site and keeps it in the administration, when asked to', function (): void {
-    $settings = new ModuleSettings(ModuleKey::Admin, true, ['dashboard' => false, 'footer' => false, 'prefetch' => false, 'post_by_email' => false, 'wp_logo' => false, 'tools_menu' => false, 'admin_bar' => true]);
+    $settings = new ModuleSettings(ModuleKey::Admin, true, ['dashboard' => false, 'footer' => false, 'prefetch' => false, 'post_by_email' => false, 'wp_logo' => false, 'available_tools' => false, 'admin_bar' => true]);
     $module = new AdminModule;
 
     // Whatever else filters the admin bar (a plugin, a test double) would answer before the module: set it aside.
@@ -266,23 +266,26 @@ it('takes the WordPress menu off the admin bar', function (): void {
         ->and($bar->get_node('site-name'))->not()->toBeNull();
 });
 
-it('takes the Tools menu off the menu', function (): void {
+it('takes Available Tools off the Tools menu and keeps the other entries', function (): void {
     require_once ABSPATH.'wp-admin/includes/plugin.php';
 
-    $menu = $GLOBALS['menu'] ?? null;
-    $GLOBALS['menu'] = [
-        70 => ['Users', 'list_users', 'users.php', '', 'menu-top', 'menu-users', 'dashicons-admin-users'],
-        75 => ['Tools', 'edit_posts', 'tools.php', '', 'menu-top', 'menu-tools', 'dashicons-admin-tools'],
+    $submenu = $GLOBALS['submenu'] ?? null;
+    $GLOBALS['submenu'] = [
+        'tools.php' => [
+            5 => ['Available Tools', 'edit_posts', 'tools.php'],
+            10 => ['Import', 'import', 'import.php'],
+            15 => ['Export', 'export', 'export.php'],
+        ],
     ];
 
-    AdminModule::removeToolsMenu();
-    $left = array_column($GLOBALS['menu'], 2);
+    AdminModule::removeAvailableTools();
+    $left = array_column($GLOBALS['submenu']['tools.php'], 2);
 
-    if ($menu === null) {
-        unset($GLOBALS['menu']);
+    if ($submenu === null) {
+        unset($GLOBALS['submenu']);
     } else {
-        $GLOBALS['menu'] = $menu;
+        $GLOBALS['submenu'] = $submenu;
     }
 
-    expect($left)->toBe(['users.php']);
+    expect(array_values($left))->toBe(['import.php', 'export.php']);
 });

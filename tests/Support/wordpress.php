@@ -117,6 +117,13 @@ namespace {
         return false;
     }
 
+    function remove_submenu_page(string $parent, string $slug): false
+    {
+        Wp::$removed[] = 'submenu:'.$parent.':'.$slug;
+
+        return false;
+    }
+
     function remove_meta_box(string $id, string $screen, string $context): void
     {
         Wp::$removed[] = 'meta_box:'.$id.':'.$screen.':'.$context;
