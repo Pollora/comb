@@ -250,6 +250,9 @@ it('hides the admin bar on the site and keeps it in the administration, when ask
 });
 
 it('takes the WordPress menu off the admin bar', function (): void {
+    // WordPress loads the class when it builds the bar of a request, which a CLI run never does.
+    class_exists('WP_Admin_Bar') || require_once ABSPATH.WPINC.'/class-wp-admin-bar.php';
+
     $bar = new WP_Admin_Bar;
     $bar->add_node(['id' => 'wp-logo', 'title' => 'WordPress']);
     $bar->add_node(['id' => 'about', 'parent' => 'wp-logo', 'title' => 'About']);
