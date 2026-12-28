@@ -6,6 +6,7 @@ use Pollora\Comb\Application\Module;
 use Pollora\Comb\Application\Port\HookRegistrar;
 use Pollora\Comb\Domain\Module\ModuleKey;
 use Pollora\Comb\Domain\Settings\ModuleSettings;
+use Pollora\Comb\Infrastructure\WordPress\AdminMenuRegrouping;
 use Pollora\Comb\Infrastructure\WordPress\Modules\AdminModule;
 use Pollora\Comb\Infrastructure\WordPress\Modules\CommentsModule;
 use Pollora\Comb\Infrastructure\WordPress\Modules\EmbedsModule;
@@ -288,4 +289,85 @@ it('takes Available Tools off the Tools menu and keeps the other entries', funct
     }
 
     expect(array_values($left))->toBe(['import.php', 'export.php']);
+});
+
+/**
+ * Runs a test against a side menu of its own, then puts the globals of WordPress back.
+ *
+ * @param  callable(): void  $test
+ */
+function withSideMenu(callable $test): void
+{
+    require_once ABSPATH.'wp-admin/includes/plugin.php';
+
+    $names = ['menu', 'submenu', 'self', 'plugin_page', 'typenow', 'parent_file', 'submenu_file'];
+    $saved = array_map(static fn (string $name): mixed => $GLOBALS[$name] ?? null, array_combine($names, $names));
+
+    $GLOBALS['menu'] = [
+        5 => ['Posts', 'read', 'edit.php', '', 'menu-top', 'menu-posts', 'dashicons-admin-post'],
+        10 => ['Media', 'read', 'upload.php', '', 'menu-top', 'menu-media', 'dashicons-admin-media'],
+    ];
+    $GLOBALS['submenu'] = [
+        'edit.php' => [5 => ['All Posts', 'read', 'edit.php'], 10 => ['Add New', 'read', 'post-new.php']],
+    ];
+    $GLOBALS['typenow'] = '';
+    unset($GLOBALS['plugin_page'], $GLOBALS['submenu_file']);
+
+    add_menu_page('Comb shop', 'Comb shop', 'read', 'comb-shop', static fn () => null);
+    add_submenu_page('comb-shop', 'Comb settings', 'Comb settings', 'read', 'comb-shop-settings', static fn () => null);
+
+    try {
+        $test();
+    } finally {
+        foreach ($saved as $name => $value) {
+            if ($value === null) {
+                unset($GLOBALS[$name]);
+            } else {
+                $GLOBALS[$name] = $value;
+            }
+        }
+    }
+}
+
+it('gathers the side menu, keeps the address of a plugin page and marks the current row', function (): void {
+    withSideMenu(function (): void {
+        $GLOBALS['self'] = 'edit.php';
+        $regrouping = new AdminMenuRegrouping(['Site' => ['edit.php', 'comb-shop', 'upload.php']]);
+
+        // The control: a plugin page under a parent that does not exist would be printed with its bare slug.
+        expect(get_plugin_page_hook('comb-shop-settings', 'comb-site'))->toBeNull();
+
+        expect($regrouping->parentFile('edit.php'))->toBe('comb-group-site')
+            ->and(array_column($GLOBALS['menu'], 2))->toBe(['comb-group-site'])
+            ->and(array_column($GLOBALS['submenu']['comb-group-site'], 2))->toBe(['edit.php', 'post-new.php', 'admin.php?page=comb-shop', 'admin.php?page=comb-shop-settings', 'upload.php'])
+            ->and($regrouping->submenuFile(null))->toBe('edit.php');
+
+        $GLOBALS['parent_file'] = 'comb-group-site';
+        $regrouping->restoreParentFile();
+
+        expect($GLOBALS['parent_file'])->toBe('edit.php');
+    });
+});
+
+it('marks the plugin page being shown as the current row of its group', function (): void {
+    withSideMenu(function (): void {
+        $GLOBALS['self'] = 'admin.php';
+        $GLOBALS['plugin_page'] = 'comb-shop-settings';
+        $regrouping = new AdminMenuRegrouping(['Site' => ['edit.php', 'comb-shop']]);
+
+        expect($regrouping->parentFile('comb-shop'))->toBe('comb-group-site')
+            ->and($regrouping->submenuFile(null))->toBe('admin.php?page=comb-shop-settings')
+            ->and($regrouping->submenuFile('comb-shop'))->toBe('admin.php?page=comb-shop');
+    });
+});
+
+it('leaves the parent alone for a screen outside the groups', function (): void {
+    withSideMenu(function (): void {
+        $GLOBALS['self'] = 'upload.php';
+        $regrouping = new AdminMenuRegrouping(['Site' => ['edit.php', 'comb-shop']]);
+
+        expect($regrouping->parentFile('upload.php'))->toBe('upload.php')
+            ->and($regrouping->submenuFile('upload.php'))->toBe('upload.php')
+            ->and(array_column($GLOBALS['menu'], 2))->toBe(['comb-group-site', 'upload.php']);
+    });
 });

@@ -120,7 +120,11 @@ final class SettingsResolver
                 throw InvalidSettingsException::unknownKey($path);
             }
 
-            $options[$option] = is_bool($options[$option]) ? self::bool($optionValue, $path) : self::strings($optionValue, $path);
+            $options[$option] = match (true) {
+                is_bool($options[$option]) => self::bool($optionValue, $path),
+                $module->isGroupsOption($option) => self::groups($optionValue, $path),
+                default => self::strings($optionValue, $path),
+            };
         }
 
         return new ModuleSettings($module, $enabled, $options);
@@ -133,6 +137,30 @@ final class SettingsResolver
         }
 
         return $value;
+    }
+
+    /**
+     * Group labels, each with the list of strings it gathers.
+     *
+     * @return array<string, list<string>>
+     */
+    private static function groups(mixed $value, string $path): array
+    {
+        if (! is_array($value)) {
+            throw InvalidSettingsException::invalid($path, 'an array of group labels, each with a list of strings');
+        }
+
+        $groups = [];
+
+        foreach ($value as $label => $items) {
+            if (! is_string($label) || $label === '') {
+                throw InvalidSettingsException::invalid($path, 'an array of group labels, each with a list of strings');
+            }
+
+            $groups[$label] = self::strings($items, $path.'.'.$label);
+        }
+
+        return $groups;
     }
 
     /**
