@@ -4,6 +4,8 @@ All notable changes to this package are documented here. The format follows [Kee
 
 ## Unreleased
 
+## 0.3.0 - 2026-12-28
+
 ### Added
 
 - The `menu` module (off by default): entries of the side menu of the administration gathered into groups, with all their screens kept and the current group open in place.
