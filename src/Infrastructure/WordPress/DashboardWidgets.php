@@ -135,14 +135,20 @@ final class DashboardWidgets
         $css = '';
 
         if ($native) {
-            $css .= '#dashboard-widgets .postbox-header .hndle{font-size:14px;font-weight:600}';
+            $css .= '#dashboard-widgets .postbox{padding:4px;border:1px solid '.$line.';border-radius:16px;background:color-mix(in srgb,currentColor 3%,Canvas);box-shadow:none}'
+                .'#dashboard-widgets .postbox-header{border:0}'
+                .'#dashboard-widgets .postbox-header .hndle{padding:10px 12px;font-size:14px;font-weight:600}'
+                .'#dashboard-widgets .postbox-header .handle-actions{opacity:0;transition:opacity .15s}'
+                .'#dashboard-widgets .postbox:hover .handle-actions,#dashboard-widgets .postbox:focus-within .handle-actions{opacity:1}'
+                .'#dashboard-widgets .postbox>.inside{margin:0;padding:12px;overflow:hidden;border:1px solid '.$line.';border-radius:12px;background:Canvas}'
+                .'#dashboard-widgets .postbox.closed>.inside{display:none}';
         }
 
         if (! $widgets) {
             return $css;
         }
 
-        $boxes = implode(',', array_map(static fn (string $id): string => '#'.$id.' .inside', self::IDS));
+        $boxes = implode(',', array_map(static fn (string $id): string => '#dashboard-widgets #'.$id.'>.inside', self::IDS));
 
         return $css
             .$boxes.'{margin:0;padding:0}'

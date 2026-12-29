@@ -861,8 +861,8 @@ it('registers the dashboard widgets and styles, and prints the styles of the opt
     $off = ['style' => false, 'quick_actions' => false, 'updates' => false, 'server_health' => false, 'content' => false];
 
     expect(DashboardWidgets::css(false, false))->toBe('')
-        ->and(DashboardWidgets::css(false, true))->toBe('#dashboard-widgets .postbox-header .hndle{font-size:14px;font-weight:600}')
-        ->and(DashboardWidgets::css(true, false))->toContain('#comb_quick_actions .inside,#comb_updates .inside', '.comb-tiles{display:grid', 'var(--comb-line,')
+        ->and(DashboardWidgets::css(false, true))->toContain('#dashboard-widgets .postbox{padding:4px', 'border-radius:16px', '.handle-actions{opacity:0', '.postbox-header .hndle{padding:10px 12px;font-size:14px;font-weight:600}')
+        ->and(DashboardWidgets::css(true, false))->toContain('#dashboard-widgets #comb_quick_actions>.inside,#dashboard-widgets #comb_updates>.inside', '.comb-tiles{display:grid', 'var(--comb-line,')
         ->and(ModuleKey::Dashboard->defaultOptions())->toMatchArray([...array_map(static fn (bool $v): bool => ! $v, $off), 'updates_shown' => 5])
         ->and(ModuleKey::Dashboard->isIntOption('updates_shown'))->toBeTrue()
         ->and(ModuleKey::Dashboard->isLabelsOption('labels'))->toBeTrue()
