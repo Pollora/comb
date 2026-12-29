@@ -227,8 +227,8 @@ final class PolishModule implements Module
             .'.wp-list-table.widefat td,.wp-list-table.widefat th{font-size:14px}'
             .$row.'>*{box-shadow:none;border-block-end:1px solid '.self::LINE.'}'
             .$row.':last-child>*{border-block-end:0}'
-            .'.wp-list-table.striped>tbody>tr:nth-child(odd):not(.active,.inactive,.update,.plugin-update-tr){background-color:transparent}'
-            .$row.':hover:not(.active,.inactive,.update,.plugin-update-tr){background-color:color-mix(in srgb,var(--wp-admin-theme-color,currentColor) 5%,transparent)}';
+            .'.wp-list-table.striped>tbody>tr:nth-child(odd):where(:not(.active,.inactive,.update,.plugin-update-tr)){background-color:transparent}'
+            .'.wp-list-table.widefat>tbody>tr:hover:not(.active,.inactive,.update,.plugin-update-tr){background-color:color-mix(in srgb,var(--wp-admin-theme-color,currentColor) 5%,transparent)}';
     }
 
     /**
