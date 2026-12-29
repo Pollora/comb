@@ -23,7 +23,7 @@ it('gives the options of each module', function (): void {
         ->and(ModuleKey::Admin->defaultOptions())->toBe(['dashboard' => true, 'footer' => true, 'prefetch' => true, 'post_by_email' => true, 'wp_logo' => true, 'available_tools' => true, 'admin_bar' => false])
         ->and(ModuleKey::Admin->enabledByDefault())->toBeFalse()
         ->and(ModuleKey::Admin->switchName())->toBe('COMB_ADMIN')
-        ->and(ModuleKey::Menu->defaultOptions())->toBe(['content' => true, 'content_label' => 'Content', 'content_exclude' => [], 'content_only' => [], 'groups' => [], 'shop' => 'off', 'shop_label' => 'Shop', 'shop_include' => [], 'shop_exclude' => [], 'labels' => [], 'hide' => [], 'order' => [], 'rename' => []])
+        ->and(ModuleKey::Menu->defaultOptions())->toBe(['content' => true, 'content_label' => 'Content', 'content_exclude' => [], 'content_only' => [], 'groups' => [], 'shop' => 'off', 'shop_label' => 'Shop', 'shop_include' => [], 'shop_exclude' => [], 'labels' => [], 'hide' => [], 'order' => [], 'rename' => [], 'site_header' => true, 'user_card' => true])
         ->and(ModuleKey::Menu->isGroupsOption('groups'))->toBeTrue()
         ->and(ModuleKey::Menu->isLabelsOption('labels'))->toBeTrue()
         ->and(ModuleKey::Menu->isMapOption('rename'))->toBeTrue()

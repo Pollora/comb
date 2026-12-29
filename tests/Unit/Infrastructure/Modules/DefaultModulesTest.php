@@ -26,6 +26,7 @@ use Pollora\Comb\Infrastructure\WordPress\Modules\RandomContentModule;
 use Pollora\Comb\Infrastructure\WordPress\Modules\SchemeModule;
 use Pollora\Comb\Infrastructure\WordPress\Modules\ScreenModule;
 use Pollora\Comb\Infrastructure\WordPress\Modules\SelfPingsModule;
+use Pollora\Comb\Infrastructure\WordPress\SidebarChrome;
 use Pollora\Comb\Tests\Support\RecordingHooks;
 use Pollora\Comb\Tests\Support\Wp;
 use WP_Admin_Bar;
@@ -349,7 +350,7 @@ it('takes Available Tools off the Tools menu', function (): void {
 });
 
 it('regroups the side menu unless there is nothing to gather', function (): void {
-    $none = registered(new MenuModule, ModuleSettings::defaults(ModuleKey::Menu)->switched(true)->with('content', false));
+    $none = registered(new MenuModule, ModuleSettings::defaults(ModuleKey::Menu)->switched(true)->with('content', false)->with('site_header', false)->with('user_card', false));
     $content = registered(new MenuModule);
     $some = registered(new MenuModule, new ModuleSettings(ModuleKey::Menu, true, ['content' => false, 'groups' => ['Content' => ['edit.php', 'upload.php']]]));
 
@@ -893,4 +894,51 @@ it('registers the dashboard widgets and styles, and prints the styles of the opt
         ->and(ModuleKey::Dashboard->isIntOption('updates_shown'))->toBeTrue()
         ->and(ModuleKey::Dashboard->isLabelsOption('labels'))->toBeTrue()
         ->and(ModuleKey::Dashboard->enabledByDefault())->toBeFalse();
+});
+
+it('puts the site head and the user card in the menu, each on its own option', function (): void {
+    $base = ModuleSettings::defaults(ModuleKey::Menu)->switched(true)->with('content', false);
+    $both = registered(new MenuModule, $base);
+    $head = registered(new MenuModule, $base->with('user_card', false));
+    $card = registered(new MenuModule, $base->with('site_header', false));
+    $neither = registered(new MenuModule, $base->with('site_header', false)->with('user_card', false));
+
+    expect($both->added('adminmenu'))->not()->toBeNull()
+        ->and($both->added('admin_body_class'))->not()->toBeNull()
+        ->and($both->added('admin_print_styles'))->not()->toBeNull()
+        ->and($head->added('adminmenu'))->not()->toBeNull()
+        ->and($card->added('adminmenu'))->not()->toBeNull()
+        ->and($neither->calls)->toBe([]);
+
+    $callback = $both->added('admin_body_class');
+    expect($callback)->toBeCallable()
+        ->and($callback(' wp-admin'))->toBe(' wp-admin comb-has-head comb-has-user')
+        ->and($callback(42))->toBe(42);
+});
+
+it('draws the site head and the user card without calling WordPress', function (): void {
+    $head = SidebarChrome::head('Café <b>&</b> Co', 'https://example.test/', null);
+    $icon = SidebarChrome::head('Site', 'https://example.test/', 'https://example.test/i.png');
+    $card = SidebarChrome::userCard('A <i>B</i>', 'Editor', '<img class="avatar">', 'https://example.test/profile', [['label' => 'Log Out', 'url' => 'https://example.test/out?a=1&b=2']]);
+
+    expect($head)->toContain('comb-site-head__icon--letter')->toContain('>C<')->toContain('Café &lt;b&gt;&amp;&lt;/b&gt; Co')->not()->toContain('<b>')
+        ->and($icon)->toContain('src="https://example.test/i.png"')->not()->toContain('--letter')
+        ->and($card)->toContain('A &lt;i&gt;B&lt;/i&gt;')->toContain('<img class="avatar">')->toContain('Editor')
+        ->and($card)->toContain('href="https://example.test/out?a=1&amp;b=2"')->toContain('class="wp-submenu comb-user__menu"')
+        ->and(SidebarChrome::userCard('A', '', '', 'https://example.test/p', []))->not()->toContain('comb-user__role');
+});
+
+it('keeps only the actions of the account that have a text and an address', function (): void {
+    expect(SidebarChrome::actions([['label' => 'A', 'url' => '/a'], ['label' => '', 'url' => '/b'], ['label' => 'C'], 'x', ['label' => 1, 'url' => '/d']]))->toBe([['label' => 'A', 'url' => '/a']])
+        ->and(SidebarChrome::actions('nope'))->toBe([]);
+});
+
+it('shows the blocks of the menu from 961 pixels only, and keeps the bar as it is below', function (): void {
+    $css = SidebarChrome::css();
+
+    expect($css)->toContain('#adminmenu .comb-site-head,#adminmenu .comb-user{display:none}')
+        ->and($css)->toContain('@media (min-width:961px){')
+        ->and(strpos($css, '#wp-admin-bar-site-name'))->toBeGreaterThan(strpos($css, '@media (min-width:961px){'))
+        ->and(strpos($css, '#wp-admin-bar-my-account'))->toBeGreaterThan(strpos($css, '@media (min-width:961px){'))
+        ->and($css)->not()->toMatch('/#[0-9a-f]{3,6}\b(?!\s*[;,)])|rgb\(|rgba\(|hsl\(/i');
 });

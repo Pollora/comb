@@ -173,7 +173,7 @@ final class PolishModule implements Module
             .$open.' #adminmenu .wp-submenu li>a:hover,'.$open.' #adminmenu .wp-submenu li>a:focus{background:color-mix(in srgb,currentColor 14%,transparent)}'
             .$open.' #adminmenu .wp-not-current-submenu .wp-submenu{min-width:180px;padding:6px;border:0;border-radius:8px;box-shadow:0 8px 24px color-mix(in srgb,black 28%,transparent)}'
             .$open.' #adminmenu{display:flex;flex-direction:column;min-height:calc(100vh - 32px - 24px)}'
-            .$open.' #adminmenu #collapse-menu{margin-block-start:auto}'
+            .$open.':not(.comb-has-user) #adminmenu #collapse-menu{margin-block-start:auto}'
             .$open.' #wpadminbar{box-sizing:border-box;padding-inline:'.$inset.'}'
             .'}';
     }

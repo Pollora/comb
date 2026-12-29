@@ -89,7 +89,7 @@ enum ModuleKey: string
             self::Pings => ['outgoing' => true, 'incoming' => true, 'enclosures' => true],
             self::Comments => ['close' => true, 'hide_ui' => true, 'keep' => ['product']],
             self::Admin => ['dashboard' => true, 'footer' => true, 'prefetch' => true, 'post_by_email' => true, 'wp_logo' => true, 'available_tools' => true, 'admin_bar' => false],
-            self::Menu => ['content' => true, 'content_label' => 'Content', 'content_exclude' => [], 'content_only' => [], 'groups' => [], 'shop' => 'off', 'shop_label' => 'Shop', 'shop_include' => [], 'shop_exclude' => [], 'labels' => [], 'hide' => [], 'order' => [], 'rename' => []],
+            self::Menu => ['content' => true, 'content_label' => 'Content', 'content_exclude' => [], 'content_only' => [], 'groups' => [], 'shop' => 'off', 'shop_label' => 'Shop', 'shop_include' => [], 'shop_exclude' => [], 'labels' => [], 'hide' => [], 'order' => [], 'rename' => [], 'site_header' => true, 'user_card' => true],
             self::Notices => ['threshold' => 1, 'title' => 'Notifications', 'empty' => 'No notifications', 'labels' => []],
             self::Lists => ['row_actions' => false, 'row_ids' => true, 'sticky_save' => true, 'sticky_header' => true, 'density' => 'comfortable'],
             self::Screen => ['per_page' => 50, 'hidden_columns' => [], 'hidden_meta_boxes' => []],

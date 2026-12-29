@@ -15,6 +15,7 @@ use Pollora\Comb\Domain\Menu\ShopEntries;
 use Pollora\Comb\Domain\Module\ModuleKey;
 use Pollora\Comb\Domain\Settings\ModuleSettings;
 use Pollora\Comb\Infrastructure\WordPress\AdminMenuRegrouping;
+use Pollora\Comb\Infrastructure\WordPress\SidebarChrome;
 
 /**
  * Gathers entries of the side menu of the administration into groups, to have fewer of them.
@@ -41,6 +42,12 @@ use Pollora\Comb\Infrastructure\WordPress\AdminMenuRegrouping;
  * screens stay reachable by their address. `order` lists the slugs of the top-level entries to show first, in that
  * order. `rename` gives a slug a new text (`'edit-comments.php' => 'Feedback'`), which `labels` can translate; the
  * markup of the title, a counter for example, is kept.
+ *
+ * Two options put blocks in the menu, on by default, from 961 pixels wide (below it the menu is folded or off-canvas,
+ * and the admin bar keeps what WordPress puts there). `site_header` puts the name of the site, as a link to it, at the
+ * top, with the fold button at its end, and takes the name off the admin bar. `user_card` puts the avatar, the name and
+ * the role of the user at the bottom, with the actions of the account (profile, log out) in a box that opens on hover
+ * and on focus, and takes the account off the admin bar; the filter `comb_account_actions` adds actions to it.
  */
 final class MenuModule implements Module
 {
@@ -72,6 +79,10 @@ final class MenuModule implements Module
             // by any plugin that reorders; being the last callback of both filters, we get the final say.
             $hooks->addFilter('custom_menu_order', static fn (): bool => true, PHP_INT_MAX);
             $hooks->addFilter('menu_order', static fn (mixed $slugs): mixed => self::order($slugs, $settings->list('order')), PHP_INT_MAX);
+        }
+
+        if ($settings->flag('site_header') || $settings->flag('user_card')) {
+            self::registerChrome($hooks, $settings);
         }
 
         if ($settings->groups('groups') === [] && ! $settings->flag('content') && ! in_array($settings->choice('shop'), ['group', 'immersive'], true)) {
@@ -176,6 +187,48 @@ final class MenuModule implements Module
             .'#adminmenu .wp-submenu .comb-icon:before{width:16px;height:16px;font-size:16px;line-height:16px}'
             .'#adminmenu .wp-submenu .comb-mask{background:currentColor;-webkit-mask:var(--comb-icon) center/contain no-repeat;mask:var(--comb-icon) center/contain no-repeat}'
             .'</style>';
+    }
+
+    /**
+     * The head with the name of the site and the card of the user, in the menu. Both are shown from 961 pixels wide
+     * only; below it, the admin bar keeps the name of the site and the account.
+     */
+    private static function registerChrome(HookRegistrar $hooks, ModuleSettings $settings): void
+    {
+        $head = $settings->flag('site_header');
+        $card = $settings->flag('user_card');
+
+        $hooks->addFilter('admin_body_class', static fn (mixed $classes): mixed => is_string($classes)
+            ? $classes.($head ? ' '.SidebarChrome::HEAD_CLASS : '').($card ? ' '.SidebarChrome::USER_CLASS : '')
+            : $classes, 10);
+        $hooks->addAction('adminmenu', static function () use ($head, $card): void {
+            echo $head ? self::siteHead() : '';
+            echo $card ? self::userCard() : '';
+        }, 10, 0);
+        $hooks->addAction('admin_print_styles', static function (): void {
+            echo '<style id="comb-sidebar">'.SidebarChrome::css().'</style>';
+        }, 10, 0);
+    }
+
+    private static function siteHead(): string
+    {
+        $icon = get_site_icon_url(56);
+
+        return SidebarChrome::head(wp_specialchars_decode(get_bloginfo('name'), ENT_QUOTES), home_url('/'), $icon !== '' ? $icon : null);
+    }
+
+    private static function userCard(): string
+    {
+        $user = wp_get_current_user();
+        $roles = array_values($user->roles);
+        $names = wp_roles()->get_names();
+        $role = isset($roles[0]) ? translate_user_role($names[$roles[0]] ?? $roles[0]) : '';
+        $actions = SidebarChrome::actions(apply_filters('comb_account_actions', [
+            ['label' => __('Edit Profile'), 'url' => get_edit_profile_url()],
+            ['label' => __('Log Out'), 'url' => wp_logout_url()],
+        ]));
+
+        return SidebarChrome::userCard($user->display_name, $role, (string) get_avatar($user->ID, 32, '', ''), get_edit_profile_url(), $actions);
     }
 
     /**
