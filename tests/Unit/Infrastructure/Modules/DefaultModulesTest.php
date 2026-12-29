@@ -748,7 +748,9 @@ it('ships a stylesheet that sets the custom properties the editor and the button
         ->and($css)->toContain('--wp-admin-theme-color-darker-10:')
         ->and($css)->toContain('--wp-admin-theme-color-darker-20:')
         ->and($css)->toContain('--wp-admin-theme-color--rgb:203, 0, 96')
-        ->and($css)->toContain('--comb-action-gradient:linear-gradient')
+        ->and($css)->toContain('--comb-action-gradient:linear-gradient(135deg, #fb196d')
+        ->and($css)->toContain('--comb-action-gradient-hover:linear-gradient')
+        ->and($css)->toContain('--comb-action-text-shadow:')
         ->and($css)->toContain('#adminmenu')
         ->and($css)->toContain('#wpadminbar')
         ->and($css)->not()->toContain('url(http');
