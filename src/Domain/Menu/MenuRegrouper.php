@@ -56,6 +56,9 @@ final class MenuRegrouper
 
             foreach ($members as $member) {
                 $groupOf[$member] = $slug;
+                // WordPress looks the current screen up in `$submenu` again after the filters (`get_admin_page_parent()`)
+                // and would give `$parent_file` back to the old parent: the old submenus must be gone.
+                unset($submenu[$member]);
             }
         }
 
