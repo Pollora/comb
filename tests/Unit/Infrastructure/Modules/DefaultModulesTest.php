@@ -396,6 +396,16 @@ it('prints styles that set no colour of their own', function (): void {
         ->and($css)->not()->toMatch('/#[0-9a-f]{3,6}\b(?!\s*[;,)])|rgb\(|hsl\(/i');
 });
 
+it('draws the line between two groups of the menu in the colour of the link, on a pseudo-element', function (): void {
+    ob_start();
+    MenuModule::printStyles();
+    $css = (string) ob_get_clean();
+
+    expect($css)->toContain('a.comb-entry:not(.wp-first-item)::before{content:"";position:absolute', 'background:color-mix(in srgb,currentColor 18%,transparent)')
+        ->and($css)->not()->toContain('border-top')
+        ->and($css)->not()->toContain('li:has(');
+});
+
 it('prints the notices hub in the administration only, through admin hooks', function (): void {
     $hooks = registered(new NoticesModule);
 
