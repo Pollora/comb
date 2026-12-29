@@ -821,6 +821,13 @@ it('versions the stylesheet by the date of its file', function (): void {
     expect(SchemeModule::version())->toBe((string) filemtime(dirname(__DIR__, 4).'/resources/scheme/pollora.css'));
 });
 
+it('does not force the light page colour onto the roots that carry their own theme', function (): void {
+    $css = (string) file_get_contents(dirname(__DIR__, 4).'/resources/scheme/pollora.css');
+
+    expect($css)->toContain('--wpds-color-background-surface-neutral-weak:#f5f1f0')
+        ->and($css)->not->toContain('--wpds-color-background-surface-neutral-weak:#f5f1f0!important');
+});
+
 it('measures a quantity against its limit and picks the tone of its gauge', function (): void {
     expect((new Meter(0, 0))->percent())->toBe(0.0)
         ->and((new Meter(50, 100))->tone())->toBe('ok')

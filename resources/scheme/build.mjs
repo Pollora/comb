@@ -61,7 +61,10 @@ const BRAND = {
   '--wp-components-color-accent-darker-10': '#a30050',
   '--wp-components-color-accent-darker-20': '#8f0046',
 };
-const declare = (important) => Object.entries(BRAND).map(([k, v]) => `${k}:${v}${important ? '!important' : ''}`).join(';');
+// Tokens that only fit a light surface: the site editor sets its own dark theme on its root with a matching text colour,
+// so forcing one of these there (light page, light text) leaves unreadable text. They stay on the body only.
+const LIGHT_ONLY = new Set(['--wpds-color-background-surface-neutral-weak']);
+const declare = (important) => Object.entries(BRAND).filter(([k]) => !important || !LIGHT_ONLY.has(k)).map(([k, v]) => `${k}:${v}${important ? '!important' : ''}`).join(';');
 
 function properties() {
   const base = ACTION, d10 = darken(base, 5), d20 = darken(base, 10);
