@@ -17,7 +17,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const arg = (name) => process.argv.find((a) => a.startsWith(`--${name}=`))?.split('=')[1];
 
 // The six custom properties that the editor and core read; core defines them for its own schemes in admin-schemes.css.
-const ACTION = [0x5b, 0x32, 0xaa];
+const ACTION = [0xcb, 0x00, 0x60];
 
 const channel = (c) => { c /= 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
 const luminance = (rgb) => 0.2126 * channel(rgb[0]) + 0.7152 * channel(rgb[1]) + 0.0722 * channel(rgb[2]);
@@ -40,7 +40,8 @@ function darken([r, g, b], points) {
 function properties() {
   const base = ACTION, d10 = darken(base, 5), d20 = darken(base, 10);
   const list = (v) => v.join(', ');
-  const block = `--wp-admin-theme-color:rgb(${list(base)});--wp-admin-theme-color--rgb:${list(base)};--wp-admin-theme-color-darker-10:rgb(${list(d10)});--wp-admin-theme-color-darker-10--rgb:${list(d10)};--wp-admin-theme-color-darker-20:rgb(${list(d20)});--wp-admin-theme-color-darker-20--rgb:${list(d20)};--wp-admin-border-width-focus:2px;`;
+  const gradient = 'linear-gradient(135deg, #cb0060, #d01a34 35%, #cf3d0b 70%, #c15800)';
+  const block = `--comb-action-gradient:${gradient};--wp-admin-theme-color:rgb(${list(base)});--wp-admin-theme-color--rgb:${list(base)};--wp-admin-theme-color-darker-10:rgb(${list(d10)});--wp-admin-theme-color-darker-10--rgb:${list(d10)};--wp-admin-theme-color-darker-20:rgb(${list(d20)});--wp-admin-theme-color-darker-20--rgb:${list(d20)};--wp-admin-border-width-focus:2px;`;
   return `body.admin-color-pollora{${block}}@media (min-resolution:192dpi){body.admin-color-pollora{--wp-admin-border-width-focus:1.5px}}`;
 }
 
@@ -50,14 +51,17 @@ if (process.argv.includes('--audit')) {
     ['menu icon on the ink', '#cfc6dc', '#1d142a', 4.5],
     ['submenu text on the deep ink', '#cfc6dc', '#150e20', 4.5],
     ['submenu hover (coral) on the deep ink', '#ff9479', '#150e20', 4.5],
-    ['current entry: white on the violet', '#ffffff', '#5b32aa', 4.5],
+    ['current entry: white on the pink', '#ffffff', '#cb0060', 4.5],
     ['bubble: ink on amber', '#1d142a', '#feb017', 4.5],
-    ['button: white on the violet', '#ffffff', '#5b32aa', 4.5],
-    ['button: violet on the page (outlined, link button)', '#5b32aa', '#f5f1f0', 4.5],
+    ['button, stop 1 of the gradient: white on pink', '#ffffff', '#cb0060', 4.5],
+    ['button, stop 2: white on red', '#ffffff', '#d01a34', 4.5],
+    ['button, stop 3: white on coral', '#ffffff', '#cf3d0b', 4.5],
+    ['button, stop 4: white on orange', '#ffffff', '#c15800', 4.5],
+    ['outlined button, link button: pink on the page', '#cb0060', '#f5f1f0', 4.5],
     ['link: coral on the page', '#c43008', '#f5f1f0', 4.5],
     ['link: coral on a card', '#c43008', '#ffffff', 4.5],
     ['text of core on the page', '#1e1e1e', '#f5f1f0', 4.5],
-    ['focus ring: violet on the page', '#5b32aa', '#f5f1f0', 3],
+    ['focus ring: pink on the page', '#cb0060', '#f5f1f0', 3],
     ['focus ring: coral on the ink', '#ff9479', '#1d142a', 3],
   ];
   let failed = 0;

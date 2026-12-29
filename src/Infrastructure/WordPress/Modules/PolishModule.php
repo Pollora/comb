@@ -145,9 +145,11 @@ final class PolishModule implements Module
     {
         $accent = 'var(--wp-admin-theme-color,AccentColor)';
         $dark = 'var(--wp-admin-theme-color-darker-10,'.$accent.')';
+        // A colour scheme may draw its primary controls as a gradient, through this property: none otherwise.
+        $gradient = 'var(--comb-action-gradient,none)';
 
-        return '#wpbody-content .wrap .wp-heading-inline+.page-title-action,#wpbody-content .wrap .wp-heading-inline+.page-title-action:visited{margin-inline-start:12px;border-color:'.$accent.';background:'.$accent.';color:Canvas}'
-            .'#wpbody-content .wrap .wp-heading-inline+.page-title-action:hover,#wpbody-content .wrap .wp-heading-inline+.page-title-action:focus,#wpbody-content .wrap .wp-heading-inline+.page-title-action:active{border-color:'.$dark.';background:'.$dark.';color:Canvas}';
+        return '#wpbody-content .wrap .wp-heading-inline+.page-title-action,#wpbody-content .wrap .wp-heading-inline+.page-title-action:visited{margin-inline-start:12px;border-color:'.$accent.';background:'.$accent.' '.$gradient.';color:Canvas}'
+            .'#wpbody-content .wrap .wp-heading-inline+.page-title-action:hover,#wpbody-content .wrap .wp-heading-inline+.page-title-action:focus,#wpbody-content .wrap .wp-heading-inline+.page-title-action:active{border-color:'.$dark.';background:'.$dark.' '.$gradient.';color:Canvas;filter:brightness(.92)}';
     }
 
     /**

@@ -10,7 +10,9 @@
 // The brand.
 $ink: #1d142a; // the dark violet of the logo background: the admin bar and the side menu
 $ink-deep: #150e20; // a step below, for the open submenus
-$action: #5b32aa; // the violet of the controls: buttons, the current entry, focus rings. White text 8.5:1, 7.5:1 on the page
+$action: #cb0060; // the pink of the logo, deepened for text: the current entry, focus rings, the solid fallback of a button. White text 5.7:1
+// The gradient of the buttons on pollora.dev (pink, red, coral, orange), each stop deepened until white text keeps 4.5:1.
+$gradient: linear-gradient(135deg, #cb0060, #d01a34 35%, #cf3d0b 70%, #c15800);
 $accent: #c43008; // the coral of the site, deepened for text: a link on the page 5.0:1
 $coral: #ff9479; // the soft coral: the hover of a menu entry, 8.8:1 on the deep ink
 $amber: #feb017; // the bubbles: apart from the accent, so an update count is never mistaken for a button
@@ -49,3 +51,13 @@ $paper: #f5f1f0; // the page: a warm grey, 14.9:1 under the text of core
 
 	$custom-welcome-panel: "false"
 );
+
+// The primary buttons take the gradient of the site; the hover darkens it, a disabled button is plain.
+.wp-core-ui .button-primary:where(:not(:disabled, [aria-disabled="true"], .disabled)) {
+	background-image: $gradient;
+}
+
+.wp-core-ui .button-primary:where(:not(:disabled, [aria-disabled="true"], .disabled)):hover,
+.wp-core-ui .button-primary:where(:not(:disabled, [aria-disabled="true"], .disabled)):focus {
+	filter: brightness(0.92);
+}
