@@ -451,6 +451,14 @@ it('prints the bell in the admin bar itself, with its title escaped', function (
         ->and($bar->node['title'])->not()->toContain('<b>');
 });
 
+it('keeps the bell in the admin bar under 782px, where WordPress shows a short list of items only', function (): void {
+    ob_start();
+    NoticesModule::printStyles();
+    $css = (string) ob_get_clean();
+
+    expect($css)->toContain('@media screen and (max-width:782px){#wpadminbar #wp-admin-bar-comb-notices-hub{display:block}');
+});
+
 it('hides the notices until the script has moved them, and always lifts the guard', function (): void {
     ob_start();
     NoticesModule::printStyles();

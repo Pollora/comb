@@ -130,7 +130,7 @@ JS;
             .'.comb-notices__list>*{display:flow-root;position:relative}'
             .'.comb-notices__list a.notice-dismiss{position:static!important;float:none!important;display:block!important;margin:0!important;padding:6px 0 0!important;text-align:start!important}'
             .'.comb-notices__list a.notice-dismiss:before{position:static!important;float:none!important;display:inline-block!important;margin-inline-end:4px;vertical-align:middle}'
-            .'@media screen and (max-width:782px){.comb-notices__drawer{inset-block-start:46px;width:100%}#wpadminbar #wp-admin-bar-comb-notices-hub .comb-notices__bell{height:46px;padding:0 12px}#wpadminbar #wp-admin-bar-comb-notices-hub .dashicons{width:32px;height:32px;font-size:32px;line-height:32px}}'
+            .'@media screen and (max-width:782px){#wpadminbar #wp-admin-bar-comb-notices-hub{display:block}.comb-notices__drawer{inset-block-start:46px;width:100%}#wpadminbar #wp-admin-bar-comb-notices-hub .comb-notices__bell{height:46px;padding:0 12px}#wpadminbar #wp-admin-bar-comb-notices-hub .dashicons{width:32px;height:32px;font-size:32px;line-height:32px}}'
             .'</style>';
     }
 
