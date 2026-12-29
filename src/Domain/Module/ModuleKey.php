@@ -57,15 +57,19 @@ enum ModuleKey: string
     /** The look of the administration: lighter cards and tables, a filled Add button, Screen Options and Help as icons, status pills in the lists. */
     case Polish = 'polish';
 
+    /** The Pollora colour scheme of the administration, made the default one. */
+    case Scheme = 'scheme';
+
     /**
      * Whether the module runs when the configuration says nothing about it.
      *
-     * Only the modules that break nothing known are on by default.
+     * Only the modules that break nothing known are on by default. The Pollora colour scheme is the exception that is
+     * wanted: it changes the colours of the administration, and nothing else, for the users who never picked a scheme.
      */
     public function enabledByDefault(): bool
     {
         return match ($this) {
-            self::RandomContent, self::HeadLinks, self::Emoji, self::SelfPings => true,
+            self::RandomContent, self::HeadLinks, self::Emoji, self::SelfPings, self::Scheme => true,
             self::Feeds, self::Embeds, self::Pings, self::Comments, self::NiceSearch, self::Admin, self::Menu, self::Notices, self::Lists, self::Screen, self::Polish => false,
         };
     }
@@ -87,6 +91,7 @@ enum ModuleKey: string
             self::Lists => ['row_actions' => false, 'row_ids' => true, 'sticky_save' => true, 'sticky_header' => true, 'density' => 'comfortable'],
             self::Screen => ['per_page' => 50, 'hidden_columns' => [], 'hidden_meta_boxes' => []],
             self::Polish => ['cards' => true, 'primary_actions' => true, 'screen_links' => true, 'status_pills' => true],
+            self::Scheme => ['default' => true],
             default => [],
         };
     }

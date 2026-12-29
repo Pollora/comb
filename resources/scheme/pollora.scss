@@ -1,0 +1,50 @@
+// The Pollora admin colour scheme: the palette of the brand, run through the stylesheet WordPress compiles for its own schemes.
+//
+// Compiled by build.mjs against a WordPress checkout; do not edit pollora.css by hand.
+//
+// Every pair of colours that carries text or a control keeps the WCAG 2.2 ratio of its level: 4.5:1 for text, 3:1 for
+// a marker or a focus ring. The ratios are printed by `node build.mjs --audit`.
+
+@use "sass:color";
+
+// The brand.
+$ink: #1d142a; // the dark violet of the logo background: the admin bar and the side menu
+$ink-deep: #150e20; // a step below, for the open submenus
+$rose: #c31851; // the interactive accent: deep enough for white text (5.9:1) and for a link on the page (5.2:1)
+$coral: #ff9479; // the soft coral: the hover of a menu entry, 8.8:1 on the deep ink
+$amber: #feb017; // the bubbles: apart from the accent, so an update count is never mistaken for a button
+$lavender: #cfc6dc; // the icons and secondary menu text, 10.8:1 on the ink
+$mist: #f4eefa; // the menu text, 15.6:1 on the ink
+$paper: #f5f1f0; // the page: a warm grey, 14.9:1 under the text of core
+
+@use "../_admin.scss" with (
+	$scheme-name: "pollora",
+
+	$base-color: $ink,
+	$icon-color: $lavender,
+	$text-color: $mist,
+	$highlight-color: $rose,
+	$notification-color: $amber,
+
+	$body-background: $paper,
+
+	$link: $rose,
+	$link-focus: color.adjust($rose, $lightness: -8%),
+	$button-color: $rose,
+	$form-checked: $rose,
+
+	$menu-highlight-text: #fff,
+	$menu-highlight-icon: #fff,
+	$menu-highlight-background: $rose,
+
+	$menu-bubble-text: $ink,
+
+	$menu-submenu-background: $ink-deep,
+	$menu-submenu-text: $lavender,
+	$menu-submenu-focus-text: $coral,
+
+	$menu-collapse-text: $lavender,
+	$menu-collapse-focus-icon: #fff,
+
+	$custom-welcome-panel: "false"
+);

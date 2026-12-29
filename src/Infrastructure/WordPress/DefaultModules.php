@@ -18,6 +18,7 @@ use Pollora\Comb\Infrastructure\WordPress\Modules\NoticesModule;
 use Pollora\Comb\Infrastructure\WordPress\Modules\PingsModule;
 use Pollora\Comb\Infrastructure\WordPress\Modules\PolishModule;
 use Pollora\Comb\Infrastructure\WordPress\Modules\RandomContentModule;
+use Pollora\Comb\Infrastructure\WordPress\Modules\SchemeModule;
 use Pollora\Comb\Infrastructure\WordPress\Modules\ScreenModule;
 use Pollora\Comb\Infrastructure\WordPress\Modules\SelfPingsModule;
 
@@ -49,6 +50,7 @@ final class DefaultModules
             new ListsModule,
             new ScreenModule,
             new PolishModule,
+            new SchemeModule,
         ];
     }
 }

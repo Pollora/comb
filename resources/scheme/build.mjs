@@ -1,0 +1,84 @@
+#!/usr/bin/env node
+// Builds pollora.css, the stylesheet of the Pollora admin colour scheme.
+//
+//   node build.mjs --wordpress=/path/to/wordpress   compile; needs `npm i sass` next to this file or on the path
+//   node build.mjs --audit                          print the contrast of every pair of the palette
+//
+// The stylesheet is WordPress's own scheme stylesheet (wp-admin/css/colors/_admin.scss, GPL-2.0-or-later) with the
+// palette of pollora.scss, so it follows the markup of the administration as the core schemes do. It is rebuilt
+// against the current WordPress when the core schemes change.
+import { execFileSync } from 'node:child_process';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const arg = (name) => process.argv.find((a) => a.startsWith(`--${name}=`))?.split('=')[1];
+
+// The six custom properties that the editor and core read; core defines them for its own schemes in admin-schemes.css.
+const ACCENT = [0xc3, 0x18, 0x51];
+
+const channel = (c) => { c /= 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
+const luminance = (rgb) => 0.2126 * channel(rgb[0]) + 0.7152 * channel(rgb[1]) + 0.0722 * channel(rgb[2]);
+const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+const ratio = (a, b) => { const [x, y] = [luminance(rgb(a)), luminance(rgb(b))]; return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+
+// HSL lightness, to darken as core does: darker-10 is 5 points of lightness, darker-20 is 10.
+function darken([r, g, b], points) {
+  r /= 255; g /= 255; b /= 255;
+  const max = Math.max(r, g, b), min = Math.min(r, g, b), l = (max + min) / 2, d = max - min;
+  const s = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1));
+  let h = 0;
+  if (d !== 0) h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  h *= 60; if (h < 0) h += 360;
+  const nl = Math.max(0, l - points / 100), c = (1 - Math.abs(2 * nl - 1)) * s, x = c * (1 - Math.abs(((h / 60) % 2) - 1)), m = nl - c / 2;
+  const [r1, g1, b1] = h < 60 ? [c, x, 0] : h < 120 ? [x, c, 0] : h < 180 ? [0, c, x] : h < 240 ? [0, x, c] : h < 300 ? [x, 0, c] : [c, 0, x];
+  return [r1 + m, g1 + m, b1 + m].map((v) => Math.round(v * 255));
+}
+
+function properties() {
+  const base = ACCENT, d10 = darken(base, 5), d20 = darken(base, 10);
+  const list = (v) => v.join(', ');
+  const block = `--wp-admin-theme-color:rgb(${list(base)});--wp-admin-theme-color--rgb:${list(base)};--wp-admin-theme-color-darker-10:rgb(${list(d10)});--wp-admin-theme-color-darker-10--rgb:${list(d10)};--wp-admin-theme-color-darker-20:rgb(${list(d20)});--wp-admin-theme-color-darker-20--rgb:${list(d20)};--wp-admin-border-width-focus:2px;`;
+  return `body.admin-color-pollora{${block}}@media (min-resolution:192dpi){body.admin-color-pollora{--wp-admin-border-width-focus:1.5px}}`;
+}
+
+if (process.argv.includes('--audit')) {
+  const pairs = [
+    ['menu text on the ink', '#f4eefa', '#1d142a', 4.5],
+    ['menu icon on the ink', '#cfc6dc', '#1d142a', 4.5],
+    ['submenu text on the deep ink', '#cfc6dc', '#150e20', 4.5],
+    ['submenu hover (coral) on the deep ink', '#ff9479', '#150e20', 4.5],
+    ['current entry: white on the rose', '#ffffff', '#c31851', 4.5],
+    ['bubble: ink on amber', '#1d142a', '#feb017', 4.5],
+    ['button: white on the rose', '#ffffff', '#c31851', 4.5],
+    ['link: rose on the page', '#c31851', '#f5f1f0', 4.5],
+    ['link: rose on a card', '#c31851', '#ffffff', 4.5],
+    ['text of core on the page', '#1e1e1e', '#f5f1f0', 4.5],
+    ['focus ring: rose on the page', '#c31851', '#f5f1f0', 3],
+    ['focus ring: coral on the ink', '#ff9479', '#1d142a', 3],
+    ['current entry marker: rose on the ink', '#c31851', '#1d142a', 3],
+  ];
+  let failed = 0;
+  for (const [name, fg, bg, min] of pairs) {
+    const r = ratio(fg, bg);
+    if (r < min) failed++;
+    console.log(`${r >= min ? 'ok  ' : 'FAIL'} ${r.toFixed(2).padStart(6)}:1 (min ${min})  ${name}`);
+  }
+  process.exit(failed ? 1 : 0);
+}
+
+const wordpress = arg('wordpress');
+if (!wordpress) { console.error('usage: node build.mjs --wordpress=/path/to/wordpress | --audit'); process.exit(2); }
+
+const work = mkdtempSync(join(tmpdir(), 'comb-scheme-'));
+cpSync(join(wordpress, 'wp-admin/css/colors'), join(work, 'colors'), { recursive: true });
+mkdirSync(join(work, 'colors/pollora'));
+cpSync(join(here, 'pollora.scss'), join(work, 'colors/pollora/colors.scss'));
+const out = join(work, 'pollora.css');
+execFileSync('npx', ['--no-install', 'sass', '--no-source-map', '--style=compressed', `--load-path=${work}`, join(work, 'colors/pollora/colors.scss'), out], { stdio: 'inherit' });
+
+const header = '/*! Pollora admin colour scheme. Built from the scheme stylesheet of WordPress (GPL-2.0-or-later) with the palette of pollora.scss. */\n';
+writeFileSync(join(here, 'pollora.css'), header + readFileSync(out, 'utf8').trimEnd() + properties() + '\n');
+console.log('pollora.css written');

@@ -19,6 +19,7 @@ use Pollora\Comb\Infrastructure\WordPress\Modules\NoticesModule;
 use Pollora\Comb\Infrastructure\WordPress\Modules\PingsModule;
 use Pollora\Comb\Infrastructure\WordPress\Modules\PolishModule;
 use Pollora\Comb\Infrastructure\WordPress\Modules\RandomContentModule;
+use Pollora\Comb\Infrastructure\WordPress\Modules\SchemeModule;
 use Pollora\Comb\Infrastructure\WordPress\Modules\ScreenModule;
 use Pollora\Comb\Infrastructure\WordPress\Modules\SelfPingsModule;
 use Pollora\Comb\Tests\Support\RecordingHooks;
@@ -719,4 +720,65 @@ it('turns Screen Options and Help into two icons, with their text kept as a tool
         ->and($on->added('admin_print_footer_scripts'))->not()->toBeNull()
         ->and($off->added('admin_print_footer_scripts'))->toBeNull()
         ->and($script)->toContain('<script id="comb-polish-script">', '.show-settings', 'b.title=');
+});
+
+it('registers the Pollora scheme, serves its stylesheet and makes it the default', function (): void {
+    $on = registered(new SchemeModule);
+    $off = registered(new SchemeModule, new ModuleSettings(ModuleKey::Scheme, true, ['default' => false]));
+
+    expect($on->added('admin_init'))->not()->toBeNull()
+        ->and($on->added('wp_ajax_comb_scheme'))->not()->toBeNull()
+        ->and($on->added('get_user_option_admin_color'))->not()->toBeNull()
+        ->and($on->added('personal_options_update'))->not()->toBeNull()
+        ->and($on->added('edit_user_profile_update'))->not()->toBeNull()
+        ->and($on->added('wp_ajax_save-user-color-scheme'))->not()->toBeNull()
+        ->and($on->priority('wp_ajax_save-user-color-scheme'))->toBe(0)
+        ->and($off->added('admin_init'))->not()->toBeNull()
+        ->and($off->added('wp_ajax_comb_scheme'))->not()->toBeNull()
+        ->and($off->added('get_user_option_admin_color'))->toBeNull()
+        ->and($off->added('personal_options_update'))->toBeNull()
+        ->and($off->added('wp_ajax_save-user-color-scheme'))->toBeNull();
+});
+
+it('ships a stylesheet that sets the custom properties the editor and the buttons read', function (): void {
+    $css = SchemeModule::css();
+
+    expect($css)->toContain('body.admin-color-pollora')
+        ->and($css)->toContain('--wp-admin-theme-color:rgb(195, 24, 81)')
+        ->and($css)->toContain('--wp-admin-theme-color-darker-10:')
+        ->and($css)->toContain('--wp-admin-theme-color-darker-20:')
+        ->and($css)->toContain('--wp-admin-theme-color--rgb:195, 24, 81')
+        ->and($css)->toContain('#adminmenu')
+        ->and($css)->toContain('#wpadminbar')
+        ->and($css)->not()->toContain('url(http');
+});
+
+it('describes the scheme for the picker: four swatches, and three icon colours', function (): void {
+    expect(SchemeModule::swatches())->toHaveCount(4)->each->toMatch('/^#[0-9a-f]{6}$/')
+        ->and(array_keys(SchemeModule::iconColors()))->toBe(['base', 'focus', 'current']);
+});
+
+it('takes the scheme over only once it is registered, and for a user who has none or the core default', function (): void {
+    $previous = $GLOBALS['_wp_admin_css_colors'] ?? null;
+
+    try {
+        unset($GLOBALS['_wp_admin_css_colors']);
+        expect(SchemeModule::choose('modern', 'admin_color', null))->toBe('modern');
+
+        $GLOBALS['_wp_admin_css_colors'] = ['modern' => new stdClass, 'fresh' => new stdClass, 'pollora' => new stdClass];
+        expect(SchemeModule::choose('modern', 'admin_color', null))->toBe('pollora')
+            ->and(SchemeModule::choose(false, 'admin_color', null))->toBe('pollora')
+            ->and(SchemeModule::choose('fresh', 'admin_color', null))->toBe('fresh')
+            ->and(SchemeModule::choose('midnight', 'admin_color', null))->toBe('midnight');
+
+        // Before WordPress 7 the default is Fresh.
+        $GLOBALS['_wp_admin_css_colors'] = ['fresh' => new stdClass, 'pollora' => new stdClass];
+        expect(SchemeModule::choose('fresh', 'admin_color', null))->toBe('pollora');
+    } finally {
+        if ($previous === null) {
+            unset($GLOBALS['_wp_admin_css_colors']);
+        } else {
+            $GLOBALS['_wp_admin_css_colors'] = $previous;
+        }
+    }
 });

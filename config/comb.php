@@ -20,7 +20,7 @@ declare(strict_types=1);
 return [
     'enabled' => true,
 
-    // On by default: nothing known breaks.
+    // On by default: nothing known breaks, and the colour scheme of Pollora (last entry).
 
     // The /random/ redirect of WordPress 7.2 (a public URL that queries the database on every visit, never cached).
     'random_content' => true,
@@ -92,4 +92,9 @@ return [
     // sets it) for the boxes, cards and tables, the Add button next to a title filled with the accent ('primary_actions'), Screen Options and Help as two icons ('screen_links'), and the states after a title in the lists as small pills ('status_pills').
     // Both are on once the module is. For example: 'polish' => ['status_pills' => false],
     'polish' => false,
+
+    // The Pollora colour scheme of the administration. It is the scheme of every user who never picked another
+    // ('default'); a user who picks "Default" in their profile keeps it. 'default' => false only adds it to the picker.
+    // To keep the colours of WordPress: 'scheme' => false.
+    'scheme' => true,
 ];

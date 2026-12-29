@@ -11,7 +11,7 @@ it('runs the modules that break nothing when nothing is configured', function ()
     $settings = SettingsResolver::resolve([]);
 
     expect($settings->enabled)->toBeTrue()
-        ->and($settings->enabledModules())->toBe([ModuleKey::RandomContent, ModuleKey::HeadLinks, ModuleKey::Emoji, ModuleKey::SelfPings])
+        ->and($settings->enabledModules())->toBe([ModuleKey::RandomContent, ModuleKey::HeadLinks, ModuleKey::Emoji, ModuleKey::SelfPings, ModuleKey::Scheme])
         ->and($settings->module(ModuleKey::Emoji)->options)->toBe(['front' => true, 'admin' => false]);
 });
 
