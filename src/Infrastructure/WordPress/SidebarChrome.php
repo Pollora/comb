@@ -111,7 +111,7 @@ final class SidebarChrome
             // The box of actions: above the card, a transparent strip joins them so that the pointer can cross.
             .$user.'#adminmenu .comb-user__pop{display:none;position:absolute;inset-inline:0;bottom:100%;padding-block-end:6px;z-index:9999}'
             .$user.'#adminmenu .comb-user:hover .comb-user__pop,'.$user.'#adminmenu .comb-user:focus-within .comb-user__pop{display:block}'
-            .$user.'#adminmenu .comb-user__menu{position:static;width:auto;min-width:0;margin:0;padding:6px;border:0;border-radius:8px;box-shadow:0 8px 24px color-mix(in srgb,black 28%,transparent)}'
+            .$user.'#adminmenu .comb-user__menu{position:static;width:auto;min-width:0;margin:0;padding:6px;border:1px solid color-mix(in srgb,currentColor 14%,transparent);border-radius:8px;box-shadow:0 8px 24px color-mix(in srgb,black 28%,transparent)}'
             .$user.'#adminmenu .comb-user__menu a{display:block;padding:8px 12px;border-radius:6px}'
             .$user.'#adminmenu .comb-user__menu a:hover,'.$user.'#adminmenu .comb-user__menu a:focus{background:color-mix(in srgb,currentColor 14%,transparent)}'
             .$user.'#wpadminbar #wp-admin-bar-my-account{display:none}'

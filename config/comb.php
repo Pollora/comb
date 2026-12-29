@@ -67,6 +67,7 @@ return [
     // 'Boutique' in French): 'group' keeps the rest of the menu, 'immersive' shows only the shop inside it, under a link back
     // to the dashboard. 'shop_include' and 'shop_exclude' adjust it. For example: 'menu' => ['shop' => 'immersive'],
     // For example: 'menu' => ['groups' => ['Admin' => ['users.php', 'plugins.php']], 'labels' => ['Admin' => ['fr' => 'Administration']]],
+    // 'site_header' and 'user_card' (on) put the name of the site at the top of the menu and the avatar, name and role of the user at the bottom, with the profile and log out in a box that opens on hover; both show from 961 pixels wide, and the admin bar keeps the site name and the account below it. The filter comb_account_actions adds actions to the box.
     'menu' => false,
 
     // The notices plugins print above every screen of the administration, gathered into a notification hub by a small
