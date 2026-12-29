@@ -11,6 +11,7 @@ use Pollora\Comb\Infrastructure\WordPress\Modules\AdminModule;
 use Pollora\Comb\Infrastructure\WordPress\Modules\CommentsModule;
 use Pollora\Comb\Infrastructure\WordPress\Modules\EmbedsModule;
 use Pollora\Comb\Infrastructure\WordPress\Modules\FeedsModule;
+use Pollora\Comb\Infrastructure\WordPress\Modules\MenuModule;
 use Pollora\Comb\Infrastructure\WordPress\Modules\PingsModule;
 
 require_once __DIR__.'/helpers.php';
@@ -376,5 +377,31 @@ it('leaves the parent alone for a screen outside the groups', function (): void 
         expect($regrouping->parentFile('upload.php'))->toBe('upload.php')
             ->and($regrouping->submenuFile('upload.php'))->toBe('upload.php')
             ->and(array_column($GLOBALS['menu'], 2))->toBe(['comb-group-site', 'upload.php']);
+    });
+});
+
+it('gathers the post types by default, leaves the media apart, and names the entry in the language of the user', function (): void {
+    withSideMenu(function (): void {
+        $GLOBALS['menu'][15] = ['Pages', 'read', 'edit.php?post_type=page', '', 'menu-top', 'menu-pages', 'dashicons-admin-page'];
+        $GLOBALS['submenu']['edit.php?post_type=page'] = [5 => ['All Pages', 'read', 'edit.php?post_type=page']];
+        $GLOBALS['self'] = 'upload.php';
+        $GLOBALS['typenow'] = '';
+        $setLocale = static fn (): string => 'fr_FR';
+        add_filter('locale', $setLocale);
+        add_filter('determine_locale', $setLocale);
+
+        $hooks = removableHooks();
+        (new MenuModule)->register($hooks, ModuleSettings::defaults(ModuleKey::Menu)->switched(true));
+
+        try {
+            expect(apply_filters('parent_file', 'upload.php'))->toBe('upload.php')
+                ->and(array_column($GLOBALS['menu'], 2))->toBe(['comb-group-contenus', 'upload.php', 'comb-shop'])
+                ->and($GLOBALS['menu'][5][0])->toBe('Contenus')
+                ->and(array_column($GLOBALS['submenu']['comb-group-contenus'], 2))->toContain('edit.php', 'edit.php?post_type=page');
+        } finally {
+            $hooks->restore();
+            remove_filter('locale', $setLocale);
+            remove_filter('determine_locale', $setLocale);
+        }
     });
 });
