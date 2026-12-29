@@ -129,7 +129,7 @@ final class SidebarChrome
             .$all.'#wpadminbar #wp-admin-bar-root-default{display:flex;align-items:center}'
             .$all.'#wpadminbar #wp-admin-bar-menu-toggle{display:none}'
             .$head.'#wpadminbar #wp-admin-bar-site-name,'.$all.'#adminmenu #collapse-menu{display:none}'
-            .$slim.'#wpadminbar #wp-admin-bar-comb-site-head{display:none}'
+            .$slim.'#wpadminbar #wp-admin-bar-root-default>#wp-admin-bar-comb-site-head{display:none}'
             .$slim.'#wpadminbar #wp-admin-bar-site-name{margin-inline-start:14px}'
             .$head.'#wpadminbar{padding-inline-start:0}'
             .$all.'#wpadminbar #wp-admin-bar-comb-site-head{display:flex;order:0}'
