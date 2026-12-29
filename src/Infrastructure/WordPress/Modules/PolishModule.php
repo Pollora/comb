@@ -161,13 +161,14 @@ final class PolishModule implements Module
 
         return $button.'{display:inline-flex;align-items:center;justify-content:center;width:30px;min-width:0;height:28px;padding:0;font-size:0;line-height:0;'
             .'border-color:transparent;background:transparent;box-shadow:none;border-radius:'.self::RADIUS.';opacity:.65}'
-            .$button.':after,#screen-meta-links .screen-meta-active .show-settings:after{margin:0;padding:0;font-size:18px;content:"\f111" / ""}'
-            .'#screen-meta-links #contextual-help-link:after,#screen-meta-links .screen-meta-active #contextual-help-link:after{content:"\f223" / ""}'
-            .$button.':hover,#screen-meta-links .screen-meta-active .show-settings{opacity:1;background:color-mix(in srgb,currentColor 8%,transparent)}'
+            .$button.':after{margin:0;padding:0;font-size:18px;content:"\f111" / ""}'
+            .'#screen-meta-links #contextual-help-link:after{content:"\f223" / ""}'
+            // Core marks the button of the open panel itself, and swaps its arrow: the icon stays.
+            .$button.':hover,'.$button.'.screen-meta-active{opacity:1;background:color-mix(in srgb,currentColor 8%,transparent)}'
             // Core hides the other tab while a panel is open, with an inline style. It stays, dimmed and out of reach:
             // opening a second panel on top of the first would stack the two.
             .'#screen-meta-links .screen-meta-toggle{visibility:visible!important}'
-            .'#screen-meta-links:has(.screen-meta-active) .screen-meta-toggle:not(.screen-meta-active){opacity:.3;pointer-events:none}';
+            .'#screen-meta-links:has(.screen-meta-active) .screen-meta-toggle:not(:has(.screen-meta-active)){opacity:.3;pointer-events:none}';
     }
 
     /**

@@ -715,7 +715,7 @@ it('turns Screen Options and Help into two icons, with their text kept as a tool
     PolishModule::printTitles();
     $script = (string) ob_get_clean();
 
-    expect($css)->toContain('#screen-meta-links', 'font-size:0', '\\f111', '\\f223', '#contextual-help-link', 'visibility:visible!important', ':has(.screen-meta-active)')->not()->toContain('.postbox')
+    expect($css)->toContain('#screen-meta-links', 'font-size:0', '\\f111', '\\f223', '#contextual-help-link', 'visibility:visible!important', ':has(.screen-meta-active)', '.show-settings.screen-meta-active')->not()->toContain('.postbox')
         ->and($on->added('admin_print_footer_scripts'))->not()->toBeNull()
         ->and($off->added('admin_print_footer_scripts'))->toBeNull()
         ->and($script)->toContain('<script id="comb-polish-script">', '.show-settings', 'b.title=');
