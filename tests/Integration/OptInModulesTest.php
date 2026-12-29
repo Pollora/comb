@@ -505,6 +505,8 @@ it('renames an entry in the language of the user and keeps the counter, with the
 });
 
 it('prints the notices script and styles in the administration, in the language of the user, and not on the site', function (): void {
+    // WordPress reads SERVER_NAME when it prints the scripts; the command line has none.
+    $_SERVER['SERVER_NAME'] ??= 'example.org';
     $setLocale = static fn (): string => 'fr_FR';
     add_filter('determine_locale', $setLocale);
 
