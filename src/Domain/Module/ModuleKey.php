@@ -90,7 +90,7 @@ enum ModuleKey: string
             self::Notices => ['threshold' => 1, 'title' => 'Notifications', 'empty' => 'No notifications', 'labels' => []],
             self::Lists => ['row_actions' => false, 'row_ids' => true, 'sticky_save' => true, 'sticky_header' => true, 'density' => 'comfortable'],
             self::Screen => ['per_page' => 50, 'hidden_columns' => [], 'hidden_meta_boxes' => []],
-            self::Polish => ['cards' => true, 'primary_actions' => true, 'screen_links' => true, 'table_rows' => true, 'content_panel' => true, 'status_pills' => true],
+            self::Polish => ['cards' => true, 'primary_actions' => true, 'screen_links' => true, 'table_rows' => true, 'content_panel' => true, 'filter_tabs' => true, 'status_pills' => true],
             self::Scheme => ['default' => true],
             default => [],
         };

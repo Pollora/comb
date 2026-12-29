@@ -29,6 +29,9 @@ use Pollora\Comb\Domain\Settings\ModuleSettings;
  * - `content_panel`: the content area is a white panel (the canvas colour) against the menu, its top-left corner rounded
  *   with the corner `xl` of the design system, drawn in the colour of the menu so it follows any colour scheme. The
  *   header of the tables, the Screen Options bar and the footer take the colour of the panel. From tablet width up.
+ * - `filter_tabs`: the filters above a list (All, Published, Trash...) become tabs: muted text, the current one in
+ *   bold with an underline in the accent, and no `|` between them (core prints them as text, which is hidden by a
+ *   zero font size on the item).
  * - `status_pills`: the states WordPress prints after the title of a post in the lists (Draft, Pending, Scheduled,
  *   Private, Sticky...) become small pills, without the dash and the commas between them.
  *
@@ -91,6 +94,7 @@ final class PolishModule implements Module
             .($settings->flag('primary_actions') ? self::primaryActions() : '')
             .($settings->flag('screen_links') ? self::screenLinks() : '')
             .($settings->flag('content_panel') ? self::contentPanel() : '')
+            .($settings->flag('filter_tabs') ? self::filterTabs() : '')
             .($settings->flag('table_rows') ? self::tableRows() : '')
             .($settings->flag('status_pills') ? self::pillStyles() : '');
     }
@@ -187,6 +191,21 @@ final class PolishModule implements Module
             .'#adminmenuback::after{content:"";position:absolute;top:32px;left:100%;width:'.$corner.';height:'.$corner.';background-color:inherit;pointer-events:none;'
             .'-webkit-mask:radial-gradient(circle at 100% 100%,transparent '.$corner.',black 0);mask:radial-gradient(circle at 100% 100%,transparent '.$corner.',black 0)}'
             .'}';
+    }
+
+    /**
+     * The filters above a list as tabs. The `|` is a text node of the item, so the item has no font size and its
+     * link, which holds the count, has the usual one.
+     */
+    private static function filterTabs(): string
+    {
+        $muted = 'color-mix(in srgb,currentColor 62%,transparent)';
+
+        return '.subsubsub{display:flex;flex-wrap:wrap;gap:4px 20px;margin:10px 0 14px}'
+            .'.subsubsub li{margin:0;font-size:0;color:inherit}'
+            .'body.wp-admin .subsubsub a{display:inline-block;padding:4px 0;font-size:13px;color:'.$muted.';text-decoration:none;border-block-end:2px solid transparent}'
+            .'body.wp-admin .subsubsub a:hover,body.wp-admin .subsubsub a:focus{color:inherit}'
+            .'body.wp-admin .subsubsub a.current{color:inherit;font-weight:600;border-block-end-color:var(--wp-admin-theme-color,currentColor)}';
     }
 
     /**
