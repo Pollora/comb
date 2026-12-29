@@ -66,9 +66,10 @@ return [
     // For example: 'menu' => ['groups' => ['Admin' => ['users.php', 'plugins.php']], 'labels' => ['Admin' => ['fr' => 'Administration']]],
     'menu' => false,
 
-    // The notices plugins print above every screen of the administration, gathered into one collapsible "Notifications"
-    // panel by a small script (nothing changes without JavaScript). The panel starts collapsed when there are more
-    // notices than 'threshold'; errors stay visible above it. 'title' names it, 'labels' gives its text by locale.
+    // The notices plugins print above every screen of the administration, gathered into a notification hub by a small
+    // script (nothing changes without JavaScript): a bell in the admin bar, with their number, opens a drawer on the
+    // right of the screen. Fewer than 'threshold' notices stay where they are; errors always stay visible above the
+    // content. 'title' names the hub, 'labels' gives its text by locale.
     // For example: 'notices' => ['threshold' => 3, 'title' => 'Alerts', 'labels' => ['Alerts' => ['fr' => 'Alertes']]],
     'notices' => false,
 

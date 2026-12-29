@@ -9,16 +9,18 @@ use Pollora\Comb\Application\Port\HookRegistrar;
 use Pollora\Comb\Domain\Menu\Labels;
 use Pollora\Comb\Domain\Module\ModuleKey;
 use Pollora\Comb\Domain\Settings\ModuleSettings;
+use WP_Admin_Bar;
 
 /**
- * Gathers the notices plugins print above every screen of the administration into one collapsible panel, so that the
- * screen starts with its own content.
+ * Gathers the notices plugins print above every screen of the administration into a notification hub, so that the
+ * screen starts with its own content: a bell in the admin bar, with the number of notices, opens a drawer on the right
+ * of the screen that holds them.
  *
  * The notices WordPress prints stay as they are until a small script, printed in the footer of the administration,
- * moves them into a panel titled `title` (`Notifications`, in the language of the user: `labels` gives a title its
- * text by locale, as for the menu). The panel shows the count and is collapsed when there are more notices than
- * `threshold` (2), open otherwise. Error notices stay above the panel, always visible. Without JavaScript nothing
- * changes. Nothing is printed on the site. Off by default.
+ * moves them into the drawer (the bell is printed by WordPress in the admin bar, so that it does not pop in; `title`, in the language of the user: `labels` gives a title its text by locale, as for
+ * the menu). It does so when there are at least `threshold` of them (1, so all of them); fewer stay where they are. Error notices
+ * stay above the content, always visible. The drawer closes with Escape, a click outside it or the bell. Without
+ * JavaScript, or without the admin bar, nothing changes. Nothing is printed on the site. Off by default.
  */
 final class NoticesModule implements Module
 {
@@ -26,30 +28,33 @@ final class NoticesModule implements Module
     private const string SCRIPT = <<<'JS'
 (function(c){
 var D=document,P='comb-notices';
-function run(){
-var root=D.getElementById('wpbody-content');
-if(!root||D.body.classList.contains('block-editor-page')||D.querySelector('.'+P))return;
-var end=root.querySelector('.wp-header-end'),hosts=end&&end.parentNode!==root?[root,end.parentNode]:[root],items=[];
+function gather(){
+var root=D.getElementById('wpbody-content'),bell=D.querySelector('#wp-admin-bar-'+P+'-hub .'+P+'__bell');
+if(!root||!bell||D.body.classList.contains('block-editor-page')||D.getElementById(P+'-drawer'))return;
+var end=root.querySelector('.wp-header-end'),hosts=[root],items=[];
+[].forEach.call(root.children,function(w){if(w.matches('.wrap'))hosts.push(w);});
+if(end&&hosts.indexOf(end.parentNode)<0)hosts.push(end.parentNode);
 hosts.forEach(function(h){[].forEach.call(h.children,function(n){
 if(n.matches('.notice,.updated,.error,.update-nag')&&!n.matches('.inline,.below-h2,.hidden,[hidden]')&&n.getClientRects().length)items.push(n);
 });});
-var errors=items.filter(function(n){return n.matches('.notice-error,.error');}),
-rest=items.filter(function(n){return errors.indexOf(n)<0;});
-if(rest.length<2)return;
+var rest=items.filter(function(n){return!n.matches('.notice-error,.error');});
+if(!rest.length||rest.length<c.threshold)return;
 function el(t,k,x){var e=D.createElement(t);e.className=k;if(x)e.textContent=x;return e;}
-var open=rest.length<=c.threshold,panel=el('div',P),h=el('h2',P+'__heading'),b=el('button',P+'__toggle'),list=el('div',P+'__list'),badge=el('span',P+'__count',String(rest.length));
-list.id=P+'-list';b.type='button';b.setAttribute('aria-controls',list.id);
-b.appendChild(el('span',P+'__chevron')).setAttribute('aria-hidden','true');
-b.appendChild(el('span',P+'__title',c.title));b.appendChild(badge);
-h.appendChild(b);panel.appendChild(h);panel.appendChild(list);
-function show(on){open=on;b.setAttribute('aria-expanded',on?'true':'false');list.hidden=!on;panel.classList.toggle('is-open',on);}
-b.addEventListener('click',function(){show(!open);});
-rest[0].parentNode.insertBefore(panel,rest[0]);
-errors.forEach(function(n){panel.parentNode.insertBefore(n,panel);});
+var item=bell.parentNode,badge=bell.querySelector('.'+P+'__count'),
+drawer=el('aside',P+'__drawer'),head=el('h2',P+'__title',c.title),list=el('div',P+'__list'),open=false;
+drawer.id=P+'-drawer';badge.textContent=String(rest.length);
+drawer.appendChild(head);drawer.appendChild(list);D.body.appendChild(drawer);
 rest.forEach(function(n){list.appendChild(n);});
-show(open);
-new MutationObserver(function(){var n=list.children.length;badge.textContent=String(n);if(!n)panel.hidden=true;}).observe(list,{childList:true});
+function show(on){open=on;bell.setAttribute('aria-expanded',on?'true':'false');drawer.hidden=!on;}
+function outside(e){if(open&&!drawer.contains(e.target)&&!item.contains(e.target))show(false);}
+bell.addEventListener('click',function(){show(!open);});
+D.addEventListener('mousedown',outside);
+D.addEventListener('keydown',function(e){if(open&&e.key==='Escape'){show(false);bell.focus();}});
+new MutationObserver(function(){var n=list.children.length;badge.textContent=String(n);if(!n)show(false);}).observe(list,{childList:true});
+show(false);
 }
+function release(){D.documentElement.classList.remove(P+'-pending');}
+function run(){release();gather();}
 function later(){setTimeout(run,0);}
 if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',later);else later();
 window.addEventListener('load',run);
@@ -69,32 +74,63 @@ JS;
     public function register(HookRegistrar $hooks, ModuleSettings $settings): void
     {
         $hooks->addAction('admin_print_styles', self::printStyles(...), 10, 0);
-        $hooks->addAction('admin_print_footer_scripts', static function () use ($settings): void {
+        $title = static function () use ($settings): string {
             $locale = function_exists('determine_locale') ? determine_locale() : 'en_US';
-            $title = Labels::resolve($settings->string('title'), $settings->labels('labels'), $locale);
+
+            return Labels::resolve($settings->string('title'), $settings->labels('labels'), $locale);
+        };
+        $hooks->addAction('admin_bar_menu', static function (object $bar) use ($title): void {
+            if ((function_exists('is_admin') && ! is_admin()) || ! $bar instanceof WP_Admin_Bar) {
+                return;
+            }
+
+            $bar->add_node(['id' => 'comb-notices-hub', 'parent' => 'top-secondary', 'title' => self::bell($title()), 'meta' => ['class' => 'comb-notices-hub']]);
+        }, 100, 1);
+        $hooks->addAction('admin_print_footer_scripts', static function () use ($settings, $title): void {
+            $title = $title();
 
             echo '<script id="comb-notices-script">'.self::script($title, $settings->int('threshold')).'</script>';
         }, 10, 0);
     }
 
     /**
-     * The look of the panel. No colour is set: the text keeps the colour of the screen, the lines and tints are drawn
-     * from it, and the accent is the one of the admin colour scheme.
+     * The bell, printed in the admin bar by WordPress itself so that it is there from the first paint: the script only
+     * fills the number and builds the drawer.
+     */
+    public static function bell(string $title): string
+    {
+        return '<button type="button" class="comb-notices__bell" aria-expanded="false" aria-controls="comb-notices-drawer">'
+            .'<span class="ab-icon dashicons dashicons-bell" aria-hidden="true"></span>'
+            .'<span class="screen-reader-text">'.htmlspecialchars($title, ENT_QUOTES | ENT_SUBSTITUTE).'</span>'
+            .'<span class="comb-notices__count"></span></button>';
+    }
+
+    /**
+     * The look of the hub, and the guard that keeps the notices out of sight until the script has moved them: a class on
+     * the page hides them, the script lifts it when it is done (and a timer does after 4 seconds, in case it never runs).
+     * The look: No colour is set: the bell takes the colour of the admin bar, the drawer the colours of the
+     * browser for a page (`Canvas`, `CanvasText`), the lines are drawn from them, and the accent is the one of the
+     * admin colour scheme.
      */
     public static function printStyles(): void
     {
-        echo '<style id="comb-notices">'
-            .'.comb-notices{margin:5px 0 15px;border:1px solid color-mix(in srgb,currentColor 18%,transparent);border-inline-start:4px solid var(--wp-admin-theme-color,currentColor);background:color-mix(in srgb,currentColor 4%,transparent)}'
-            .'.comb-notices[hidden],.comb-notices__list[hidden]{display:none}'
-            .'.comb-notices__heading{margin:0;padding:0;font-size:inherit;line-height:inherit}'
-            .'.comb-notices__toggle{display:flex;align-items:center;gap:8px;box-sizing:border-box;width:100%;margin:0;padding:10px 12px;border:0;background:transparent;color:inherit;font:inherit;font-weight:600;text-align:start;cursor:pointer}'
-            .'.comb-notices__toggle:focus-visible{outline:2px solid var(--wp-admin-theme-color,currentColor);outline-offset:-2px}'
-            .'.comb-notices__chevron{flex:none;width:7px;height:7px;margin-inline:3px 4px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg)}'
-            .'.comb-notices.is-open .comb-notices__chevron{transform:rotate(45deg)}'
-            .'[dir=rtl] .comb-notices:not(.is-open) .comb-notices__chevron{transform:rotate(135deg)}'
-            .'.comb-notices__count{min-width:1.6em;padding:0 6px;border:1px solid var(--wp-admin-theme-color,currentColor);border-radius:999px;font-size:12px;line-height:1.7;text-align:center}'
-            .'.comb-notices__list{padding:0 12px 4px}'
-            .'.comb-notices__list>*{margin:8px 0}'
+        echo '<script>document.documentElement.classList.add("comb-notices-pending");setTimeout(function(){document.documentElement.classList.remove("comb-notices-pending")},4000)</script>'
+            .'<style id="comb-notices">'
+            .'.comb-notices-pending #wpbody-content>:is(.notice,.updated,.update-nag):not(.notice-error,.error,.inline,.below-h2,.hidden),.comb-notices-pending #wpbody-content>.wrap>:is(.notice,.updated,.update-nag):not(.notice-error,.error,.inline,.below-h2,.hidden),.comb-notices-pending .wp-header-end~:is(.notice,.updated,.update-nag):not(.notice-error,.error,.inline,.below-h2,.hidden){display:none}'
+            .'#wpadminbar #wp-admin-bar-comb-notices-hub>.ab-item{height:auto;padding:0}.comb-notices__drawer[hidden],#wpadminbar #wp-admin-bar-comb-notices-hub .comb-notices__count:empty{display:none}'
+            .'#wpadminbar #wp-admin-bar-comb-notices-hub .comb-notices__bell{display:flex;align-items:center;gap:4px;box-sizing:border-box;height:32px;margin:0;padding:0 8px;border:0;background:transparent;color:inherit;font:inherit;cursor:pointer}'
+            .'#wpadminbar #wp-admin-bar-comb-notices-hub .comb-notices__bell:hover,#wpadminbar #wp-admin-bar-comb-notices-hub .comb-notices__bell[aria-expanded=true]{background:color-mix(in srgb,currentColor 14%,transparent)}'
+            .'#wpadminbar #wp-admin-bar-comb-notices-hub .comb-notices__bell:focus-visible{outline:2px solid var(--wp-admin-theme-color,currentColor);outline-offset:-2px}'
+            .'#wpadminbar #wp-admin-bar-comb-notices-hub .dashicons{float:none;width:20px;height:20px;margin:0;font:normal 20px/1 dashicons;color:inherit}'
+            .'#wpadminbar #wp-admin-bar-comb-notices-hub .comb-notices__count{min-width:16px;padding:0 4px;box-sizing:border-box;border-radius:999px;background:var(--wp-admin-theme-color,currentColor);color:Canvas;font-size:11px;font-weight:600;line-height:16px;text-align:center}'
+            .'.comb-notices__drawer{position:fixed;inset-block:32px 0;inset-inline-end:0;z-index:99998;box-sizing:border-box;width:380px;max-width:100vw;overflow:auto;background:Canvas;color:CanvasText;border-inline-start:1px solid color-mix(in srgb,currentColor 18%,transparent);box-shadow:0 0 24px -8px color-mix(in srgb,currentColor 45%,transparent)}'
+            .'.comb-notices__title{position:sticky;inset-block-start:0;z-index:1;margin:0;padding:14px 16px;border-block-end:1px solid color-mix(in srgb,currentColor 18%,transparent);background:Canvas;font-size:14px;font-weight:600;line-height:1.4}'
+            .'.comb-notices__list{padding:12px 16px}'
+            .'.comb-notices__list>*{margin:0 0 12px!important;width:auto!important;box-sizing:border-box}'
+            .'.comb-notices__list>*{display:flow-root;position:relative}'
+            .'.comb-notices__list a.notice-dismiss{position:static!important;float:none!important;display:block!important;margin:0!important;padding:6px 0 0!important;text-align:start!important}'
+            .'.comb-notices__list a.notice-dismiss:before{position:static!important;float:none!important;display:inline-block!important;margin-inline-end:4px;vertical-align:middle}'
+            .'@media screen and (max-width:782px){.comb-notices__drawer{inset-block-start:46px;width:100%}#wpadminbar #wp-admin-bar-comb-notices-hub .comb-notices__bell{height:46px;padding:0 12px}#wpadminbar #wp-admin-bar-comb-notices-hub .dashicons{width:32px;height:32px;font-size:32px;line-height:32px}}'
             .'</style>';
     }
 

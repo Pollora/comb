@@ -203,9 +203,18 @@ namespace {
         /** @var list<string> */
         public array $removed = [];
 
+        /** @var array<string, mixed> */
+        public array $node = [];
+
         public function remove_node(string $id): void
         {
             $this->removed[] = $id;
+        }
+
+        /** @param array<string, mixed> $node */
+        public function add_node(array $node): void
+        {
+            $this->node = $node;
         }
     }
 

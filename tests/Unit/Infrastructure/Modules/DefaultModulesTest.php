@@ -22,6 +22,7 @@ use Pollora\Comb\Infrastructure\WordPress\Modules\ScreenModule;
 use Pollora\Comb\Infrastructure\WordPress\Modules\SelfPingsModule;
 use Pollora\Comb\Tests\Support\RecordingHooks;
 use Pollora\Comb\Tests\Support\Wp;
+use WP_Admin_Bar;
 
 /*
  * What each module asks of the hook system. The priorities matter: a removal at another priority than the one core
@@ -389,10 +390,10 @@ it('prints styles that set no colour of their own', function (): void {
         ->and($css)->not()->toMatch('/#[0-9a-f]{3,6}\b(?!\s*[;,)])|rgb\(|hsl\(/i');
 });
 
-it('prints the notices panel in the administration only, through admin hooks', function (): void {
+it('prints the notices hub in the administration only, through admin hooks', function (): void {
     $hooks = registered(new NoticesModule);
 
-    expect(array_column($hooks->calls, 1))->toBe(['admin_print_styles', 'admin_print_footer_scripts'])
+    expect(array_column($hooks->calls, 1))->toBe(['admin_print_styles', 'admin_bar_menu', 'admin_print_footer_scripts'])
         ->and($hooks->priority('admin_print_styles'))->toBe(10);
 });
 
@@ -411,7 +412,7 @@ it('prints a script with the title in the locale of the user and the threshold',
         ->and(NoticesModule::script('</script><b>"x"', 2))->not()->toContain('</script>');
 });
 
-it('prints a panel script and styles that set no colour of their own', function (): void {
+it('prints a hub script and styles that set no colour of their own', function (): void {
     ob_start();
     NoticesModule::printStyles();
     $css = (string) ob_get_clean();
@@ -421,7 +422,45 @@ it('prints a panel script and styles that set no colour of their own', function 
     expect($css)->toContain('var(--wp-admin-theme-color', 'color-mix(in srgb,currentColor')
         ->and($css)->not()->toMatch($colour)
         ->and($js)->not()->toMatch($colour)
-        ->and($js)->toContain('aria-expanded', 'aria-controls', "'button'");
+        ->and($js)->toContain('aria-expanded');
+});
+
+it('builds a bell in the admin bar and a drawer, and reads the notices of the wrap of the screen', function (): void {
+    $js = NoticesModule::script('Notifications', 2);
+
+    expect($js)->toContain('wp-admin-bar-', '__bell', "'aside'", "'Escape'", "'mousedown'")
+        ->and($js)->toContain("matches('.wrap')", 'rest.length<c.threshold')
+        ->and($js)->not()->toContain('comb-notices__toggle');
+});
+
+it('prints the bell in the admin bar itself, with its title escaped', function (): void {
+    $bar = new WP_Admin_Bar;
+    $hooks = registered(new NoticesModule, new ModuleSettings(ModuleKey::Notices, true, ['threshold' => 2, 'title' => 'A<b>', 'labels' => []]));
+    $add = $hooks->added('admin_bar_menu');
+    assert(is_callable($add));
+    Wp::$admin = false;
+    $add($bar);
+    $onTheSite = $bar->node;
+    Wp::$admin = true;
+    $add($bar);
+    Wp::$admin = false;
+
+    expect($onTheSite)->toBe([])
+        ->and($bar->node['parent'])->toBe('top-secondary')
+        ->and($bar->node['title'])->toContain('dashicons-bell', 'aria-controls="comb-notices-drawer"', 'A&lt;b&gt;')
+        ->and($bar->node['title'])->not()->toContain('<b>');
+});
+
+it('hides the notices until the script has moved them, and always lifts the guard', function (): void {
+    ob_start();
+    NoticesModule::printStyles();
+    $head = (string) ob_get_clean();
+    $js = NoticesModule::script('Notifications', 2);
+
+    expect($head)->toContain('comb-notices-pending', 'setTimeout')
+        ->and($head)->toContain('#wpbody-content>.wrap>:is(.notice')
+        ->and($head)->not()->toContain('notice-error{display')
+        ->and($js)->toContain("-pending'", 'function run(){release();gather();}');
 });
 
 it('prints a script that is valid JavaScript', function (): void {

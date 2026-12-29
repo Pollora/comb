@@ -141,7 +141,7 @@ it('reads the threshold and the title of the notices, and refuses what is not va
     expect($notices->int('threshold'))->toBe(0)
         ->and($notices->string('title'))->toBe('Alerts')
         ->and($notices->labels('labels'))->toBe(['Alerts' => ['fr' => 'Alertes']])
-        ->and(SettingsResolver::resolve(['notices' => true])->module(ModuleKey::Notices)->int('threshold'))->toBe(2)
+        ->and(SettingsResolver::resolve(['notices' => true])->module(ModuleKey::Notices)->int('threshold'))->toBe(1)
         ->and(fn () => SettingsResolver::resolve(['notices' => ['threshold' => -1]]))->toThrow(InvalidSettingsException::class)
         ->and(fn () => SettingsResolver::resolve(['notices' => ['threshold' => '2']]))->toThrow(InvalidSettingsException::class)
         ->and(fn () => SettingsResolver::resolve(['notices' => ['threshold' => true]]))->toThrow(InvalidSettingsException::class)
