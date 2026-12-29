@@ -4,6 +4,10 @@ All notable changes to this package are documented here. The format follows [Kee
 
 ## Unreleased
 
+### Added
+
+- The `hide`, `order` and `rename` options of the `menu` module, which work with `content` and `groups` on or off: entries and screens (`'parent>child'`) taken off the side menu (a comfort, not an access control), top-level entries put first in a given order with the separators kept tidy, and entries renamed with a text `labels` can translate, their counter kept.
+
 ## 0.3.0 - 2026-12-28
 
 ### Added

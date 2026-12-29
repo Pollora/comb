@@ -405,3 +405,98 @@ it('gathers the post types by default, leaves the media apart, and names the ent
         }
     });
 });
+
+/**
+ * Fires `admin_menu` with only the callbacks added by the test, not the ones of WordPress, which work on a real menu.
+ *
+ * @param  callable(): mixed  $fire
+ */
+function onlyMenuCallbacks(callable $fire): void
+{
+    $saved = $GLOBALS['wp_filter']['admin_menu'] ?? null;
+    $own = new WP_Hook;
+
+    foreach ($saved instanceof WP_Hook ? $saved->callbacks : [] as $priority => $callbacks) {
+        if ($priority >= PHP_INT_MAX - 1) {
+            foreach ($callbacks as $callback) {
+                $own->add_filter('admin_menu', $callback['function'], $priority, $callback['accepted_args']);
+            }
+        }
+    }
+
+    $GLOBALS['wp_filter']['admin_menu'] = $own;
+
+    try {
+        $fire();
+    } finally {
+        if ($saved === null) {
+            unset($GLOBALS['wp_filter']['admin_menu']);
+        } else {
+            $GLOBALS['wp_filter']['admin_menu'] = $saved;
+        }
+    }
+}
+
+it('hides entries and screens on admin_menu, before the regrouping, and gathers what is left', function (): void {
+    withSideMenu(function (): void {
+        $GLOBALS['menu'][15] = ['Pages', 'read', 'edit.php?post_type=page', '', 'menu-top', 'menu-pages', 'dashicons-admin-page'];
+        $GLOBALS['submenu']['edit.php?post_type=page'] = [5 => ['All Pages', 'read', 'edit.php?post_type=page']];
+        $GLOBALS['self'] = 'edit.php';
+
+        $hooks = removableHooks();
+        $settings = ModuleSettings::defaults(ModuleKey::Menu)->switched(true)->with('hide', ['upload.php', 'edit.php>post-new.php']);
+        (new MenuModule)->register($hooks, $settings);
+
+        try {
+            onlyMenuCallbacks(static fn () => do_action('admin_menu', ''));
+            apply_filters('parent_file', 'edit.php');
+
+            expect(array_column($GLOBALS['menu'], 2))->not()->toContain('upload.php')
+                ->and(array_column($GLOBALS['submenu']['comb-group-content'], 2))->not()->toContain('upload.php', 'post-new.php')
+                ->and(array_column($GLOBALS['submenu']['comb-group-content'], 2))->toContain('edit.php', 'edit.php?post_type=page');
+        } finally {
+            $hooks->restore();
+        }
+    });
+});
+
+it('orders the top-level entries with the menu_order filter, with the regrouping off', function (): void {
+    $hooks = removableHooks();
+    $settings = new ModuleSettings(ModuleKey::Menu, true, ['content' => false, 'order' => ['upload.php', 'edit.php']]);
+    (new MenuModule)->register($hooks, $settings);
+
+    try {
+        expect(apply_filters('custom_menu_order', false))->toBeTrue()
+            ->and(apply_filters('menu_order', ['index.php', 'separator1', 'edit.php', 'upload.php', 'plugins.php']))->toBe(['upload.php', 'edit.php', 'index.php', 'separator1', 'plugins.php']);
+    } finally {
+        $hooks->restore();
+    }
+});
+
+it('renames an entry in the language of the user and keeps the counter, with the regrouping off', function (): void {
+    withSideMenu(function (): void {
+        $GLOBALS['menu'][25] = ['Comments <span class="awaiting-mod">2</span>', 'read', 'edit-comments.php', '', 'menu-top', 'menu-comments', 'dashicons-admin-comments'];
+        $GLOBALS['submenu']['edit.php'][10] = ['Add New', 'read', 'post-new.php'];
+        $setLocale = static fn (): string => 'fr_FR';
+        add_filter('determine_locale', $setLocale);
+
+        $hooks = removableHooks();
+        $settings = new ModuleSettings(ModuleKey::Menu, true, [
+            'content' => false,
+            'rename' => ['edit-comments.php' => 'Feedback', 'edit.php>post-new.php' => 'Write'],
+            'labels' => ['Feedback' => ['fr' => 'Retours']],
+        ]);
+        (new MenuModule)->register($hooks, $settings);
+
+        try {
+            onlyMenuCallbacks(static fn () => do_action('admin_menu', ''));
+
+            expect($GLOBALS['menu'][25][0])->toBe('Retours <span class="awaiting-mod">2</span>')
+                ->and($GLOBALS['submenu']['edit.php'][10][0])->toBe('Write')
+                ->and($GLOBALS['menu'][5][0])->toBe('Posts');
+        } finally {
+            $hooks->restore();
+            remove_filter('determine_locale', $setLocale);
+        }
+    });
+});

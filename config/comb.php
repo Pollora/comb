@@ -60,6 +60,9 @@ return [
     // The side menu of the administration, with fewer entries. The post types are gathered into one entry ('content',
     // named by 'content_label'; media stay apart). 'content_exclude' => ['product'] keeps some apart, 'content_only' =>
     // ['post', 'page'] names the ones to gather, 'groups' gathers any entries, 'labels' gives a label its text by locale.
+    // Three options work on their own: 'hide' takes entries off the menu (['tools.php', 'options-general.php>options-discussion.php'];
+    // a comfort, the screens stay reachable by their address), 'order' lists the top-level entries to show first, 'rename' gives
+    // an entry a new text (['edit-comments.php' => 'Feedback']), translated through 'labels'.
     // For example: 'menu' => ['groups' => ['Admin' => ['users.php', 'plugins.php']], 'labels' => ['Admin' => ['fr' => 'Administration']]],
     'menu' => false,
 ];
