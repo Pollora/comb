@@ -21,7 +21,7 @@ use Pollora\Comb\Domain\Settings\ModuleSettings;
  * - `primary_actions`: the "Add" button next to the title of a screen (Add Post, Add Page, Add New Plugin...), which core
  *   draws as a secondary button, is filled with the accent of the colour scheme, like a primary button.
  * - `screen_links`: the two tabs under the admin bar, Screen Options and Help, become two small icons, a gear and a
- *   question mark, as in the WooCommerce header. Their text stays for screen readers and shows as a tooltip, through a
+ *   question mark, as in the WooCommerce header. While a panel is open the other icon stays, dimmed. Their text stays for screen readers and shows as a tooltip, through a
  *   one-line script printed in the footer. The panels they open are the ones of WordPress.
  * - `status_pills`: the states WordPress prints after the title of a post in the lists (Draft, Pending, Scheduled,
  *   Private, Sticky...) become small pills, without the dash and the commas between them.
@@ -163,7 +163,11 @@ final class PolishModule implements Module
             .'border-color:transparent;background:transparent;box-shadow:none;border-radius:'.self::RADIUS.';opacity:.65}'
             .$button.':after,#screen-meta-links .screen-meta-active .show-settings:after{margin:0;padding:0;font-size:18px;content:"\f111" / ""}'
             .'#screen-meta-links #contextual-help-link:after,#screen-meta-links .screen-meta-active #contextual-help-link:after{content:"\f223" / ""}'
-            .$button.':hover,#screen-meta-links .screen-meta-active .show-settings{opacity:1;background:color-mix(in srgb,currentColor 8%,transparent)}';
+            .$button.':hover,#screen-meta-links .screen-meta-active .show-settings{opacity:1;background:color-mix(in srgb,currentColor 8%,transparent)}'
+            // Core hides the other tab while a panel is open, with an inline style. It stays, dimmed and out of reach:
+            // opening a second panel on top of the first would stack the two.
+            .'#screen-meta-links .screen-meta-toggle{visibility:visible!important}'
+            .'#screen-meta-links:has(.screen-meta-active) .screen-meta-toggle:not(.screen-meta-active){opacity:.3;pointer-events:none}';
     }
 
     /**
