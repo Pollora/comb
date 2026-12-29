@@ -550,7 +550,7 @@ it('asks for each lists rule through its own option', function (): void {
         ->and($css([...$off, 'row_actions' => true]))->toContain('.row-actions')->not()->toContain('sticky')
         ->and($css([...$off, 'sticky_save' => true]))->toContain('#wpbody-content>.wrap>form>p.submit', 'position:sticky;bottom:0', 'margin:20px -20px 0 -22px', 'var(--comb-surface,', 'var(--comb-line,', 'clip-path:inset(0 0 -100vh 0)', '#wpwrap:has(#wpbody-content>.wrap>form>p.submit) #wpfooter{position:static;padding-block:0}')->not()->toContain('.row-actions')
         ->and($css([...$off, 'sticky_save' => true]))->not()->toContain('#wpbody-content form>')
-        ->and($css([...$off, 'sticky_header' => true]))->toContain('thead th', 'top:calc(32px + var(--comb-bar-extra,0px))', 'top:calc(46px + var(--comb-bar-extra,0px))', '.wp-list-table tfoot{display:none}', 'body.woocommerce-embed-page{--comb-bar-extra:32px}')->not()->toContain('tablenav')
+        ->and($css([...$off, 'sticky_header' => true]))->toContain('thead th', 'top:calc(var(--wp-admin--admin-bar--height,32px) + var(--comb-bar-extra,0px))', 'top:calc(46px + var(--comb-bar-extra,0px))', '.wp-list-table tfoot{display:none}', 'body.woocommerce-embed-page{--comb-bar-extra:32px}')->not()->toContain('tablenav')
         ->and($css([...$off, 'density' => 'compact']))->toContain('--comb-row-padding')
         ->and($css([...$off, 'density' => 'comfortable']))->toBe('');
 });
@@ -764,7 +764,7 @@ it('turns Screen Options and Help into two icons, with their text kept as a tool
     PolishModule::printTitles();
     $script = (string) ob_get_clean();
 
-    expect($css)->toContain('#screen-meta-links', 'font-size:0', '\\f111', '\\f223', '#contextual-help-link', 'visibility:visible!important', 'position:sticky;top:32px', 'order:-1', '--comb-bar-extra:32px', '.show-settings.screen-meta-active')->not()->toContain('.postbox')
+    expect($css)->toContain('#screen-meta-links', 'font-size:0', '\\f111', '\\f223', '#contextual-help-link', 'visibility:visible!important', 'position:sticky;top:var(--wp-admin--admin-bar--height,32px)', 'order:-1', '--comb-bar-extra:32px', '.show-settings.screen-meta-active')->not()->toContain('.postbox')
         ->and($on->added('admin_print_footer_scripts'))->not()->toBeNull()
         ->and($off->added('admin_print_footer_scripts'))->toBeNull()
         ->and($script)->toContain('<script id="comb-polish-script">', '.show-settings', 'b.title=', 'MutationObserver');
@@ -896,7 +896,7 @@ it('registers the dashboard widgets and styles, and prints the styles of the opt
         ->and(ModuleKey::Dashboard->enabledByDefault())->toBeFalse();
 });
 
-it('puts the site head and the user card in the menu, each on its own option', function (): void {
+it('puts the site head in the admin bar and the user card in the menu, each on its own option', function (): void {
     $base = ModuleSettings::defaults(ModuleKey::Menu)->switched(true)->with('content', false);
     $both = registered(new MenuModule, $base);
     $head = registered(new MenuModule, $base->with('user_card', false));
@@ -904,10 +904,14 @@ it('puts the site head and the user card in the menu, each on its own option', f
     $neither = registered(new MenuModule, $base->with('site_header', false)->with('user_card', false));
 
     expect($both->added('adminmenu'))->not()->toBeNull()
-        ->and($both->added('admin_body_class'))->not()->toBeNull()
+        ->and($both->priority('admin_bar_menu'))->toBe(1)
+        ->and($both->added('admin_print_footer_scripts'))->not()->toBeNull()
         ->and($both->added('admin_print_styles'))->not()->toBeNull()
-        ->and($head->added('adminmenu'))->not()->toBeNull()
+        ->and($head->added('admin_bar_menu'))->not()->toBeNull()
+        ->and($head->added('adminmenu'))->toBeNull()
         ->and($card->added('adminmenu'))->not()->toBeNull()
+        ->and($card->added('admin_bar_menu'))->toBeNull()
+        ->and($card->added('admin_print_footer_scripts'))->toBeNull()
         ->and($neither->calls)->toBe([]);
 
     $callback = $both->added('admin_body_class');
@@ -916,13 +920,15 @@ it('puts the site head and the user card in the menu, each on its own option', f
         ->and($callback(42))->toBe(42);
 });
 
-it('draws the site head and the user card without calling WordPress', function (): void {
-    $head = SidebarChrome::head('Café <b>&</b> Co', 'https://example.test/', null);
-    $icon = SidebarChrome::head('Site', 'https://example.test/', 'https://example.test/i.png');
+it('draws the site head, the fold button and the user card without calling WordPress', function (): void {
+    $head = SidebarChrome::headTitle('Café <b>&</b> Co', null);
+    $icon = SidebarChrome::headTitle('Site', 'https://example.test/i.png');
     $card = SidebarChrome::userCard('A <i>B</i>', 'Editor', '<img class="avatar">', 'https://example.test/profile', [['label' => 'Log Out', 'url' => 'https://example.test/out?a=1&b=2']]);
 
     expect($head)->toContain('comb-site-head__icon--letter')->toContain('>C<')->toContain('Café &lt;b&gt;&amp;&lt;/b&gt; Co')->not()->toContain('<b>')
         ->and($icon)->toContain('src="https://example.test/i.png"')->not()->toContain('--letter')
+        ->and(SidebarChrome::foldTitle('Collapse <Menu>'))->toContain('Collapse &lt;Menu&gt;')->toContain('dashicons-arrow-left-alt2')
+        ->and(SidebarChrome::script())->toContain('#wp-admin-bar-comb-fold')->toContain('collapse-button')
         ->and($card)->toContain('A &lt;i&gt;B&lt;/i&gt;')->toContain('<img class="avatar">')->toContain('Editor')
         ->and($card)->toContain('href="https://example.test/out?a=1&amp;b=2"')->toContain('class="wp-submenu comb-user__menu"')
         ->and(SidebarChrome::userCard('A', '', '', 'https://example.test/p', []))->not()->toContain('comb-user__role');
@@ -936,7 +942,8 @@ it('keeps only the actions of the account that have a text and an address', func
 it('shows the blocks of the menu from 961 pixels only, and keeps the bar as it is below', function (): void {
     $css = SidebarChrome::css();
 
-    expect($css)->toContain('#adminmenu .comb-site-head,#adminmenu .comb-user{display:none}')
+    expect($css)->toContain('#wpadminbar #wp-admin-bar-comb-site-head,#wpadminbar #wp-admin-bar-comb-fold,#adminmenu .comb-user{display:none}')
+        ->and($css)->toContain('position:fixed;inset-block-end:0', '--wp-admin--admin-bar--height:48px', 'var(--comb-menu-width,160px)')
         ->and($css)->toContain('@media (min-width:961px){')
         ->and(strpos($css, '#wp-admin-bar-site-name'))->toBeGreaterThan(strpos($css, '@media (min-width:961px){'))
         ->and(strpos($css, '#wp-admin-bar-my-account'))->toBeGreaterThan(strpos($css, '@media (min-width:961px){'))

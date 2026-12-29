@@ -172,7 +172,8 @@ final class PolishModule implements Module
             .$open.' #adminmenu .wp-submenu li.current>a{background:color-mix(in srgb,currentColor 10%,transparent)}'
             .$open.' #adminmenu .wp-submenu li>a:hover,'.$open.' #adminmenu .wp-submenu li>a:focus{background:color-mix(in srgb,currentColor 14%,transparent)}'
             .$open.' #adminmenu .wp-not-current-submenu .wp-submenu{min-width:180px;padding:6px;border:0;border-radius:8px;box-shadow:0 8px 24px color-mix(in srgb,black 28%,transparent)}'
-            .$open.' #adminmenu{display:flex;flex-direction:column;min-height:calc(100vh - 32px - 24px)}'
+            .$open.'{--comb-menu-width:'.$w.'}'
+            .$open.' #adminmenu{display:flex;flex-direction:column;min-height:calc(100vh - var(--wp-admin--admin-bar--height,32px) - 24px)}'
             .$open.':not(.comb-has-user) #adminmenu #collapse-menu{margin-block-start:auto}'
             .$open.' #wpadminbar{box-sizing:border-box;padding-inline:'.$inset.'}'
             .'}';
@@ -232,9 +233,9 @@ final class PolishModule implements Module
 
         return '@media (min-width:783px){'
             .'body.wp-admin #wpcontent,body.wp-admin #wpfooter{--comb-page:Canvas;background:Canvas}'
-            .'body.wp-admin #wpcontent{min-height:calc(100vh - 32px)}'
+            .'body.wp-admin #wpcontent{min-height:calc(100vh - var(--wp-admin--admin-bar--height,32px))}'
             .'body.wp-admin:not(.woocommerce-embed-page) #wpbody-content>#screen-meta-links{background:var(--comb-tint,Canvas)}'
-            .'#adminmenuback::after{content:"";position:absolute;top:32px;left:100%;width:'.$corner.';height:'.$corner.';background-color:inherit;pointer-events:none;'
+            .'#adminmenuback::after{content:"";position:absolute;top:var(--wp-admin--admin-bar--height,32px);left:100%;width:'.$corner.';height:'.$corner.';background-color:inherit;pointer-events:none;'
             .'-webkit-mask:radial-gradient(circle at 100% 100%,transparent '.$corner.',black 0);mask:radial-gradient(circle at 100% 100%,transparent '.$corner.',black 0)}'
             .'}';
     }
@@ -313,7 +314,7 @@ final class PolishModule implements Module
         // The bar stays under the admin bar, like the one of WooCommerce, and above the panel it opens: the content is a
         // column, and the bar comes first in it. `--comb-bar-extra` tells the sticky header of the lists to sit under it.
         return $scope.'#wpbody-content:has(>#screen-meta-links){display:flex;flex-direction:column;--comb-bar-extra:32px}'
-            .$scope.'#screen-meta-links{position:sticky;top:32px;order:-1;z-index:4;display:flex;justify-content:flex-end;align-items:center;float:none;box-sizing:border-box;height:32px;margin:0 0 0 -20px;padding:0 12px 0 32px;'
+            .$scope.'#screen-meta-links{position:sticky;top:var(--wp-admin--admin-bar--height,32px);order:-1;z-index:4;display:flex;justify-content:flex-end;align-items:center;float:none;box-sizing:border-box;height:32px;margin:0 0 0 -20px;padding:0 12px 0 32px;'
             .'background:var(--comb-surface,color-mix(in srgb,currentColor 4%,transparent));border-bottom:1px solid '.self::LINE.'}'
             // The content has a margin of 20px on the left of the screen, 10px on a phone: the bar goes through it. The
             // admin bar is 46px high under 782px and scrolls away under 600px.

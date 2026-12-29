@@ -16,6 +16,7 @@ use Pollora\Comb\Domain\Module\ModuleKey;
 use Pollora\Comb\Domain\Settings\ModuleSettings;
 use Pollora\Comb\Infrastructure\WordPress\AdminMenuRegrouping;
 use Pollora\Comb\Infrastructure\WordPress\SidebarChrome;
+use WP_Admin_Bar;
 
 /**
  * Gathers entries of the side menu of the administration into groups, to have fewer of them.
@@ -43,10 +44,11 @@ use Pollora\Comb\Infrastructure\WordPress\SidebarChrome;
  * order. `rename` gives a slug a new text (`'edit-comments.php' => 'Feedback'`), which `labels` can translate; the
  * markup of the title, a counter for example, is kept.
  *
- * Two options put blocks in the menu, on by default, from 961 pixels wide (below it the menu is folded or off-canvas,
- * and the admin bar keeps what WordPress puts there). `site_header` puts the name of the site, as a link to it, at the
- * top, with the fold button at its end, and takes the name off the admin bar. `user_card` puts the avatar, the name and
- * the role of the user at the bottom, with the actions of the account (profile, log out) in a box that opens on hover
+ * Two options put blocks around the menu, on by default, from 961 pixels wide (below it the menu is folded or off-canvas,
+ * and the admin bar keeps what WordPress puts there). `site_header` makes the admin bar taller and puts the name of the
+ * site, as a link to it, over the width of the menu, with the fold button at its end; the other items of the bar start
+ * where the content starts. `user_card` puts the avatar, the name and
+ * the role of the user fixed at the bottom of the menu, with the actions of the account (profile, log out) in a box that opens on hover
  * and on focus, and takes the account off the admin bar; the filter `comb_account_actions` adds actions to it.
  */
 final class MenuModule implements Module
@@ -190,8 +192,8 @@ final class MenuModule implements Module
     }
 
     /**
-     * The head with the name of the site and the card of the user, in the menu. Both are shown from 961 pixels wide
-     * only; below it, the admin bar keeps the name of the site and the account.
+     * The head of the admin bar, with the name of the site and the fold button, and the card of the user in the menu.
+     * Both are shown from 961 pixels wide only; below it, the admin bar keeps the name of the site and the account.
      */
     private static function registerChrome(HookRegistrar $hooks, ModuleSettings $settings): void
     {
@@ -201,20 +203,30 @@ final class MenuModule implements Module
         $hooks->addFilter('admin_body_class', static fn (mixed $classes): mixed => is_string($classes)
             ? $classes.($head ? ' '.SidebarChrome::HEAD_CLASS : '').($card ? ' '.SidebarChrome::USER_CLASS : '')
             : $classes, 10);
-        $hooks->addAction('adminmenu', static function () use ($head, $card): void {
-            echo $head ? self::siteHead() : '';
-            echo $card ? self::userCard() : '';
-        }, 10, 0);
+        if ($head) {
+            $hooks->addAction('admin_bar_menu', static function (object $bar): void {
+                if ((function_exists('is_admin') && ! is_admin()) || ! $bar instanceof WP_Admin_Bar) {
+                    return;
+                }
+
+                $icon = get_site_icon_url(48);
+                $bar->add_node(['id' => 'comb-site-head', 'title' => SidebarChrome::headTitle(wp_specialchars_decode(get_bloginfo('name'), ENT_QUOTES), $icon !== '' ? $icon : null), 'href' => home_url('/'), 'meta' => ['class' => 'comb-site-head']]);
+                $bar->add_node(['id' => 'comb-fold', 'title' => SidebarChrome::foldTitle(__('Collapse Menu')), 'href' => '#', 'meta' => ['class' => 'comb-fold', 'title' => __('Collapse Menu')]]);
+            }, 1, 1);
+            $hooks->addAction('admin_print_footer_scripts', static function (): void {
+                echo '<script id="comb-sidebar-script">'.SidebarChrome::script().'</script>';
+            }, 10, 0);
+        }
+
+        if ($card) {
+            $hooks->addAction('adminmenu', static function (): void {
+                echo self::userCard();
+            }, 10, 0);
+        }
+
         $hooks->addAction('admin_print_styles', static function (): void {
             echo '<style id="comb-sidebar">'.SidebarChrome::css().'</style>';
         }, 10, 0);
-    }
-
-    private static function siteHead(): string
-    {
-        $icon = get_site_icon_url(56);
-
-        return SidebarChrome::head(wp_specialchars_decode(get_bloginfo('name'), ENT_QUOTES), home_url('/'), $icon !== '' ? $icon : null);
     }
 
     private static function userCard(): string

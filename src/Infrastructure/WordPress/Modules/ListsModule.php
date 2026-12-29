@@ -31,7 +31,7 @@ use Pollora\Comb\Domain\Settings\ModuleSettings;
 final class ListsModule implements Module
 {
     /** The height of the admin bar, and its height under the mobile breakpoint. */
-    private const string BAR = '32px';
+    private const string BAR = 'var(--wp-admin--admin-bar--height,32px)';
 
     private const string BAR_MOBILE = '46px';
 
