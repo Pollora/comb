@@ -12,7 +12,7 @@ use Pollora\Comb\Domain\Module\ModuleKey;
 final readonly class ModuleSettings
 {
     /**
-     * @param  array<string, bool|list<string>|array<string, list<string>>>  $options  every option of the module, defaults included
+     * @param  array<string, bool|string|list<string>|array<string, list<string>>|array<string, array<string, string>>>  $options  every option of the module, defaults included
      */
     public function __construct(
         public ModuleKey $key,
@@ -37,11 +37,58 @@ final readonly class ModuleSettings
     }
 
     /**
+     * The same settings, with one option set.
+     */
+    public function with(string $option, mixed $value): self
+    {
+        /** @var array<string, bool|string|list<string>|array<string, list<string>>|array<string, array<string, string>>> $options */
+        $options = [...$this->options, $option => $value];
+
+        return new self($this->key, $this->enabled, $options);
+    }
+
+    /**
      * The value of a boolean option; false for an option the module does not have.
      */
     public function flag(string $option): bool
     {
         return ($this->options[$option] ?? false) === true;
+    }
+
+    /**
+     * The value of a text option; empty for an option the module does not have.
+     */
+    public function string(string $option): string
+    {
+        $value = $this->options[$option] ?? '';
+
+        return is_string($value) ? $value : '';
+    }
+
+    /**
+     * The value of a labels option: for a label, the text it shows in each locale; empty for an option the module
+     * does not have.
+     *
+     * @return array<string, array<string, string>>
+     */
+    public function labels(string $option): array
+    {
+        $value = $this->options[$option] ?? [];
+        $labels = [];
+
+        foreach (is_array($value) ? $value : [] as $label => $texts) {
+            if (! is_string($label) || ! is_array($texts)) {
+                continue;
+            }
+
+            foreach ($texts as $locale => $text) {
+                if (is_string($locale) && is_string($text)) {
+                    $labels[$label][$locale] = $text;
+                }
+            }
+        }
+
+        return $labels;
     }
 
     /**

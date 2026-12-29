@@ -339,7 +339,7 @@ function withSideMenu(callable $test): void
 it('gathers the side menu, keeps the address of a plugin page and marks the current row', function (): void {
     withSideMenu(function (): void {
         $GLOBALS['self'] = 'edit.php';
-        $regrouping = new AdminMenuRegrouping(['Site' => ['edit.php', 'comb-shop', 'upload.php']]);
+        $regrouping = new AdminMenuRegrouping(static fn (): array => ['Site' => ['edit.php', 'comb-shop', 'upload.php']]);
 
         // The control: a plugin page under a parent that does not exist would be printed with its bare slug.
         expect(get_plugin_page_hook('comb-shop-settings', 'comb-site'))->toBeNull();
@@ -360,7 +360,7 @@ it('marks the plugin page being shown as the current row of its group', function
     withSideMenu(function (): void {
         $GLOBALS['self'] = 'admin.php';
         $GLOBALS['plugin_page'] = 'comb-shop-settings';
-        $regrouping = new AdminMenuRegrouping(['Site' => ['edit.php', 'comb-shop']]);
+        $regrouping = new AdminMenuRegrouping(static fn (): array => ['Site' => ['edit.php', 'comb-shop']]);
 
         expect($regrouping->parentFile('comb-shop'))->toBe('comb-group-site')
             ->and($regrouping->submenuFile(null))->toBe('admin.php?page=comb-shop-settings')
@@ -371,7 +371,7 @@ it('marks the plugin page being shown as the current row of its group', function
 it('leaves the parent alone for a screen outside the groups', function (): void {
     withSideMenu(function (): void {
         $GLOBALS['self'] = 'upload.php';
-        $regrouping = new AdminMenuRegrouping(['Site' => ['edit.php', 'comb-shop']]);
+        $regrouping = new AdminMenuRegrouping(static fn (): array => ['Site' => ['edit.php', 'comb-shop']]);
 
         expect($regrouping->parentFile('upload.php'))->toBe('upload.php')
             ->and($regrouping->submenuFile('upload.php'))->toBe('upload.php')

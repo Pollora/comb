@@ -28,9 +28,10 @@ final class AdminMenuRegrouping
     private string $originalParent = '';
 
     /**
-     * @param  array<string, list<string>>  $groups  group label => the slugs of the entries it gathers
+     * @param  \Closure(): array<string, list<string>>  $groups  group label => the slugs of the entries it gathers, worked
+     *                                                           out when the menu is printed, once the post types exist
      */
-    public function __construct(private readonly array $groups) {}
+    public function __construct(private readonly \Closure $groups) {}
 
     /**
      * The `parent_file` filter: gathers the entries, and names the group of the current entry.
@@ -47,7 +48,7 @@ final class AdminMenuRegrouping
         $submenu = is_array($GLOBALS['submenu'] ?? null) ? $GLOBALS['submenu'] : [];
 
         $this->originalSubmenu = $submenu;
-        $this->regrouping = MenuRegrouper::regroup($menu, $submenu, $this->groups, self::address(...));
+        $this->regrouping = MenuRegrouper::regroup($menu, $submenu, ($this->groups)(), self::address(...));
         $GLOBALS['menu'] = $this->regrouping->menu;
         $GLOBALS['submenu'] = $this->regrouping->submenu;
 
