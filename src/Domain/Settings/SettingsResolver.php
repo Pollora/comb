@@ -122,6 +122,8 @@ final class SettingsResolver
 
             $options[$option] = match (true) {
                 is_bool($options[$option]) => self::bool($optionValue, $path),
+                is_string($options[$option]) => self::text($optionValue, $path),
+                $module->isLabelsOption($option) => self::labels($optionValue, $path),
                 $module->isGroupsOption($option) => self::groups($optionValue, $path),
                 default => self::strings($optionValue, $path),
             };
@@ -137,6 +139,47 @@ final class SettingsResolver
         }
 
         return $value;
+    }
+
+    private static function text(mixed $value, string $path): string
+    {
+        if (! is_string($value) || $value === '') {
+            throw InvalidSettingsException::invalid($path, 'a non-empty string');
+        }
+
+        return $value;
+    }
+
+    /**
+     * Labels, each with the text it shows for each locale.
+     *
+     * @return array<string, array<string, string>>
+     */
+    private static function labels(mixed $value, string $path): array
+    {
+        $expected = 'an array of labels, each with its text by locale (\'fr_FR\' => \'Contenus\')';
+
+        if (! is_array($value)) {
+            throw InvalidSettingsException::invalid($path, $expected);
+        }
+
+        $labels = [];
+
+        foreach ($value as $label => $texts) {
+            if (! is_string($label) || $label === '' || ! is_array($texts)) {
+                throw InvalidSettingsException::invalid($path, $expected);
+            }
+
+            foreach ($texts as $locale => $text) {
+                if (! is_string($locale) || $locale === '' || ! is_string($text) || $text === '') {
+                    throw InvalidSettingsException::invalid($path.'.'.$label, $expected);
+                }
+
+                $labels[$label][$locale] = $text;
+            }
+        }
+
+        return $labels;
     }
 
     /**

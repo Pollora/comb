@@ -338,11 +338,13 @@ it('takes Available Tools off the Tools menu', function (): void {
     expect(Wp::$removed)->toBe(['submenu:tools.php:tools.php']);
 });
 
-it('regroups the side menu only when groups are configured', function (): void {
-    $none = registered(new MenuModule);
-    $some = registered(new MenuModule, new ModuleSettings(ModuleKey::Menu, true, ['groups' => ['Content' => ['edit.php', 'upload.php']]]));
+it('regroups the side menu unless there is nothing to gather', function (): void {
+    $none = registered(new MenuModule, ModuleSettings::defaults(ModuleKey::Menu)->switched(true)->with('content', false));
+    $content = registered(new MenuModule);
+    $some = registered(new MenuModule, new ModuleSettings(ModuleKey::Menu, true, ['content' => false, 'groups' => ['Content' => ['edit.php', 'upload.php']]]));
 
     expect($none->calls)->toBe([])
+        ->and($content->priority('parent_file'))->toBe(PHP_INT_MAX)
         ->and($some->priority('parent_file'))->toBe(PHP_INT_MAX)
         ->and($some->priority('submenu_file'))->toBe(PHP_INT_MAX)
         ->and($some->priority('in_admin_header'))->toBe(0)

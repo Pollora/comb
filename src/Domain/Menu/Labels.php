@@ -1,0 +1,59 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Pollora\Comb\Domain\Menu;
+
+/**
+ * The text a label of the menu shows in a locale.
+ *
+ * A label is the text written in the configuration; `labels` gives, for a label, the text to show in each locale
+ * (`'Content' => ['fr_FR' => 'Contenus', 'en' => 'Content']`). A key is a full locale (`fr_FR`) or only a language
+ * (`fr`); the full locale wins. A label with no text for the locale is shown as written.
+ */
+final class Labels
+{
+    /** The translations of the default label of the content entry. */
+    public const DEFAULT_CONTENT = [
+        'Content' => [
+            'en' => 'Content',
+            'fr' => 'Contenus',
+            'es' => 'Contenido',
+            'de' => 'Inhalte',
+            'it' => 'Contenuti',
+            'pt' => 'Conteúdo',
+            'nl' => 'Inhoud',
+        ],
+    ];
+
+    /**
+     * @param  array<string, array<string, string>>  $labels  label => text by locale
+     */
+    public static function resolve(string $label, array $labels, string $locale): string
+    {
+        $texts = array_merge(self::DEFAULT_CONTENT[$label] ?? [], $labels[$label] ?? []);
+
+        if ($texts === []) {
+            return $label;
+        }
+
+        $normalised = [];
+
+        foreach ($texts as $key => $text) {
+            $normalised[strtolower(str_replace('-', '_', $key))] = $text;
+        }
+
+        $locale = strtolower(str_replace('-', '_', $locale));
+        $language = strtok($locale, '_');
+
+        if (isset($normalised[$locale])) {
+            return $normalised[$locale];
+        }
+
+        if ($language !== false && isset($normalised[$language])) {
+            return $normalised[$language];
+        }
+
+        return $label;
+    }
+}

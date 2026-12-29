@@ -105,3 +105,17 @@ it('reads the groups of the menu, and refuses what is not a group', function ():
         ->and(fn () => SettingsResolver::resolve(['menu' => ['groups' => ['Content' => ['edit.php', '']]]]))->toThrow(InvalidSettingsException::class)
         ->and(fn () => SettingsResolver::resolve(['menu' => ['groups' => 'edit.php']]))->toThrow(InvalidSettingsException::class);
 });
+
+it('reads the content options and the labels of the menu, and refuses what is not valid', function (): void {
+    $menu = SettingsResolver::resolve(['menu' => ['content_label' => 'Contenus', 'content_exclude' => ['product'], 'labels' => ['Contenus' => ['en_US' => 'Content']]]])->module(ModuleKey::Menu);
+
+    expect($menu->string('content_label'))->toBe('Contenus')
+        ->and($menu->list('content_exclude'))->toBe(['product'])
+        ->and($menu->labels('labels'))->toBe(['Contenus' => ['en_US' => 'Content']])
+        ->and($menu->flag('content'))->toBeTrue()
+        ->and(fn () => SettingsResolver::resolve(['menu' => ['content_label' => '']]))->toThrow(InvalidSettingsException::class)
+        ->and(fn () => SettingsResolver::resolve(['menu' => ['content_label' => ['fr' => 'Contenus']]]))->toThrow(InvalidSettingsException::class)
+        ->and(fn () => SettingsResolver::resolve(['menu' => ['labels' => ['Contenus' => 'Content']]]))->toThrow(InvalidSettingsException::class)
+        ->and(fn () => SettingsResolver::resolve(['menu' => ['labels' => ['Contenus' => ['fr_FR' => '']]]]))->toThrow(InvalidSettingsException::class)
+        ->and(fn () => SettingsResolver::resolve(['menu' => ['content' => 'yes']]))->toThrow(InvalidSettingsException::class);
+});
