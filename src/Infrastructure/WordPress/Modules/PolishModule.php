@@ -150,9 +150,12 @@ final class PolishModule implements Module
         $gradient = 'var(--comb-action-gradient,none)';
         $gradientHover = 'var(--comb-action-gradient-hover,'.$gradient.')';
         $shadow = 'var(--comb-action-text-shadow,none)';
+        // The border is part of the gradient: a scheme that draws one makes it transparent.
+        $border = 'var(--comb-action-border,'.$accent.')';
+        $borderHover = 'var(--comb-action-border,'.$dark.')';
 
-        return '#wpbody-content .wrap .wp-heading-inline+.page-title-action,#wpbody-content .wrap .wp-heading-inline+.page-title-action:visited{margin-inline-start:12px;border-color:'.$accent.';background:'.$accent.' '.$gradient.';color:Canvas;text-shadow:'.$shadow.'}'
-            .'#wpbody-content .wrap .wp-heading-inline+.page-title-action:hover,#wpbody-content .wrap .wp-heading-inline+.page-title-action:focus,#wpbody-content .wrap .wp-heading-inline+.page-title-action:active{border-color:'.$dark.';background:'.$dark.' '.$gradientHover.';color:Canvas}';
+        return '#wpbody-content .wrap .wp-heading-inline+.page-title-action,#wpbody-content .wrap .wp-heading-inline+.page-title-action:visited{margin-inline-start:12px;border-color:'.$border.';background:'.$accent.' '.$gradient.';background-origin:border-box;color:Canvas;text-shadow:'.$shadow.'}'
+            .'#wpbody-content .wrap .wp-heading-inline+.page-title-action:hover,#wpbody-content .wrap .wp-heading-inline+.page-title-action:focus,#wpbody-content .wrap .wp-heading-inline+.page-title-action:active{border-color:'.$borderHover.';background:'.$dark.' '.$gradientHover.';background-origin:border-box;color:Canvas}';
     }
 
     /**

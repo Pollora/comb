@@ -40,7 +40,7 @@ function darken([r, g, b], points) {
 function properties() {
   const base = ACTION, d10 = darken(base, 5), d20 = darken(base, 10);
   const list = (v) => v.join(', ');
-  const block = `--comb-action-gradient:linear-gradient(135deg, #fb196d, #ff314c, #ff5334 50%, #ff8c12);--comb-action-gradient-hover:linear-gradient(135deg, #cb0060, #d01a34 35%, #cf3d0b 70%, #c15800);--comb-action-text-shadow:0 1px 2px rgba(60, 10, 20, 0.45);--wp-admin-theme-color:rgb(${list(base)});--wp-admin-theme-color--rgb:${list(base)};--wp-admin-theme-color-darker-10:rgb(${list(d10)});--wp-admin-theme-color-darker-10--rgb:${list(d10)};--wp-admin-theme-color-darker-20:rgb(${list(d20)});--wp-admin-theme-color-darker-20--rgb:${list(d20)};--wp-admin-border-width-focus:2px;`;
+  const block = `--comb-action-gradient:linear-gradient(135deg, #fb196d, #ff314c, #ff5334 50%, #ff8c12);--comb-action-gradient-hover:linear-gradient(135deg, #cb0060, #d01a34 35%, #cf3d0b 70%, #c15800);--comb-action-border:transparent;--comb-action-text-shadow:0 1px 2px rgba(60, 10, 20, 0.45);--wp-admin-theme-color:rgb(${list(base)});--wp-admin-theme-color--rgb:${list(base)};--wp-admin-theme-color-darker-10:rgb(${list(d10)});--wp-admin-theme-color-darker-10--rgb:${list(d10)};--wp-admin-theme-color-darker-20:rgb(${list(d20)});--wp-admin-theme-color-darker-20--rgb:${list(d20)};--wp-admin-border-width-focus:2px;`;
   return `body.admin-color-pollora{${block}}@media (min-resolution:192dpi){body.admin-color-pollora{--wp-admin-border-width-focus:1.5px}}`;
 }
 

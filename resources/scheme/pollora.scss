@@ -58,6 +58,8 @@ $paper: #f5f1f0; // the page: a warm grey, 14.9:1 under the text of core
 // The primary buttons take the gradient of the site, deepened on hover; a disabled button is plain.
 .wp-core-ui .button-primary:where(:not(:disabled, [aria-disabled="true"], .disabled)) {
 	background-image: $gradient;
+	background-origin: border-box;
+	border-color: transparent;
 	text-shadow: $text-shadow;
 }
 
