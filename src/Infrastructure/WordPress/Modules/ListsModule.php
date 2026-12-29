@@ -135,6 +135,9 @@ final class ListsModule implements Module
      * the content 20px of padding (10px under 782px), which the negative margins take back. It wears the surface and
      * line colours of the scheme, and a solid fallback for the other schemes, so that the fields scrolling under it
      * never show through.
+     * On a page shorter than the window the bar stays under the content, and its colour runs down to the bottom edge: a
+     * solid shadow, spread 50vh and moved 50vh down, painted under the bar and clipped to its width and top, which
+     * adds nothing to the scrollable area.
      * At the end of the page the bar rests on the foot of the content: the 65px that core keeps for the absolute footer (and its padding)
      * would leave a gap under it, so they go, and the footer follows the bar in the flow.
      */
@@ -145,7 +148,8 @@ final class ListsModule implements Module
 
         return $bar.'{position:sticky;bottom:0;z-index:5;margin:20px -20px 0 -22px;padding:12px 20px 12px 22px;color:inherit;'
             .'background:var(--comb-surface,'.$fill.');'
-            .'border-top:1px solid var(--comb-line,color-mix(in srgb,currentColor 15%,transparent))}'
+            .'border-top:1px solid var(--comb-line,color-mix(in srgb,currentColor 15%,transparent));'
+            .'box-shadow:0 50vh 0 50vh var(--comb-surface,Canvas);clip-path:inset(0 0 -100vh 0)}'
             .'@media (max-width:782px){'.$bar.'{margin:20px -10px 0 -12px;padding:12px 10px 12px 12px}}'
             .'#wpbody-content:has(>.wrap>form>p.submit){padding-bottom:0}'
             .'#wpwrap:has(#wpbody-content>.wrap>form>p.submit) #wpfooter{position:static;padding-block:0}';
