@@ -236,8 +236,8 @@ final class MenuModule implements Module
         $names = wp_roles()->get_names();
         $role = isset($roles[0]) ? translate_user_role($names[$roles[0]] ?? $roles[0]) : '';
         $actions = SidebarChrome::actions(apply_filters('comb_account_actions', [
-            ['label' => __('Edit Profile'), 'url' => get_edit_profile_url()],
-            ['label' => __('Log Out'), 'url' => wp_logout_url()],
+            ['label' => __('Edit Profile'), 'url' => get_edit_profile_url(), 'icon' => 'profile'],
+            ['label' => __('Log Out'), 'url' => wp_logout_url(), 'icon' => 'logout'],
         ]));
 
         return SidebarChrome::userCard($user->display_name, $role, (string) get_avatar($user->ID, 32, '', ''), get_edit_profile_url(), $actions);

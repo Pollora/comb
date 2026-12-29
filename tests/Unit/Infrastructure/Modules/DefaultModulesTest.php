@@ -923,19 +923,19 @@ it('puts the site head in the admin bar and the user card in the menu, each on i
 it('draws the site head, the fold button and the user card without calling WordPress', function (): void {
     $head = SidebarChrome::headTitle('Café <b>&</b> Co', null);
     $icon = SidebarChrome::headTitle('Site', 'https://example.test/i.png');
-    $card = SidebarChrome::userCard('A <i>B</i>', 'Editor', '<img class="avatar">', 'https://example.test/profile', [['label' => 'Log Out', 'url' => 'https://example.test/out?a=1&b=2']]);
+    $card = SidebarChrome::userCard('A <i>B</i>', 'Editor', '<img class="avatar">', 'https://example.test/profile', [['label' => 'Log Out', 'url' => 'https://example.test/out?a=1&b=2', 'icon' => 'logout']]);
 
     expect($head)->toContain('comb-site-head__icon--letter')->toContain('>C<')->toContain('Café &lt;b&gt;&amp;&lt;/b&gt; Co')->not()->toContain('<b>')
         ->and($icon)->toContain('src="https://example.test/i.png"')->not()->toContain('--letter')
         ->and(SidebarChrome::foldTitle('Collapse <Menu>'))->toContain('Collapse &lt;Menu&gt;')->toContain('comb-fold__icon')
         ->and(SidebarChrome::script())->toContain('#wp-admin-bar-comb-fold')->toContain('collapse-button')
         ->and($card)->toContain('A &lt;i&gt;B&lt;/i&gt;')->toContain('<img class="avatar">')->toContain('Editor')
-        ->and($card)->toContain('href="https://example.test/out?a=1&amp;b=2"')->toContain('class="wp-submenu comb-user__menu"')
+        ->and($card)->toContain('href="https://example.test/out?a=1&amp;b=2"')->toContain('class="wp-submenu comb-user__menu"')->toContain('comb-user__icon')
         ->and(SidebarChrome::userCard('A', '', '', 'https://example.test/p', []))->not()->toContain('comb-user__role');
 });
 
 it('keeps only the actions of the account that have a text and an address', function (): void {
-    expect(SidebarChrome::actions([['label' => 'A', 'url' => '/a'], ['label' => '', 'url' => '/b'], ['label' => 'C'], 'x', ['label' => 1, 'url' => '/d']]))->toBe([['label' => 'A', 'url' => '/a']])
+    expect(SidebarChrome::actions([['label' => 'A', 'url' => '/a'], ['label' => '', 'url' => '/b'], ['label' => 'C'], 'x', ['label' => 1, 'url' => '/d']]))->toBe([['label' => 'A', 'url' => '/a', 'icon' => '']])
         ->and(SidebarChrome::actions('nope'))->toBe([]);
 });
 
