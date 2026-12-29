@@ -37,11 +37,37 @@ function darken([r, g, b], points) {
   return [r1 + m, g1 + m, b1 + m].map((v) => Math.round(v * 255));
 }
 
+// The brand of the design system. The block editor components set these on their own root, in a style attribute and
+// from an accent they hold themselves, so every element that carries them in its style attribute is overridden with `!important`; the body carries them for the rest.
+const BRAND = {
+  '--wpds-color-background-interactive-brand-strong': '#cb0060',
+  '--wpds-color-background-interactive-brand-strong-active': '#a30050',
+  '--wpds-color-background-interactive-brand-weak-active': '#f8e3ed',
+  '--wpds-color-background-surface-brand': '#fbeaf2',
+  '--wpds-color-background-thumb-brand': '#cb0060',
+  '--wpds-color-background-thumb-brand-active': '#a30050',
+  '--wpds-color-foreground-interactive-brand': '#cb0060',
+  '--wpds-color-foreground-interactive-brand-active': '#8f0046',
+  '--wpds-color-foreground-interactive-brand-strong': '#ffffff',
+  '--wpds-color-foreground-interactive-brand-strong-active': '#ffffff',
+  '--wpds-color-stroke-interactive-brand': '#cb0060',
+  '--wpds-color-stroke-interactive-brand-active': '#a30050',
+  '--wpds-color-stroke-surface-brand': '#e6b3cb',
+  '--wpds-color-stroke-surface-brand-strong': '#cb0060',
+  '--wpds-color-stroke-focus': '#cb0060',
+  '--wpds-color-stroke-surface-neutral': '#e0d8de',
+  '--wpds-color-background-surface-neutral-weak': '#f5f1f0',
+  '--wp-components-color-accent': '#cb0060',
+  '--wp-components-color-accent-darker-10': '#a30050',
+  '--wp-components-color-accent-darker-20': '#8f0046',
+};
+const declare = (important) => Object.entries(BRAND).map(([k, v]) => `${k}:${v}${important ? '!important' : ''}`).join(';');
+
 function properties() {
   const base = ACTION, d10 = darken(base, 5), d20 = darken(base, 10);
   const list = (v) => v.join(', ');
-  const block = `--comb-action-gradient:linear-gradient(135deg, #fb196d, #ff314c, #ff5334 50%, #ff8c12);--comb-action-gradient-hover:linear-gradient(135deg, #cb0060, #d01a34 35%, #cf3d0b 70%, #c15800);--comb-action-border:transparent;--comb-surface:#ece7ea;--comb-line:#e0d8de;--comb-stripe:#faf6f5;--comb-action-text-shadow:0 1px 2px rgba(60, 10, 20, 0.45);--wp-admin-theme-color:rgb(${list(base)});--wp-admin-theme-color--rgb:${list(base)};--wp-admin-theme-color-darker-10:rgb(${list(d10)});--wp-admin-theme-color-darker-10--rgb:${list(d10)};--wp-admin-theme-color-darker-20:rgb(${list(d20)});--wp-admin-theme-color-darker-20--rgb:${list(d20)};--wp-admin-border-width-focus:2px;`;
-  return `body.admin-color-pollora{${block}}@media (min-resolution:192dpi){body.admin-color-pollora{--wp-admin-border-width-focus:1.5px}}`;
+  const block = `--comb-action-gradient:linear-gradient(135deg, #fb196d, #ff314c, #ff5334 50%, #ff8c12);--comb-action-gradient-hover:linear-gradient(135deg, #cb0060, #d01a34 35%, #cf3d0b 70%, #c15800);--comb-action-border:transparent;--comb-surface:#ece7ea;--comb-line:#e0d8de;--comb-stripe:#faf6f5;--comb-action-text-shadow:0 1px 2px rgba(60, 10, 20, 0.45);--wp-admin-theme-color:rgb(${list(base)});--wp-admin-theme-color--rgb:${list(base)};--wp-admin-theme-color-darker-10:rgb(${list(d10)});--wp-admin-theme-color-darker-10--rgb:${list(d10)};--wp-admin-theme-color-darker-20:rgb(${list(d20)});--wp-admin-theme-color-darker-20--rgb:${list(d20)};--wp-admin-border-width-focus:2px;${declare(false)}`;
+  return `body.admin-color-pollora{${block}}html:has(body.admin-color-pollora)[style*="--wpds-"],body.admin-color-pollora [style*="--wpds-"]{${declare(true)}}@media (min-resolution:192dpi){body.admin-color-pollora{--wp-admin-border-width-focus:1.5px}}`;
 }
 
 if (process.argv.includes('--audit')) {

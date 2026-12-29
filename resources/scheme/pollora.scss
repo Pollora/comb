@@ -69,6 +69,20 @@ $paper: #f5f1f0; // the page: a warm grey, 14.9:1 under the text of core
 	background-image: $gradient-deep;
 }
 
+// The buttons of the block editor components (the Connectors screen, the Site Editor) take the same gradient.
+body .components-button.is-primary:where(:not(:disabled, [aria-disabled="true"], .disabled)) {
+	background-image: $gradient;
+	background-origin: border-box;
+	border-color: transparent;
+	text-shadow: $text-shadow;
+}
+
+body .components-button.is-primary:where(:not(:disabled, [aria-disabled="true"], .disabled)):hover,
+body .components-button.is-primary:where(:not(:disabled, [aria-disabled="true"], .disabled)):focus,
+body .components-button.is-primary:where(:not(:disabled, [aria-disabled="true"], .disabled)):active {
+	background-image: $gradient-deep;
+}
+
 // The current entry of the side menu takes it too.
 #adminmenu li.current > a.menu-top,
 #adminmenu li.wp-has-current-submenu > a.menu-top,
