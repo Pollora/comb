@@ -45,6 +45,9 @@ enum ModuleKey: string
     /** The side menu, with entries gathered into groups. */
     case Menu = 'menu';
 
+    /** The lists of the administration: row actions always visible, sticky headers and Save bar, row density. */
+    case Lists = 'lists';
+
     /**
      * Whether the module runs when the configuration says nothing about it.
      *
@@ -54,14 +57,14 @@ enum ModuleKey: string
     {
         return match ($this) {
             self::RandomContent, self::HeadLinks, self::Emoji, self::SelfPings => true,
-            self::Feeds, self::Embeds, self::Pings, self::Comments, self::NiceSearch, self::Admin, self::Menu => false,
+            self::Feeds, self::Embeds, self::Pings, self::Comments, self::NiceSearch, self::Admin, self::Menu, self::Lists => false,
         };
     }
 
     /**
-     * The options of the module and their default values. A flag is a boolean; a list holds strings.
+     * The options of the module and their default values. A flag is a boolean; a choice holds one of a fixed set of strings; a list holds strings.
      *
-     * @return array<string, bool|list<string>|array<string, list<string>>>
+     * @return array<string, bool|string|list<string>|array<string, list<string>>>
      */
     public function defaultOptions(): array
     {
@@ -71,6 +74,7 @@ enum ModuleKey: string
             self::Comments => ['close' => true, 'hide_ui' => true, 'keep' => ['product']],
             self::Admin => ['dashboard' => true, 'footer' => true, 'prefetch' => true, 'post_by_email' => true, 'wp_logo' => true, 'available_tools' => true, 'admin_bar' => false],
             self::Menu => ['groups' => []],
+            self::Lists => ['row_actions' => true, 'sticky_save' => true, 'sticky_header' => true, 'density' => 'comfortable'],
             default => [],
         };
     }
@@ -81,6 +85,16 @@ enum ModuleKey: string
     public function isGroupsOption(string $option): bool
     {
         return $this === self::Menu && $option === 'groups';
+    }
+
+    /**
+     * The values a choice option accepts, the first being its default; null for an option that is not a choice.
+     *
+     * @return list<string>|null
+     */
+    public function choices(string $option): ?array
+    {
+        return $this === self::Lists && $option === 'density' ? ['comfortable', 'compact'] : null;
     }
 
     /**
