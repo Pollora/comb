@@ -120,16 +120,18 @@ final class PolishModule implements Module
     }
 
     /**
-     * The creation button next to the title: the accent as background and the canvas colour of the browser as text,
-     * which is white on the light administration, set 12px from the title instead of the 4px of core. The hover is the darker accent core defines for its own buttons.
+     * The creation button, the first one after the title of the screen: the accent as background and the canvas colour
+     * of the browser as text (white on the light administration), set 12px from the title instead of the 4px of core.
+     * The hover is the darker accent core defines for its own buttons. The buttons that follow (Import, Export...) are
+     * actions of plugins and stay secondary.
      */
     private static function primaryActions(): string
     {
         $accent = 'var(--wp-admin-theme-color,AccentColor)';
         $dark = 'var(--wp-admin-theme-color-darker-10,'.$accent.')';
 
-        return '#wpbody-content .wrap .page-title-action,#wpbody-content .wrap .page-title-action:visited{margin-inline-start:12px;border-color:'.$accent.';background:'.$accent.';color:Canvas}'
-            .'#wpbody-content .wrap .page-title-action:hover,#wpbody-content .wrap .page-title-action:focus,#wpbody-content .wrap .page-title-action:active{border-color:'.$dark.';background:'.$dark.';color:Canvas}';
+        return '#wpbody-content .wrap .wp-heading-inline+.page-title-action,#wpbody-content .wrap .wp-heading-inline+.page-title-action:visited{margin-inline-start:12px;border-color:'.$accent.';background:'.$accent.';color:Canvas}'
+            .'#wpbody-content .wrap .wp-heading-inline+.page-title-action:hover,#wpbody-content .wrap .wp-heading-inline+.page-title-action:focus,#wpbody-content .wrap .wp-heading-inline+.page-title-action:active{border-color:'.$dark.';background:'.$dark.';color:Canvas}';
     }
 
     /**
