@@ -625,6 +625,15 @@ it('hides the meta boxes by default, unless the user saved a choice for the scre
     expect($filter(['slugdiv'], $screen))->toBe(['slugdiv']);
 });
 
+it('widens the menu where it is open, in the four places core writes its width and the Woo header', function (): void {
+    $css = static fn (int $width): string => PolishModule::css(new ModuleSettings(ModuleKey::Polish, true, ['cards' => false, 'primary_actions' => false, 'screen_links' => false, 'table_rows' => false, 'content_panel' => false, 'filter_tabs' => false, 'status_pills' => false, 'menu_width' => $width]));
+
+    expect($css(240))->toContain('@media (min-width:961px)', 'body.wp-admin:not(.folded) #adminmenuwrap', '#adminmenu,body.wp-admin:not(.folded) #adminmenu .wp-submenu{width:240px}', '.wp-submenu{left:240px}', '#wpfooter{margin-left:240px}', 'calc(100% - 240px)')
+        ->and($css(1000))->toContain('width:400px')->not->toContain('1000px')
+        ->and($css(160))->toBe('')
+        ->and($css(0))->toBe('');
+});
+
 it('declares the screen module as off by default and supported', function (): void {
     expect((new ScreenModule)->isSupported())->toBeTrue()
         ->and(ModuleKey::Screen->enabledByDefault())->toBeFalse();
@@ -651,11 +660,11 @@ it('gives the boxes and the tables one line and one radius, and keeps the sticky
         ->not()->toContain('overflow:hidden')->not()->toContain('comb-pill')
         ->and($css(['cards' => false, 'status_pills' => false]))->toContain('.wp-heading-inline+.page-title-action', 'margin-inline-start:12px', 'var(--wp-admin-theme-color,AccentColor)', 'darker-10')->not()->toContain('.postbox')
         ->and($css(['cards' => false, 'primary_actions' => false]))->toContain('.comb-pill--draft', '.comb-pill--future')->not()->toContain('.postbox')
-        ->and($css(['cards' => false, 'primary_actions' => false, 'screen_links' => false, 'table_rows' => false, 'content_panel' => false, 'filter_tabs' => false, 'status_pills' => false]))->toBe('');
+        ->and($css(['cards' => false, 'primary_actions' => false, 'screen_links' => false, 'table_rows' => false, 'content_panel' => false, 'filter_tabs' => false, 'status_pills' => false, 'menu_width' => 0]))->toBe('');
 });
 
 it('puts the content on a panel with a rounded corner drawn in the colour of the menu', function (): void {
-    $off = ['cards' => false, 'primary_actions' => false, 'screen_links' => false, 'table_rows' => false, 'status_pills' => false];
+    $off = ['cards' => false, 'primary_actions' => false, 'screen_links' => false, 'table_rows' => false, 'status_pills' => false, 'menu_width' => 0];
     $css = PolishModule::css(new ModuleSettings(ModuleKey::Polish, true, [...$off, 'content_panel' => true]));
 
     expect($css)->toContain('@media (min-width:783px){', '--comb-page:Canvas;background:Canvas', '#adminmenuback::after{', 'left:100%', 'background-color:inherit', 'radial-gradient(circle at 100% 100%,transparent var(--wpds-border-radius-xl,12px),black 0)')
@@ -663,7 +672,7 @@ it('puts the content on a panel with a rounded corner drawn in the colour of the
 });
 
 it('turns the filters above a list into a segmented control, hiding the pipes with a zero font size', function (): void {
-    $off = ['cards' => false, 'primary_actions' => false, 'screen_links' => false, 'table_rows' => false, 'content_panel' => false, 'status_pills' => false];
+    $off = ['cards' => false, 'primary_actions' => false, 'screen_links' => false, 'table_rows' => false, 'content_panel' => false, 'status_pills' => false, 'menu_width' => 0];
     $css = PolishModule::css(new ModuleSettings(ModuleKey::Polish, true, [...$off, 'filter_tabs' => true]));
 
     expect($css)->toContain('.subsubsub li{margin:0;font-size:0', 'body.wp-admin .subsubsub a.current{color:inherit;font-weight:400;background:Canvas;border-color:var(--comb-line,')
@@ -671,7 +680,7 @@ it('turns the filters above a list into a segmented control, hiding the pipes wi
 });
 
 it('gives the rows of the lists one height, one line, no zebra and a faint accent under the pointer', function (): void {
-    $off = ['cards' => false, 'primary_actions' => false, 'screen_links' => false, 'status_pills' => false];
+    $off = ['cards' => false, 'primary_actions' => false, 'screen_links' => false, 'status_pills' => false, 'menu_width' => 0];
     $css = PolishModule::css(new ModuleSettings(ModuleKey::Polish, true, [...$off, 'table_rows' => true]));
 
     expect($css)->toContain('@media (min-width:783px){.wp-list-table tbody>tr>*{height:var(--comb-row-height,48px)', 'border-block-end:1px solid var(--comb-line,', '.wp-list-table.widefat{border:0;border-radius:0', '.wp-list-table.widefat td,.wp-list-table.widefat th{font-size:14px}', 'background:var(--comb-page,#f0f0f1)', '.wp-list-table.striped>tbody>tr:nth-child(odd):where(:not(.active,.inactive,.update,.plugin-update-tr)){background-color:transparent}', '.wp-list-table.widefat>tbody>tr:hover:not(.active,.inactive,.update,.plugin-update-tr){background-color:color-mix(in srgb,var(--wp-admin-theme-color,currentColor) 5%')

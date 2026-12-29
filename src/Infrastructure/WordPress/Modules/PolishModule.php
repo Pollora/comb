@@ -96,7 +96,8 @@ final class PolishModule implements Module
             .($settings->flag('content_panel') ? self::contentPanel() : '')
             .($settings->flag('filter_tabs') ? self::filterTabs() : '')
             .($settings->flag('table_rows') ? self::tableRows() : '')
-            .($settings->flag('status_pills') ? self::pillStyles() : '');
+            .($settings->flag('status_pills') ? self::pillStyles() : '')
+            .self::menuWidth($settings->int('menu_width'));
     }
 
     /**
@@ -131,6 +132,30 @@ final class PolishModule implements Module
         }
 
         return ' '.$pills;
+    }
+
+    /**
+     * The menu wider than the 160px of core, as in the site editor. Core writes that width in four places (the menu,
+     * the margin of the content and of the footer, the left of the fly-out submenus) and the Woo header writes it a
+     * fifth. It applies where the menu is open: not folded, and above 960px, where core folds it by itself. Nothing
+     * for 160 or less, or for no width; the width is capped at 400px.
+     */
+    private static function menuWidth(int $width): string
+    {
+        if ($width <= 160) {
+            return '';
+        }
+
+        $w = min($width, 400).'px';
+        $open = 'body.wp-admin:not(.folded)';
+
+        return '@media (min-width:961px){'
+            .$open.' #adminmenuback,'.$open.' #adminmenuwrap,'.$open.' #adminmenu,'.$open.' #adminmenu .wp-submenu{width:'.$w.'}'
+            .$open.' #adminmenu .wp-not-current-submenu .wp-submenu{width:auto}'
+            .$open.' #adminmenu .wp-submenu{left:'.$w.'}'
+            .$open.' #wpcontent,'.$open.' #wpfooter{margin-left:'.$w.'}'
+            .$open.' .woocommerce-layout__header{width:calc(100% - '.$w.')}'
+            .'}';
     }
 
     /**
