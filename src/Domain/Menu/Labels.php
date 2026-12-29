@@ -65,16 +65,16 @@ final class Labels
         ],
     ];
 
-    /** The translations of the link that leaves the shop for the dashboard. */
+    /** The translations of the link that leaves the shop for the dashboard; short, the menu is narrow. */
     public const DEFAULT_BACK = [
-        'Back to the dashboard' => [
-            'en' => 'Back to the dashboard',
-            'fr' => 'Retour au tableau de bord',
-            'es' => 'Volver al escritorio',
-            'de' => 'Zurück zur Übersicht',
-            'it' => 'Torna alla bacheca',
-            'pt' => 'Voltar ao painel',
-            'nl' => 'Terug naar het dashboard',
+        'Dashboard' => [
+            'en' => 'Dashboard',
+            'fr' => 'Tableau de bord',
+            'es' => 'Escritorio',
+            'de' => 'Übersicht',
+            'it' => 'Bacheca',
+            'pt' => 'Painel',
+            'nl' => 'Dashboard',
         ],
     ];
 

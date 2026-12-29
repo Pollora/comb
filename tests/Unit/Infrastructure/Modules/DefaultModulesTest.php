@@ -679,7 +679,7 @@ it('hooks the regrouping for a shop alone, and only gives an immersion when the 
 
     expect($shop->added('parent_file'))->not()->toBeNull()
         ->and($off->added('parent_file'))->toBeNull()
-        ->and(MenuModule::immersion($settings, $menu))->toBe(['members' => ['woocommerce', 'edit.php?post_type=product'], 'back' => 'Back to the dashboard'])
+        ->and(MenuModule::immersion($settings, $menu))->toBe(['members' => ['woocommerce', 'edit.php?post_type=product'], 'back' => 'Dashboard'])
         ->and(MenuModule::immersion($settings, [55 => $menu[55]]))->toBeNull()
         ->and(MenuModule::immersion($settings, []))->toBeNull();
 });

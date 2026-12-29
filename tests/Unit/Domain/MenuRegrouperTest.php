@@ -126,10 +126,10 @@ it('gives an entry to the first group that names it, and each group its own slug
 });
 
 it('shows only the entries of a section under a way back to the dashboard, each with its own submenu', function (): void {
-    $result = MenuRegrouper::immerse(sampleMenu(), sampleSubmenu(), ['shop', 'edit.php'], 'Back to the dashboard');
+    $result = MenuRegrouper::immerse(sampleMenu(), sampleSubmenu(), ['shop', 'edit.php'], 'Dashboard');
 
     expect(array_map(static fn (array $entry): string => $entry[2], $result->menu))->toBe(['index.php', 'separator-comb', 'edit.php', 'shop'])
-        ->and($result->menu[0][0])->toBe('Back to the dashboard')
+        ->and($result->menu[0][0])->toBe('Dashboard')
         ->and($result->menu[0][4])->toBe('menu-top comb-back')
         ->and($result->menu[0][5])->toBe('comb-back')
         ->and($result->menu[1][4])->toBe('wp-menu-separator')

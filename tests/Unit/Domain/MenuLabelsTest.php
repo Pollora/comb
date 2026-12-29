@@ -53,6 +53,6 @@ it('translates the shop label and the way back to the dashboard, and lets the co
         ->and(Labels::resolve('Shop', [], 'de_DE'))->toBe('Shop')
         ->and(Labels::resolve('Shop', [], 'ja'))->toBe('Shop')
         ->and(Labels::resolve('Shop', ['Shop' => ['fr' => 'Magasin']], 'fr_FR'))->toBe('Magasin')
-        ->and(Labels::resolve('Back to the dashboard', [], 'fr_FR'))->toBe('Retour au tableau de bord')
-        ->and(Labels::resolve('Back to the dashboard', [], 'es_ES'))->toBe('Volver al escritorio');
+        ->and(Labels::resolve('Dashboard', [], 'fr_FR'))->toBe('Tableau de bord')
+        ->and(Labels::resolve('Dashboard', [], 'es_ES'))->toBe('Escritorio');
 });

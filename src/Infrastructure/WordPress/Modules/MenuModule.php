@@ -156,7 +156,7 @@ final class MenuModule implements Module
 
         $locale = function_exists('determine_locale') ? determine_locale() : 'en_US';
 
-        return ['members' => $members, 'back' => Labels::resolve('Back to the dashboard', $settings->labels('labels'), $locale)];
+        return ['members' => $members, 'back' => Labels::resolve('Dashboard', $settings->labels('labels'), $locale)];
     }
 
     /**
