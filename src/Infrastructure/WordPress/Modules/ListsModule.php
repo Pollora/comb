@@ -106,13 +106,15 @@ final class ListsModule implements Module
     }
 
     /**
-     * The bar sticks to the bottom edge of its form. The background is the canvas colour of the browser under a
+     * The bar sticks to the bottom edge of its form, for the forms that are the screen itself (a direct child of the
+     * wrap), not the small ones of a widget (Quick Draft) or of the Screen Options panel.
+     * The background is the canvas colour of the browser under a
      * faint tint of the text colour: solid, so that the fields scrolling under it never show through, and readable
      * with every colour scheme of the admin, whose text colour it follows.
      */
     private static function stickySave(): string
     {
-        return '#wpbody-content form>p.submit,#wpbody-content form>.submit{position:sticky;bottom:0;z-index:5;margin-bottom:0;padding-inline:12px;'
+        return '#wpbody-content>.wrap>form>p.submit,#wpbody-content>.wrap>form>.submit{position:sticky;bottom:0;z-index:5;margin-bottom:0;padding-inline:12px;'
             .'color:inherit;background:linear-gradient(color-mix(in srgb,currentColor 4%,transparent),color-mix(in srgb,currentColor 4%,transparent)),Canvas;'
             .'border-top:1px solid color-mix(in srgb,currentColor 15%,transparent)}';
     }

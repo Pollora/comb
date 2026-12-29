@@ -493,7 +493,8 @@ it('asks for each lists rule through its own option', function (): void {
 
     expect($css($off))->toBe('')
         ->and($css([...$off, 'row_actions' => true]))->toContain('.row-actions')->not()->toContain('sticky')
-        ->and($css([...$off, 'sticky_save' => true]))->toContain('p.submit', 'position:sticky;bottom:0')->not()->toContain('.row-actions')
+        ->and($css([...$off, 'sticky_save' => true]))->toContain('#wpbody-content>.wrap>form>p.submit', 'position:sticky;bottom:0')->not()->toContain('.row-actions')
+        ->and($css([...$off, 'sticky_save' => true]))->not()->toContain('#wpbody-content form>')
         ->and($css([...$off, 'sticky_header' => true]))->toContain('thead th', '.tablenav.top', 'top:32px', 'top:46px')
         ->and($css([...$off, 'density' => 'compact']))->toContain('--comb-row-padding')
         ->and($css([...$off, 'density' => 'comfortable']))->toBe('');
