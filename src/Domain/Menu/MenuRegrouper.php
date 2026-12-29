@@ -145,11 +145,12 @@ final class MenuRegrouper
         foreach ($members as $slug) {
             $entry = $bySlug[$slug];
             $title = self::text($entry[0] ?? null);
+            $label = self::icon(self::text($entry[6] ?? null)).$title;
             $screens = array_values($submenu[$slug] ?? []);
 
             if ($screens === []) {
                 $address = $url('admin.php', $slug);
-                $rows[] = [$title, self::text($entry[1] ?? null), $address, $title, 'comb-entry'];
+                $rows[] = [$label, self::text($entry[1] ?? null), $address, $title, 'comb-entry'];
                 $rowOf[$slug."\n".$slug] = $address;
 
                 continue;
@@ -157,7 +158,7 @@ final class MenuRegrouper
 
             $first = self::text($screens[0][2] ?? null);
             $heading = $url($slug, $first);
-            $rows[] = [$title, self::text($screens[0][1] ?? null), $heading, $title, 'comb-entry'];
+            $rows[] = [$label, self::text($screens[0][1] ?? null), $heading, $title, 'comb-entry'];
             $rowOf[$slug."\n".$first] = $heading;
 
             foreach (array_slice($screens, 1) as $screen) {
@@ -178,6 +179,23 @@ final class MenuRegrouper
         }
 
         return $rows;
+    }
+
+    /**
+     * The small icon put before the heading of an entry: its Dashicon, or its inline SVG drawn in the text colour.
+     * Anything else (an icon font, an image address) is left out, as it could not follow the colour scheme.
+     */
+    private static function icon(string $icon): string
+    {
+        if (preg_match('/^dashicons-[a-z0-9-]+$/', $icon) === 1) {
+            return '<span class="comb-icon dashicons-before '.$icon.'" aria-hidden="true"></span>';
+        }
+
+        if (preg_match('#^data:image/svg\+xml;base64,[A-Za-z0-9+/=]+$#', $icon) === 1) {
+            return '<span class="comb-icon comb-mask" style="--comb-icon:url('.$icon.')" aria-hidden="true"></span>';
+        }
+
+        return '';
     }
 
     /**
