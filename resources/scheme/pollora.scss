@@ -97,3 +97,41 @@ ul.striped > :nth-child(odd),
 .alternate {
 	background-color: #faf6f5;
 }
+
+// The actions of a row (Edit, Quick Edit, Trash): ink, so that the destructive one, in red, stands out, as it does with the
+// blue links of core. The pointer is answered by the colour and an underline: a tint round the link would run over the
+// separators, which core writes as plain text between the links.
+.row-actions a,
+.row-actions .button-link {
+	color: #3c434a;
+	text-underline-offset: 3px;
+}
+
+.row-actions a:hover,
+.row-actions a:focus,
+.row-actions .button-link:hover,
+.row-actions .button-link:focus {
+	color: $action;
+	text-decoration: underline;
+}
+
+.row-actions .trash a,
+.row-actions .spam a,
+.row-actions .delete a,
+.row-actions .submitdelete,
+.row-actions a.submitdelete,
+.row-actions .button-link.submitdelete {
+	color: #b32d2e;
+}
+
+.row-actions .trash a:hover,
+.row-actions .trash a:focus,
+.row-actions .spam a:hover,
+.row-actions .spam a:focus,
+.row-actions .delete a:hover,
+.row-actions .delete a:focus,
+.row-actions .submitdelete:hover,
+.row-actions .submitdelete:focus {
+	color: #8a1f20;
+	text-decoration: underline;
+}
