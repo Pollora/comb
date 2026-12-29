@@ -752,6 +752,8 @@ it('ships a stylesheet that sets the custom properties the editor and the button
         ->and($css)->toContain('--comb-action-gradient-hover:linear-gradient')
         ->and($css)->toContain('--comb-action-border:transparent')
         ->and($css)->toContain('--comb-action-text-shadow:')
+        ->and($css)->toContain('--comb-surface:')
+        ->and($css)->toContain('--comb-line:')
         ->and($css)->toContain('#adminmenu')
         ->and($css)->toContain('#wpadminbar')
         ->and($css)->not()->toContain('url(http');

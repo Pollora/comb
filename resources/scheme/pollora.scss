@@ -76,3 +76,10 @@ $paper: #f5f1f0; // the page: a warm grey, 14.9:1 under the text of core
 	background-image: $gradient;
 	text-shadow: $text-shadow;
 }
+
+// The stripes of the tables and lists: a warm tint of the page, where core has a cool grey.
+.striped > tbody > :nth-child(odd),
+ul.striped > :nth-child(odd),
+.alternate {
+	background-color: #faf6f5;
+}
