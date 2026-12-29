@@ -135,10 +135,12 @@ final class PolishModule implements Module
     }
 
     /**
-     * The menu wider than the 160px of core, as in the site editor. Core writes that width in four places (the menu,
-     * the margin of the content and of the footer, the left of the fly-out submenus) and the Woo header writes it a
-     * fifth. It applies where the menu is open: not folded, and above 960px, where core folds it by itself. Nothing
-     * for 160 or less, or for no width; the width is capped at 400px.
+     * The menu wider than the 160px of core, as in the site editor, with room at its sides. Core writes that width in
+     * four places (the menu, the margin of the content and of the footer, the left of the fly-out submenus) and the Woo
+     * header writes it a fifth. The entries are inset (their highlight is a rounded block), the admin bar takes the same
+     * space at its two ends so that its icons sit above those of the menu, and the button that folds the menu sits at
+     * the bottom of the bar. It applies where the menu is open: not folded, and above 960px, where core folds it by
+     * itself. Nothing for 160 or less, or for no width; the width is capped at 400px.
      */
     private static function menuWidth(int $width): string
     {
@@ -147,14 +149,21 @@ final class PolishModule implements Module
         }
 
         $w = min($width, 400).'px';
+        $inset = '12px';
         $open = 'body.wp-admin:not(.folded)';
 
         return '@media (min-width:961px){'
-            .$open.' #adminmenuback,'.$open.' #adminmenuwrap,'.$open.' #adminmenu,'.$open.' #adminmenu .wp-submenu{width:'.$w.'}'
-            .$open.' #adminmenu .wp-not-current-submenu .wp-submenu{width:auto}'
-            .$open.' #adminmenu .wp-not-current-submenu .wp-submenu{left:'.$w.'}'
+            .$open.' #adminmenuback,'.$open.' #adminmenuwrap,'.$open.' #adminmenu{width:'.$w.'}'
+            .$open.' #adminmenu .wp-submenu{width:auto}'
+            .$open.' #adminmenu .wp-not-current-submenu .wp-submenu{left:calc('.$w.' - '.$inset.')}'
             .$open.' #wpcontent,'.$open.' #wpfooter{margin-left:'.$w.'}'
             .$open.' .woocommerce-layout__header{width:calc(100% - '.$w.')}'
+            .$open.' #adminmenu>li{margin-inline:'.$inset.'}'
+            .$open.' #adminmenu a.menu-top{border-radius:8px}'
+            .$open.' #adminmenu .wp-has-current-submenu .wp-submenu,'.$open.' #adminmenu .wp-menu-open .wp-submenu{border-end-start-radius:8px;border-end-end-radius:8px}'
+            .$open.' #adminmenu{display:flex;flex-direction:column;min-height:calc(100vh - 32px - 24px)}'
+            .$open.' #adminmenu #collapse-menu{margin-block-start:auto}'
+            .$open.' #wpadminbar{box-sizing:border-box;padding-inline:'.$inset.'}'
             .'}';
     }
 

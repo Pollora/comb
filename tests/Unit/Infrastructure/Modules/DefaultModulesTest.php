@@ -628,7 +628,7 @@ it('hides the meta boxes by default, unless the user saved a choice for the scre
 it('widens the menu where it is open, in the four places core writes its width and the Woo header', function (): void {
     $css = static fn (int $width): string => PolishModule::css(new ModuleSettings(ModuleKey::Polish, true, ['cards' => false, 'primary_actions' => false, 'screen_links' => false, 'table_rows' => false, 'content_panel' => false, 'filter_tabs' => false, 'status_pills' => false, 'menu_width' => $width]));
 
-    expect($css(240))->toContain('@media (min-width:961px)', 'body.wp-admin:not(.folded) #adminmenuwrap', '#adminmenu,body.wp-admin:not(.folded) #adminmenu .wp-submenu{width:240px}', '.wp-not-current-submenu .wp-submenu{left:240px}', '#wpfooter{margin-left:240px}', 'calc(100% - 240px)')
+    expect($css(240))->toContain('@media (min-width:961px)', 'body.wp-admin:not(.folded) #adminmenuwrap', '#adminmenu{width:240px}', '.wp-not-current-submenu .wp-submenu{left:calc(240px - 12px)}', '#adminmenu>li{margin-inline:12px}', '#collapse-menu{margin-block-start:auto}', '#wpadminbar{box-sizing:border-box;padding-inline:12px}', '#wpfooter{margin-left:240px}', 'calc(100% - 240px)')
         ->and($css(1000))->toContain('width:400px')->not->toContain('1000px')
         ->and($css(160))->toBe('')
         ->and($css(0))->toBe('');
