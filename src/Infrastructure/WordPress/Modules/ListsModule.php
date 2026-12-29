@@ -135,16 +135,20 @@ final class ListsModule implements Module
      * the content 20px of padding (10px under 782px), which the negative margins take back. It wears the surface and
      * line colours of the scheme, and a solid fallback for the other schemes, so that the fields scrolling under it
      * never show through.
+     * At the end of the page the bar rests on the foot of the content: the 65px that core keeps for the absolute footer (and its padding)
+     * would leave a gap under it, so they go, and the footer follows the bar in the flow.
      */
     private static function stickySave(): string
     {
         $fill = 'linear-gradient(color-mix(in srgb,currentColor 4%,transparent),color-mix(in srgb,currentColor 4%,transparent)),Canvas';
         $bar = '#wpbody-content>.wrap>form>p.submit,#wpbody-content>.wrap>form>.submit';
 
-        return $bar.'{position:sticky;bottom:0;z-index:5;margin:0 -20px 0 -22px;padding:12px 20px 12px 22px;color:inherit;'
+        return $bar.'{position:sticky;bottom:0;z-index:5;margin:20px -20px 0 -22px;padding:12px 20px 12px 22px;color:inherit;'
             .'background:var(--comb-surface,'.$fill.');'
             .'border-top:1px solid var(--comb-line,color-mix(in srgb,currentColor 15%,transparent))}'
-            .'@media (max-width:782px){'.$bar.'{margin:0 -10px 0 -12px;padding:12px 10px 12px 12px}}';
+            .'@media (max-width:782px){'.$bar.'{margin:20px -10px 0 -12px;padding:12px 10px 12px 12px}}'
+            .'#wpbody-content:has(>.wrap>form>p.submit){padding-bottom:0}'
+            .'#wpwrap:has(#wpbody-content>.wrap>form>p.submit) #wpfooter{position:static;padding-block:0}';
     }
 
     /**
