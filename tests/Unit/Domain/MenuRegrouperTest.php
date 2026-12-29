@@ -57,7 +57,7 @@ it('lists each entry as a heading, then its other screens, dropping the one the 
     $result = MenuRegrouper::regroup(sampleMenu(), sampleSubmenu(), ['Content' => ['edit.php', 'edit.php?post_type=page', 'upload.php']], sampleAddress(...));
     $rows = $result->submenu['comb-group-content'];
 
-    expect(array_map(static fn (array $row): string => $row[0].'|'.$row[2].'|'.$row[4], $rows))->toBe([
+    expect(array_map(static fn (array $row): string => strip_tags($row[0]).'|'.$row[2].'|'.$row[4], $rows))->toBe([
         'Posts|edit.php|comb-entry',
         'Add New|post-new.php|comb-child',
         'Categories|edit-tags.php?taxonomy=category|comb-child',
@@ -65,6 +65,20 @@ it('lists each entry as a heading, then its other screens, dropping the one the 
         'Add New|post-new.php?post_type=page|comb-child',
         'Media|upload.php|comb-entry',
     ]);
+});
+
+it('puts a small icon before the heading of an entry, from its Dashicon or inline SVG, and none otherwise', function (): void {
+    $svg = 'data:image/svg+xml;base64,PHN2Zz48L3N2Zz4=';
+    $menu = sampleMenu();
+    $menu[10][6] = $svg;
+    $menu[20][6] = 'https://example.test/icon.png';
+    $rows = MenuRegrouper::regroup($menu, sampleSubmenu(), ['Content' => ['edit.php', 'edit.php?post_type=page', 'upload.php']], sampleAddress(...))->submenu['comb-group-content'];
+    $headings = array_values(array_filter($rows, static fn (array $row): bool => $row[4] === 'comb-entry'));
+
+    expect($headings[0][0])->toBe('<span class="comb-icon dashicons-before dashicons-admin-post" aria-hidden="true"></span>Posts')
+        ->and($headings[0][3])->toBe('Posts')
+        ->and($headings[1][0])->toBe('Pages')
+        ->and($headings[2][0])->toBe('<span class="comb-icon comb-mask" style="--comb-icon:url('.$svg.')" aria-hidden="true"></span>Media');
 });
 
 it('drops the submenus of the gathered entries, which WordPress would look the current screen up in again', function (): void {
