@@ -44,7 +44,7 @@ final class SidebarChrome
      */
     public static function foldTitle(string $label): string
     {
-        return '<span class="dashicons dashicons-arrow-left-alt2" aria-hidden="true"></span><span class="screen-reader-text">'.self::e($label).'</span>';
+        return '<svg class="comb-fold__icon" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false"><path d="M12.5 4.5 7 10l5.5 5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="screen-reader-text">'.self::e($label).'</span>';
     }
 
     /**
@@ -116,7 +116,7 @@ final class SidebarChrome
             .'body.wp-admin.'.self::HEAD_CLASS.' #wpadminbar{height:'.$bar.'}'
             .'body.wp-admin.'.self::HEAD_CLASS.' '.str_replace(',', ',body.wp-admin.'.self::HEAD_CLASS.' ', $item).'{display:flex;align-items:center;height:'.$bar.';line-height:'.$bar.'}'
             .'body.wp-admin.'.self::HEAD_CLASS.' #wpadminbar .ab-item:before,body.wp-admin.'.self::HEAD_CLASS.' #wpadminbar .ab-icon:before{position:static;float:none;top:auto;padding:0}'
-            .'body.wp-admin.'.self::HEAD_CLASS.' #adminmenuwrap{top:'.$bar.'}'
+            .'body.wp-admin.sticky-menu.'.self::HEAD_CLASS.' #adminmenuwrap{top:'.$bar.'}'
             // The head: the name of the site over the width of the menu, the fold button, then the content column.
             .$head.'#wpadminbar{padding-inline-start:0}'
             .$head.'#wpadminbar #wp-admin-bar-site-name,'.$head.'#adminmenu #collapse-menu{display:none}'
@@ -129,7 +129,7 @@ final class SidebarChrome
             .$head.'#wpadminbar #wp-admin-bar-comb-fold{display:block;width:32px;margin-inline:4px 18px}'
             .$head.'#wpadminbar #wp-admin-bar-comb-fold>.ab-item{justify-content:center;width:32px;height:32px;margin-block:8px;padding:0;border-radius:8px}'
             .$head.'#wpadminbar #wp-admin-bar-comb-fold>.ab-item:hover{background:'.$tint.'}'
-            .$head.'#wpadminbar #wp-admin-bar-comb-fold .dashicons{float:none;width:20px;height:20px;font-size:20px;line-height:20px}'
+            .$head.'#wpadminbar #wp-admin-bar-comb-fold .comb-fold__icon{display:block;width:20px;height:20px}'
             // The card of the user, fixed at the bottom of the menu, which keeps room for it.
             .$user.'#adminmenu{padding-block-end:74px}'
             .$user.'#adminmenu .comb-user{display:block;position:fixed;inset-block-end:0;inset-inline-start:0;box-sizing:border-box;width:var(--comb-menu-width,160px);margin:0;padding:12px;background:inherit}'

@@ -927,7 +927,7 @@ it('draws the site head, the fold button and the user card without calling WordP
 
     expect($head)->toContain('comb-site-head__icon--letter')->toContain('>C<')->toContain('Café &lt;b&gt;&amp;&lt;/b&gt; Co')->not()->toContain('<b>')
         ->and($icon)->toContain('src="https://example.test/i.png"')->not()->toContain('--letter')
-        ->and(SidebarChrome::foldTitle('Collapse <Menu>'))->toContain('Collapse &lt;Menu&gt;')->toContain('dashicons-arrow-left-alt2')
+        ->and(SidebarChrome::foldTitle('Collapse <Menu>'))->toContain('Collapse &lt;Menu&gt;')->toContain('comb-fold__icon')
         ->and(SidebarChrome::script())->toContain('#wp-admin-bar-comb-fold')->toContain('collapse-button')
         ->and($card)->toContain('A &lt;i&gt;B&lt;/i&gt;')->toContain('<img class="avatar">')->toContain('Editor')
         ->and($card)->toContain('href="https://example.test/out?a=1&amp;b=2"')->toContain('class="wp-submenu comb-user__menu"')
