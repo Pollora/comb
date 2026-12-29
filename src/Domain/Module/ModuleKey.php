@@ -61,7 +61,7 @@ enum ModuleKey: string
     /**
      * The options of the module and their default values. A flag is a boolean; a list holds strings.
      *
-     * @return array<string, bool|string|list<string>|array<string, list<string>>|array<string, array<string, string>>>
+     * @return array<string, bool|string|list<string>|array<string, list<string>>|array<string, string>|array<string, array<string, string>>>
      */
     public function defaultOptions(): array
     {
@@ -70,7 +70,7 @@ enum ModuleKey: string
             self::Pings => ['outgoing' => true, 'incoming' => true, 'enclosures' => true],
             self::Comments => ['close' => true, 'hide_ui' => true, 'keep' => ['product']],
             self::Admin => ['dashboard' => true, 'footer' => true, 'prefetch' => true, 'post_by_email' => true, 'wp_logo' => true, 'available_tools' => true, 'admin_bar' => false],
-            self::Menu => ['content' => true, 'content_label' => 'Content', 'content_exclude' => [], 'content_only' => [], 'groups' => [], 'labels' => []],
+            self::Menu => ['content' => true, 'content_label' => 'Content', 'content_exclude' => [], 'content_only' => [], 'groups' => [], 'labels' => [], 'hide' => [], 'order' => [], 'rename' => []],
             default => [],
         };
     }
@@ -81,6 +81,14 @@ enum ModuleKey: string
     public function isGroupsOption(string $option): bool
     {
         return $this === self::Menu && $option === 'groups';
+    }
+
+    /**
+     * Whether the option holds a map: a key, and the text it is given.
+     */
+    public function isMapOption(string $option): bool
+    {
+        return $this === self::Menu && $option === 'rename';
     }
 
     /**

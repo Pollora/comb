@@ -8,6 +8,9 @@ use Pollora\Comb\Application\Module;
 use Pollora\Comb\Application\Port\HookRegistrar;
 use Pollora\Comb\Domain\Menu\ContentEntries;
 use Pollora\Comb\Domain\Menu\Labels;
+use Pollora\Comb\Domain\Menu\MenuOrder;
+use Pollora\Comb\Domain\Menu\MenuTarget;
+use Pollora\Comb\Domain\Menu\MenuTitles;
 use Pollora\Comb\Domain\Module\ModuleKey;
 use Pollora\Comb\Domain\Settings\ModuleSettings;
 use Pollora\Comb\Infrastructure\WordPress\AdminMenuRegrouping;
@@ -25,6 +28,12 @@ use Pollora\Comb\Infrastructure\WordPress\AdminMenuRegrouping;
  * first entry was, with the icon of its first entry in the list. Its submenu lists each gathered entry, then the
  * screens under it, all of them kept. A group needs two entries that exist; the entries the configuration does not
  * name stay where they are. Off by default.
+ *
+ * Three options work on their own, whether `content` and `groups` are on or not. `hide` lists the slugs taken off the
+ * menu (`'tools.php'`, or `'options-general.php>options-discussion.php'` for a screen under an entry): a comfort, the
+ * screens stay reachable by their address. `order` lists the slugs of the top-level entries to show first, in that
+ * order. `rename` gives a slug a new text (`'edit-comments.php' => 'Feedback'`), which `labels` can translate; the
+ * markup of the title, a counter for example, is kept.
  */
 final class MenuModule implements Module
 {
@@ -40,6 +49,24 @@ final class MenuModule implements Module
 
     public function register(HookRegistrar $hooks, ModuleSettings $settings): void
     {
+        if ($settings->list('hide') !== []) {
+            // After the plugins, which add their entries on `admin_menu` too, and before the regrouping, which runs
+            // when the menu is printed: a hidden slug is then simply not there to gather.
+            $hooks->addAction('admin_menu', static fn () => self::hide($settings->list('hide')), PHP_INT_MAX - 1, 0);
+        }
+
+        if ($settings->map('rename') !== []) {
+            $hooks->addAction('admin_menu', static fn () => self::rename($settings), PHP_INT_MAX, 0);
+        }
+
+        if ($settings->list('order') !== []) {
+            // WordPress sorts `$menu` after `admin_menu`, from the list of slugs `menu_order` gives, and only when
+            // `custom_menu_order` is true. Moving the keys of `$menu` on `admin_menu` would be undone by that sort, and
+            // by any plugin that reorders; being the last callback of both filters, we get the final say.
+            $hooks->addFilter('custom_menu_order', static fn (): bool => true, PHP_INT_MAX);
+            $hooks->addFilter('menu_order', static fn (mixed $slugs): mixed => self::order($slugs, $settings->list('order')), PHP_INT_MAX);
+        }
+
         if ($settings->groups('groups') === [] && ! $settings->flag('content')) {
             return;
         }
@@ -49,6 +76,56 @@ final class MenuModule implements Module
         $hooks->addFilter('submenu_file', $regrouping->submenuFile(...), PHP_INT_MAX);
         $hooks->addAction('in_admin_header', $regrouping->restoreParentFile(...), 0, 0);
         $hooks->addAction('admin_print_styles', self::printStyles(...), 10, 0);
+    }
+
+    /**
+     * Takes entries and screens off the menu: `'tools.php'`, or `'parent>child'`.
+     *
+     * @param  list<string>  $slugs
+     */
+    public static function hide(array $slugs): void
+    {
+        foreach ($slugs as $slug) {
+            $target = MenuTarget::parse($slug);
+
+            if ($target->child === null) {
+                remove_menu_page($target->parent);
+            } else {
+                remove_submenu_page($target->parent, $target->child);
+            }
+        }
+    }
+
+    /**
+     * Gives entries and screens their new text, in the language of the user.
+     */
+    public static function rename(ModuleSettings $settings): void
+    {
+        $labels = $settings->labels('labels');
+        $locale = function_exists('determine_locale') ? determine_locale() : 'en_US';
+        $titles = array_map(static fn (string $text): string => Labels::resolve($text, $labels, $locale), $settings->map('rename'));
+
+        /** @var array<int|string, array<int|string, mixed>> $menu */
+        $menu = is_array($GLOBALS['menu'] ?? null) ? $GLOBALS['menu'] : [];
+        /** @var array<string, array<int|string, array<int|string, mixed>>> $submenu */
+        $submenu = is_array($GLOBALS['submenu'] ?? null) ? $GLOBALS['submenu'] : [];
+
+        [$GLOBALS['menu'], $GLOBALS['submenu']] = MenuTitles::apply($menu, $submenu, $titles);
+    }
+
+    /**
+     * The `menu_order` filter: the slugs of the top-level entries, the configured ones first.
+     *
+     * @param  list<string>  $order
+     */
+    public static function order(mixed $slugs, array $order): mixed
+    {
+        if (! is_array($slugs) || ! array_is_list($slugs) || array_filter($slugs, is_string(...)) !== $slugs) {
+            return $slugs;
+        }
+
+        /** @var list<string> $slugs */
+        return MenuOrder::arrange($slugs, $order);
     }
 
     /**

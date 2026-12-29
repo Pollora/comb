@@ -119,3 +119,18 @@ it('reads the content options and the labels of the menu, and refuses what is no
         ->and(fn () => SettingsResolver::resolve(['menu' => ['labels' => ['Contenus' => ['fr_FR' => '']]]]))->toThrow(InvalidSettingsException::class)
         ->and(fn () => SettingsResolver::resolve(['menu' => ['content' => 'yes']]))->toThrow(InvalidSettingsException::class);
 });
+
+it('reads the hide, order and rename options of the menu, and refuses what is not valid', function (): void {
+    $menu = SettingsResolver::resolve(['menu' => ['hide' => ['tools.php', 'options-general.php>options-discussion.php'], 'order' => ['edit.php?post_type=page'], 'rename' => ['edit-comments.php' => 'Feedback']]])->module(ModuleKey::Menu);
+
+    expect($menu->list('hide'))->toBe(['tools.php', 'options-general.php>options-discussion.php'])
+        ->and($menu->list('order'))->toBe(['edit.php?post_type=page'])
+        ->and($menu->map('rename'))->toBe(['edit-comments.php' => 'Feedback'])
+        ->and(SettingsResolver::resolve([])->module(ModuleKey::Menu)->map('rename'))->toBe([])
+        ->and(fn () => SettingsResolver::resolve(['menu' => ['hide' => 'tools.php']]))->toThrow(InvalidSettingsException::class)
+        ->and(fn () => SettingsResolver::resolve(['menu' => ['order' => ['edit.php', '']]]))->toThrow(InvalidSettingsException::class)
+        ->and(fn () => SettingsResolver::resolve(['menu' => ['rename' => ['Feedback']]]))->toThrow(InvalidSettingsException::class)
+        ->and(fn () => SettingsResolver::resolve(['menu' => ['rename' => ['edit-comments.php' => '']]]))->toThrow(InvalidSettingsException::class)
+        ->and(fn () => SettingsResolver::resolve(['menu' => ['rename' => ['edit-comments.php' => ['fr' => 'Retours']]]]))->toThrow(InvalidSettingsException::class)
+        ->and(fn () => SettingsResolver::resolve(['menu' => ['rename' => 'Feedback']]))->toThrow(InvalidSettingsException::class);
+});

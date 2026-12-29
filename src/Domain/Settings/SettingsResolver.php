@@ -125,6 +125,7 @@ final class SettingsResolver
                 is_string($options[$option]) => self::text($optionValue, $path),
                 $module->isLabelsOption($option) => self::labels($optionValue, $path),
                 $module->isGroupsOption($option) => self::groups($optionValue, $path),
+                $module->isMapOption($option) => self::map($optionValue, $path),
                 default => self::strings($optionValue, $path),
             };
         }
@@ -204,6 +205,32 @@ final class SettingsResolver
         }
 
         return $groups;
+    }
+
+    /**
+     * Keys, each with a text.
+     *
+     * @return array<string, string>
+     */
+    private static function map(mixed $value, string $path): array
+    {
+        $expected = 'an array of keys, each with a non-empty string (\'edit-comments.php\' => \'Feedback\')';
+
+        if (! is_array($value)) {
+            throw InvalidSettingsException::invalid($path, $expected);
+        }
+
+        $map = [];
+
+        foreach ($value as $key => $text) {
+            if (! is_string($key) || $key === '' || ! is_string($text) || $text === '') {
+                throw InvalidSettingsException::invalid($path, $expected);
+            }
+
+            $map[$key] = $text;
+        }
+
+        return $map;
     }
 
     /**

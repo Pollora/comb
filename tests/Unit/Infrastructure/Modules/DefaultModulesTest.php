@@ -351,6 +351,32 @@ it('regroups the side menu unless there is nothing to gather', function (): void
         ->and($some->added('admin_print_styles'))->not()->toBeNull();
 });
 
+it('registers the hooks of each menu option on its own, with the regrouping off', function (): void {
+    $off = new ModuleSettings(ModuleKey::Menu, true, ['content' => false, 'groups' => [], 'hide' => ['tools.php'], 'order' => ['upload.php'], 'rename' => ['edit.php' => 'Articles']]);
+    $hide = registered(new MenuModule, new ModuleSettings(ModuleKey::Menu, true, ['content' => false, 'hide' => ['tools.php']]));
+    $order = registered(new MenuModule, new ModuleSettings(ModuleKey::Menu, true, ['content' => false, 'order' => ['upload.php']]));
+    $rename = registered(new MenuModule, new ModuleSettings(ModuleKey::Menu, true, ['content' => false, 'rename' => ['edit.php' => 'Articles']]));
+    $all = registered(new MenuModule, $off);
+
+    expect($hide->priority('admin_menu'))->toBe(PHP_INT_MAX - 1)
+        ->and($hide->added('menu_order'))->toBeNull()
+        ->and($hide->added('parent_file'))->toBeNull()
+        ->and($order->priority('menu_order'))->toBe(PHP_INT_MAX)
+        ->and($order->priority('custom_menu_order'))->toBe(PHP_INT_MAX)
+        ->and($order->added('admin_menu'))->toBeNull()
+        ->and($rename->priority('admin_menu'))->toBe(PHP_INT_MAX)
+        ->and($rename->added('menu_order'))->toBeNull()
+        ->and($all->added('parent_file'))->toBeNull();
+});
+
+it('hides entries and screens, and puts the first slugs of the menu where the filter lets it', function (): void {
+    MenuModule::hide(['tools.php', 'options-general.php>options-discussion.php']);
+
+    expect(Wp::$removed)->toBe(['menu:tools.php', 'submenu:options-general.php:options-discussion.php'])
+        ->and(MenuModule::order(['index.php', 'separator1', 'edit.php', 'upload.php'], ['upload.php']))->toBe(['upload.php', 'index.php', 'separator1', 'edit.php'])
+        ->and(MenuModule::order('not a list', ['upload.php']))->toBe('not a list');
+});
+
 it('prints styles that set no colour of their own', function (): void {
     ob_start();
     MenuModule::printStyles();
