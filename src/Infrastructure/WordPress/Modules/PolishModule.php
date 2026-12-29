@@ -128,8 +128,8 @@ final class PolishModule implements Module
         $accent = 'var(--wp-admin-theme-color,AccentColor)';
         $dark = 'var(--wp-admin-theme-color-darker-10,'.$accent.')';
 
-        return '.wrap .page-title-action,.wrap .page-title-action:visited{border-color:'.$accent.';background:'.$accent.';color:Canvas}'
-            .'.wrap .page-title-action:hover,.wrap .page-title-action:focus,.wrap .page-title-action:active{border-color:'.$dark.';background:'.$dark.';color:Canvas}';
+        return '#wpbody-content .wrap .page-title-action,#wpbody-content .wrap .page-title-action:visited{border-color:'.$accent.';background:'.$accent.';color:Canvas}'
+            .'#wpbody-content .wrap .page-title-action:hover,#wpbody-content .wrap .page-title-action:focus,#wpbody-content .wrap .page-title-action:active{border-color:'.$dark.';background:'.$dark.';color:Canvas}';
     }
 
     /**
