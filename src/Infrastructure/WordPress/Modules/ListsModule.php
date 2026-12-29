@@ -13,9 +13,9 @@ use Pollora\Comb\Domain\Settings\ModuleSettings;
  * Makes the list tables of the administration, and the long settings screens, easier to use. Pure CSS, printed in the
  * administration only.
  *
- * Options, all on once the module is (`density` is a choice):
+ * Options, all on once the module is except `row_actions` (`density` is a choice):
  *
- * - `row_actions`: Edit, Trash, View and the other row actions are always visible instead of showing on hover, with
+ * - `row_actions` (off): Edit, Trash, View and the other row actions are always visible instead of showing on hover, with
  *   larger touch targets under the mobile breakpoint of WordPress (782px).
  * - `sticky_save`: the Save button bar of the classic settings screens sticks to the bottom of the viewport.
  * - `sticky_header`: the header row of the list tables stays visible below the admin bar. The bulk actions bar scrolls

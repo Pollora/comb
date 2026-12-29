@@ -538,7 +538,8 @@ it('prints the lists style in the administration, and only there', function (): 
     do_action('admin_print_styles');
     $css = (string) ob_get_clean();
 
-    expect($css)->toContain('<style id="comb-lists">', '.row-actions', 'position:sticky');
+    expect($css)->toContain('<style id="comb-lists">', 'position:sticky');
+    expect($css)->not()->toContain('.row-actions');
 
     ob_start();
     do_action('wp_print_styles');

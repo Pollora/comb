@@ -84,7 +84,7 @@ enum ModuleKey: string
             self::Admin => ['dashboard' => true, 'footer' => true, 'prefetch' => true, 'post_by_email' => true, 'wp_logo' => true, 'available_tools' => true, 'admin_bar' => false],
             self::Menu => ['content' => true, 'content_label' => 'Content', 'content_exclude' => [], 'content_only' => [], 'groups' => [], 'labels' => [], 'hide' => [], 'order' => [], 'rename' => []],
             self::Notices => ['threshold' => 1, 'title' => 'Notifications', 'empty' => 'No notifications', 'labels' => []],
-            self::Lists => ['row_actions' => true, 'sticky_save' => true, 'sticky_header' => true, 'density' => 'comfortable'],
+            self::Lists => ['row_actions' => false, 'sticky_save' => true, 'sticky_header' => true, 'density' => 'comfortable'],
             self::Screen => ['per_page' => 50, 'hidden_columns' => [], 'hidden_meta_boxes' => []],
             self::Polish => ['cards' => true, 'primary_actions' => true, 'status_pills' => true],
             default => [],
