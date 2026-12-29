@@ -18,8 +18,8 @@ use Pollora\Comb\Domain\Settings\ModuleSettings;
  * - `row_actions`: Edit, Trash, View and the other row actions are always visible instead of showing on hover, with
  *   larger touch targets under the mobile breakpoint of WordPress (782px).
  * - `sticky_save`: the Save button bar of the classic settings screens sticks to the bottom of the viewport.
- * - `sticky_header`: the header row of the list tables and the bulk actions bar stay visible below the admin bar. On
- *   a narrow screen, where the bulk actions bar wraps over several lines, only the header row sticks.
+ * - `sticky_header`: the header row of the list tables stays visible below the admin bar. The bulk actions bar scrolls
+ *   away, with no background of its own.
  * - `density`: `comfortable` (the default, nothing changes) or `compact`, tighter rows in the list tables.
  *
  * No colour is set: text inherits from the admin colour scheme, tints are drawn from it with `color-mix()`, and the
@@ -31,9 +31,6 @@ final class ListsModule implements Module
     private const string BAR = '32px';
 
     private const string BAR_MOBILE = '46px';
-
-    /** The height of the bulk actions bar of a list table: 30px, its 6px and 4px margins, and its 5px of padding. */
-    private const string TABLENAV = '45px';
 
     public function key(): ModuleKey
     {
@@ -120,18 +117,15 @@ final class ListsModule implements Module
     }
 
     /**
-     * The header row and the bulk actions bar stay below the admin bar, which is 32px high, 46px under 782px and
-     * scrolls away under 600px. The header row sits under the bulk actions bar where both stick.
+     * The header row stays below the admin bar, which is 32px high, 46px under 782px and scrolls away under 600px.
      */
     private static function stickyHeader(): string
     {
         $fill = 'background:linear-gradient(color-mix(in srgb,currentColor 4%,transparent),color-mix(in srgb,currentColor 4%,transparent)),Canvas';
 
-        return '.wp-list-table thead th,.wp-list-table thead td{position:sticky;top:calc('.self::BAR.' + '.self::TABLENAV.');z-index:3;'.$fill.'}'
-            .'.tablenav.top{position:sticky;top:'.self::BAR.';z-index:4;'.$fill.'}'
+        return '.wp-list-table thead th,.wp-list-table thead td{position:sticky;top:'.self::BAR.';z-index:3;'.$fill.'}'
             .'@media (max-width:782px){'
             .'.wp-list-table thead th,.wp-list-table thead td{top:'.self::BAR_MOBILE.'}'
-            .'.tablenav.top{position:static}'
             .'}'
             .'@media (max-width:600px){'
             .'.wp-list-table thead th,.wp-list-table thead td{top:0}'
