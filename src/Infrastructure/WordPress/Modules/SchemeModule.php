@@ -81,13 +81,13 @@ final class SchemeModule implements Module
     }
 
     /**
-     * The swatches of the picker, from the darkest: the ink of the bar, the coral, the soft coral, the amber.
+     * The swatches of the picker, from the darkest: the ink of the bar, the violet, the coral, the amber.
      *
      * @return list<string>
      */
     public static function swatches(): array
     {
-        return ['#1d142a', '#c43008', '#ff9479', '#feb017'];
+        return ['#1d142a', '#5b32aa', '#c43008', '#feb017'];
     }
 
     /**

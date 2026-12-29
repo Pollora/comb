@@ -744,10 +744,10 @@ it('ships a stylesheet that sets the custom properties the editor and the button
     $css = SchemeModule::css();
 
     expect($css)->toContain('body.admin-color-pollora')
-        ->and($css)->toContain('--wp-admin-theme-color:rgb(196, 48, 8)')
+        ->and($css)->toContain('--wp-admin-theme-color:rgb(91, 50, 170)')
         ->and($css)->toContain('--wp-admin-theme-color-darker-10:')
         ->and($css)->toContain('--wp-admin-theme-color-darker-20:')
-        ->and($css)->toContain('--wp-admin-theme-color--rgb:196, 48, 8')
+        ->and($css)->toContain('--wp-admin-theme-color--rgb:91, 50, 170')
         ->and($css)->toContain('#adminmenu')
         ->and($css)->toContain('#wpadminbar')
         ->and($css)->not()->toContain('url(http');
