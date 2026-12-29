@@ -63,6 +63,9 @@ return [
     // Three options work on their own: 'hide' takes entries off the menu (['tools.php', 'options-general.php>options-discussion.php'];
     // a comfort, the screens stay reachable by their address), 'order' lists the top-level entries to show first, 'rename' gives
     // an entry a new text (['edit-comments.php' => 'Feedback']), translated through 'labels'.
+    // 'shop' gathers the entries of WooCommerce and its extensions into one entry named by 'shop_label' ('Shop', shown as
+    // 'Boutique' in French): 'group' keeps the rest of the menu, 'immersive' shows only the shop inside it, under a link back
+    // to the dashboard. 'shop_include' and 'shop_exclude' adjust it. For example: 'menu' => ['shop' => 'immersive'],
     // For example: 'menu' => ['groups' => ['Admin' => ['users.php', 'plugins.php']], 'labels' => ['Admin' => ['fr' => 'Administration']]],
     'menu' => false,
 
