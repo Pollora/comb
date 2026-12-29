@@ -94,7 +94,7 @@ final class PolishModule implements Module
      */
     public static function printTitles(): void
     {
-        echo '<script id="comb-polish-script">(function(){var q="#screen-meta-links .show-settings";document.querySelectorAll(q).forEach(function(b){b.title=b.textContent.trim()});'
+        echo '<script id="comb-polish-script">(function(){if(document.body.classList.contains("woocommerce-embed-page"))return;var q="#screen-meta-links .show-settings";document.querySelectorAll(q).forEach(function(b){b.title=b.textContent.trim()});'
             .'document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(q);if(!b||b.getAttribute("aria-expanded")==="true"){return}'
             .'var o=document.querySelector(q+"[aria-expanded=true]");if(!o){return}e.preventDefault();e.stopImmediatePropagation();'
             .'new MutationObserver(function(m,w){if(o.getAttribute("aria-expanded")!=="true"){w.disconnect();b.click()}}).observe(o,{attributes:true,attributeFilter:["aria-expanded"]});o.click()},true)})()</script>';
@@ -164,24 +164,25 @@ final class PolishModule implements Module
     }
 
     /**
-     * Screen Options and Help as WooCommerce draws them on its screens: a bar of 32px under the admin bar, with a faint
+     * Screen Options and Help as WooCommerce draws them on its screens (which keep their own bar): a bar of 32px under the admin bar, with a faint
      * background and a line under it, and the two icons at its end, a gear and a question mark, with no frame of their
      * own. The icon of the open panel gets a line of the accent under it. The text of the tabs goes (a font size of
      * zero keeps it for screen readers), the arrow gives way to a Dashicon, and the panels open under the bar, as wide as it is.
      */
     private static function screenLinks(): string
     {
-        $button = '#screen-meta-links .screen-meta-toggle .show-settings';
+        $scope = 'body:not(.woocommerce-embed-page) ';
+        $button = $scope.'#screen-meta-links .screen-meta-toggle .show-settings';
 
-        return '#wpbody-content:has(>#screen-meta-links){position:relative;padding-top:32px}'
-            .'#screen-meta-links{position:absolute;top:0;right:0;left:0;z-index:1;display:flex;justify-content:flex-end;align-items:center;float:none;box-sizing:border-box;height:32px;margin:0;padding:0 12px;'
+        return $scope.'#wpbody-content:has(>#screen-meta-links){position:relative;padding-top:32px}'
+            .$scope.'#screen-meta-links{position:absolute;top:0;right:0;left:0;z-index:1;display:flex;justify-content:flex-end;align-items:center;float:none;box-sizing:border-box;height:32px;margin:0;padding:0 12px;'
             .'background:color-mix(in srgb,currentColor 4%,transparent);border-bottom:1px solid '.self::LINE.'}'
-            .'#screen-meta-links .screen-meta-toggle{position:static;float:none;margin:0;border:0;background:none;box-shadow:none;visibility:visible!important}'
-            .'#screen-meta{margin:0;border-inline:0}'
+            .$scope.'#screen-meta-links .screen-meta-toggle{position:static;float:none;margin:0;border:0;background:none;box-shadow:none;visibility:visible!important}'
+            .$scope.'#screen-meta{margin:0;border-inline:0}'
             .$button.'{display:inline-flex;align-items:center;justify-content:center;width:34px;min-width:0;height:32px;margin:0;padding:0;font-size:0;line-height:0;'
             .'border:0;border-radius:0;background:transparent;box-shadow:none;opacity:.75}'
             .$button.':after{margin:0;padding:0;font-size:18px;content:"\f111" / ""}'
-            .'#screen-meta-links #contextual-help-link:after{content:"\f223" / ""}'
+            .$scope.'#screen-meta-links #contextual-help-link:after{content:"\f223" / ""}'
             .$button.':hover{opacity:1}'
             // Core marks the button of the open panel itself, and swaps its arrow: the icon stays.
             .$button.'.screen-meta-active{opacity:1;box-shadow:inset 0 -2px 0 var(--wp-admin-theme-color,currentColor)}';
