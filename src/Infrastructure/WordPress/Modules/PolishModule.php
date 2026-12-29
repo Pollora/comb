@@ -163,6 +163,7 @@ final class PolishModule implements Module
             .$open.' #adminmenu a.menu-top{box-shadow:none}'
             .$open.' #adminmenu li.menu-top:not(.current,.wp-has-current-submenu):hover,'.$open.' #adminmenu li.menu-top.opensub:not(.current,.wp-has-current-submenu){background-color:color-mix(in srgb,white 10%,transparent)}'
             .$open.' #adminmenu li.menu-top:not(.current,.wp-has-current-submenu):hover>a.menu-top,'.$open.' #adminmenu li.menu-top.opensub:not(.current,.wp-has-current-submenu)>a.menu-top{background-color:transparent}'
+            .$open.' #adminmenu li.menu-top.current:hover,'.$open.' #adminmenu li.menu-top.wp-has-current-submenu:hover{background-color:transparent}'
             .$open.' #adminmenu li.menu-top:not(.current,.wp-has-current-submenu)>a.menu-top:focus{background-color:color-mix(in srgb,white 10%,transparent)}'
             .$open.' #adminmenu .wp-has-current-submenu .wp-submenu,'.$open.' #adminmenu .wp-menu-open .wp-submenu{background:transparent}'
             .$open.' #adminmenu a.wp-has-current-submenu::after,'.$open.' #adminmenu>li.current>a.current::after,'.$open.' #adminmenu li.menu-top::after{display:none}'
