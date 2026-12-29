@@ -154,7 +154,7 @@ final class DashboardWidgets
 
         return $css
             .$boxes.'{margin:0;padding:0}'
-            .'.comb-badge{display:inline-block;margin-inline-start:8px;padding:0 8px;border-radius:999px;background:color-mix(in srgb,currentColor 9%,transparent);font-size:11px;font-weight:400;line-height:20px;vertical-align:middle}'
+            .'#dashboard-widgets .hndle:has(.comb-badge){justify-content:flex-start}.comb-badge{display:inline-block;margin-inline-start:8px;padding:0 8px;border-radius:999px;background:color-mix(in srgb,currentColor 9%,transparent);font-size:11px;font-weight:400;line-height:20px;vertical-align:middle}'
             .'.comb-badge--warn{background:color-mix(in srgb,#dba617 28%,transparent)}'
             .'.comb-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}'
             .'.comb-tile{display:flex;flex-direction:column;align-items:center;gap:8px;padding:20px 8px;color:inherit;font-size:13px;text-align:center;text-decoration:none;border-block-end:1px solid '.$line.';border-inline-end:1px solid '.$line.'}'
