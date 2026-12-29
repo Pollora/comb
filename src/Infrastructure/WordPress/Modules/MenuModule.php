@@ -97,7 +97,8 @@ final class MenuModule implements Module
                     $position[is_array($entry) && is_string($entry[2] ?? null) ? $entry[2] : ''] = (int) $key;
                 }
 
-                usort($entries, static fn (string $a, string $b): int => ($position[$a] ?? PHP_INT_MAX) <=> ($position[$b] ?? PHP_INT_MAX));
+                // The menu order for the post types, pages first.
+                usort($entries, static fn (string $a, string $b): int => [$a !== 'edit.php?post_type=page', $position[$a] ?? PHP_INT_MAX] <=> [$b !== 'edit.php?post_type=page', $position[$b] ?? PHP_INT_MAX]);
             }
 
             $groups += [Labels::resolve($settings->string('content_label'), $labels, $locale) => $entries];

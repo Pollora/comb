@@ -25,7 +25,7 @@ it('translates the default label of the content entry, which the configuration c
 it('gathers the post types of the menu but the media and the excluded ones', function (): void {
     $types = ['post', 'page', 'product', 'project'];
 
-    expect(ContentEntries::slugs($types, [], []))->toBe(['edit.php', 'edit.php?post_type=page', 'edit.php?post_type=product', 'edit.php?post_type=project'])
-        ->and(ContentEntries::slugs([...$types, 'attachment'], [], ['product']))->toBe(['edit.php', 'edit.php?post_type=page', 'edit.php?post_type=project'])
+    expect(ContentEntries::slugs($types, [], []))->toBe(['edit.php?post_type=page', 'edit.php', 'edit.php?post_type=product', 'edit.php?post_type=project'])
+        ->and(ContentEntries::slugs([...$types, 'attachment'], [], ['product']))->toBe(['edit.php?post_type=page', 'edit.php', 'edit.php?post_type=project'])
         ->and(ContentEntries::slugs($types, ['page', 'attachment', 'post'], ['page']))->toBe(['edit.php?post_type=page', 'upload.php', 'edit.php']);
 });

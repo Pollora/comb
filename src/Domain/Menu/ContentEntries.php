@@ -15,8 +15,8 @@ final class ContentEntries
     /**
      * The slugs of the entries to gather.
      *
-     * With `$only`, exactly those post types. Without it, every post type with an entry of its own, but the ones in
-     * `$exclude` and the media, which stay apart unless `$only` names them.
+     * With `$only`, exactly those post types, in that order. Without it, every post type with an entry of its own, pages
+     * first, but the ones in `$exclude` and the media, which stay apart unless `$only` names them.
      *
      * @param  list<string>  $postTypes  the post types that have an entry of their own in the menu
      * @param  list<string>  $only
@@ -25,7 +25,13 @@ final class ContentEntries
      */
     public static function slugs(array $postTypes, array $only, array $exclude): array
     {
-        $names = $only !== [] ? $only : array_values(array_diff($postTypes, $exclude, ['attachment']));
+        if ($only === []) {
+            // Pages first: the structure of the site comes before the rest. The others keep the order they were given.
+            $names = array_values(array_diff($postTypes, $exclude, ['attachment']));
+            $names = in_array('page', $names, true) ? ['page', ...array_values(array_diff($names, ['page']))] : $names;
+        } else {
+            $names = $only;
+        }
 
         return array_values(array_unique(array_map(self::slug(...), $names)));
     }
