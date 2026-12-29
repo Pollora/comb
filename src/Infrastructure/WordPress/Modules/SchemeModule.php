@@ -11,8 +11,8 @@ use Pollora\Comb\Domain\Scheme\SchemeChoice;
 use Pollora\Comb\Domain\Settings\ModuleSettings;
 
 /**
- * The Pollora colour scheme of the administration: a dark violet admin bar and side menu, the coral of the brand for
- * links, buttons and the current entry, a warm grey page under the dark text of core.
+ * The Pollora colour scheme of the administration: a dark violet admin bar and side menu, a lighter violet for the
+ * buttons, focus rings and the current entry, the coral of the brand for links, a warm grey page under the dark text of core.
  *
  * The scheme is registered like a core one, so it shows in the picker of the profile screen (Users > Profile) with its
  * four swatches, the live preview works, and it goes through the same custom properties (`--wp-admin-theme-color` and
