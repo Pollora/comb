@@ -535,7 +535,7 @@ it('asks for each lists rule through its own option', function (): void {
         ->and($css([...$off, 'row_actions' => true]))->toContain('.row-actions')->not()->toContain('sticky')
         ->and($css([...$off, 'sticky_save' => true]))->toContain('#wpbody-content>.wrap>form>p.submit', 'position:sticky;bottom:0', 'margin:20px -20px 0 -22px', 'var(--comb-surface,', 'var(--comb-line,', 'clip-path:inset(0 0 -100vh 0)', '#wpwrap:has(#wpbody-content>.wrap>form>p.submit) #wpfooter{position:static;padding-block:0}')->not()->toContain('.row-actions')
         ->and($css([...$off, 'sticky_save' => true]))->not()->toContain('#wpbody-content form>')
-        ->and($css([...$off, 'sticky_header' => true]))->toContain('thead th', 'top:32px', 'top:46px')->not()->toContain('tablenav')
+        ->and($css([...$off, 'sticky_header' => true]))->toContain('thead th', 'top:calc(32px + var(--comb-bar-extra,0px))', 'top:calc(46px + var(--comb-bar-extra,0px))', '.wp-list-table tfoot{display:none}', 'body.woocommerce-embed-page{--comb-bar-extra:32px}')->not()->toContain('tablenav')
         ->and($css([...$off, 'density' => 'compact']))->toContain('--comb-row-padding')
         ->and($css([...$off, 'density' => 'comfortable']))->toBe('');
 });
@@ -716,7 +716,7 @@ it('turns Screen Options and Help into two icons, with their text kept as a tool
     PolishModule::printTitles();
     $script = (string) ob_get_clean();
 
-    expect($css)->toContain('#screen-meta-links', 'font-size:0', '\\f111', '\\f223', '#contextual-help-link', 'visibility:visible!important', 'padding-top:32px', '.show-settings.screen-meta-active')->not()->toContain('.postbox')
+    expect($css)->toContain('#screen-meta-links', 'font-size:0', '\\f111', '\\f223', '#contextual-help-link', 'visibility:visible!important', 'position:sticky;top:32px', 'order:-1', '--comb-bar-extra:32px', '.show-settings.screen-meta-active')->not()->toContain('.postbox')
         ->and($on->added('admin_print_footer_scripts'))->not()->toBeNull()
         ->and($off->added('admin_print_footer_scripts'))->toBeNull()
         ->and($script)->toContain('<script id="comb-polish-script">', '.show-settings', 'b.title=', 'MutationObserver');

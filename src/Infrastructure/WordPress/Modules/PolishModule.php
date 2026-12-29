@@ -196,11 +196,15 @@ final class PolishModule implements Module
         $scope = 'body:not(.woocommerce-embed-page) ';
         $button = $scope.'#screen-meta-links .screen-meta-toggle .show-settings';
 
-        return $scope.'#wpbody-content:has(>#screen-meta-links){position:relative;padding-top:32px}'
-            .$scope.'#screen-meta-links{position:absolute;top:0;right:0;left:-20px;z-index:1;display:flex;justify-content:flex-end;align-items:center;float:none;box-sizing:border-box;height:32px;margin:0;padding:0 12px 0 32px;'
+        // The bar stays under the admin bar, like the one of WooCommerce, and above the panel it opens: the content is a
+        // column, and the bar comes first in it. `--comb-bar-extra` tells the sticky header of the lists to sit under it.
+        return $scope.'#wpbody-content:has(>#screen-meta-links){display:flex;flex-direction:column;--comb-bar-extra:32px}'
+            .$scope.'#screen-meta-links{position:sticky;top:32px;order:-1;z-index:4;display:flex;justify-content:flex-end;align-items:center;float:none;box-sizing:border-box;height:32px;margin:0 0 0 -20px;padding:0 12px 0 32px;'
             .'background:var(--comb-surface,color-mix(in srgb,currentColor 4%,transparent));border-bottom:1px solid '.self::LINE.'}'
-            // The content has a margin of 20px on the left of the screen, 10px on a phone: the bar goes through it.
-            .'@media (max-width:782px){'.$scope.'#screen-meta-links{left:-10px;padding-left:22px}'.$scope.'#screen-meta{margin-left:-10px}}'
+            // The content has a margin of 20px on the left of the screen, 10px on a phone: the bar goes through it. The
+            // admin bar is 46px high under 782px and scrolls away under 600px.
+            .'@media (max-width:782px){'.$scope.'#screen-meta-links{top:46px;margin-left:-10px;padding-left:22px}'.$scope.'#screen-meta{margin-left:-10px}}'
+            .'@media (max-width:600px){'.$scope.'#screen-meta-links{top:0}}'
             .$scope.'#screen-meta-links .screen-meta-toggle{position:static;float:none;margin:0;border:0;background:none;box-shadow:none;visibility:visible!important}'
             .$scope.'#screen-meta{margin:0 0 0 -20px;border-inline:0}'
             .$button.'{display:inline-flex;align-items:center;justify-content:center;width:34px;min-width:0;height:32px;margin:0;padding:0;font-size:0;line-height:0;'

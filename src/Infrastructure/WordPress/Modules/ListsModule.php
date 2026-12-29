@@ -156,19 +156,27 @@ final class ListsModule implements Module
     }
 
     /**
-     * The header row stays below the admin bar, which is 32px high, 46px under 782px and scrolls away under 600px.
+     * The header row stays below the admin bar, which is 32px high, 46px under 782px and scrolls away under 600px, and
+     * below the bar of Screen Options and Help, which sticks there too (`--comb-bar-extra`, set by the polish module or
+     * for the pages of WooCommerce). The footer row repeats it, and goes.
      */
     private static function stickyHeader(): string
     {
         $fill = 'background:linear-gradient(color-mix(in srgb,currentColor 4%,transparent),color-mix(in srgb,currentColor 4%,transparent)),Canvas';
 
-        return '.wp-list-table thead th,.wp-list-table thead td{position:sticky;top:'.self::BAR.';z-index:3;'.$fill.'}'
+        $extra = 'var(--comb-bar-extra,0px)';
+
+        return '.wp-list-table thead th,.wp-list-table thead td{position:sticky;top:calc('.self::BAR.' + '.$extra.');z-index:3;'.$fill.'}'
             .'@media (max-width:782px){'
-            .'.wp-list-table thead th,.wp-list-table thead td{top:'.self::BAR_MOBILE.'}'
+            .'.wp-list-table thead th,.wp-list-table thead td{top:calc('.self::BAR_MOBILE.' + '.$extra.')}'
             .'}'
             .'@media (max-width:600px){'
-            .'.wp-list-table thead th,.wp-list-table thead td{top:0}'
-            .'}';
+            .'.wp-list-table thead th,.wp-list-table thead td{top:'.$extra.'}'
+            .'}'
+            // The header stays in view, so its twin under the table has nothing to add.
+            .'.wp-list-table tfoot{display:none}'
+            // The bar of WooCommerce is fixed under the admin bar, and is as high as the one of Comb.
+            .'body.woocommerce-embed-page{--comb-bar-extra:32px}';
     }
 
     /**
