@@ -37,7 +37,7 @@ final class AdminMenuRegrouping
      */
     public function parentFile(mixed $parentFile): mixed
     {
-        if ($this->regrouping !== null) {
+        if ($this->regrouping instanceof Regrouping) {
             return $this->current === null ? $parentFile : $this->regrouping->groupOf[$this->current];
         }
 
@@ -70,7 +70,7 @@ final class AdminMenuRegrouping
      */
     public function submenuFile(mixed $submenuFile): mixed
     {
-        if ($this->regrouping === null || $this->current === null) {
+        if (! $this->regrouping instanceof Regrouping || $this->current === null) {
             return $submenuFile;
         }
 
