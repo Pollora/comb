@@ -7,10 +7,9 @@ All notable changes to this package are documented here. The format follows [Kee
 ### Added
 
 - The `hide`, `order` and `rename` options of the `menu` module, which work with `content` and `groups` on or off: entries and screens (`'parent>child'`) taken off the side menu (a comfort, not an access control), top-level entries put first in a given order with the separators kept tidy, and entries renamed with a text `labels` can translate, their counter kept.
-
-### Added
-
 - The `notices` module (off by default): the notices plugins print above every screen of the administration gathered into one collapsible "Notifications (n)" panel, with a small script printed in the footer of the administration (nothing changes without JavaScript). Options: `threshold` (`2`, the count above which the panel starts collapsed), `title` and `labels` (the title by locale). Errors stay visible above the panel.
+
+- The `lists` module (off by default), in pure CSS: row actions always visible (`row_actions`), the Save bar of the classic settings screens stuck to the bottom (`sticky_save`), the header row and bulk actions bar of the list tables stuck under the admin bar (`sticky_header`), and a `density` option (`'comfortable'` or `'compact'`) for the rows.
 
 ## 0.3.0 - 2026-12-28
 

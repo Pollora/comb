@@ -102,6 +102,16 @@ final readonly class ModuleSettings
     }
 
     /**
+     * The value of a choice option; empty for an option the module does not have.
+     */
+    public function choice(string $option): string
+    {
+        $value = $this->options[$option] ?? '';
+
+        return is_string($value) ? $value : '';
+    }
+
+    /**
      * The value of a list option; empty for an option the module does not have.
      *
      * @return list<string>

@@ -48,6 +48,9 @@ enum ModuleKey: string
     /** The notices plugins print above every screen of the administration, gathered into one collapsible panel. */
     case Notices = 'notices';
 
+    /** The lists of the administration: row actions always visible, sticky headers and Save bar, row density. */
+    case Lists = 'lists';
+
     /**
      * Whether the module runs when the configuration says nothing about it.
      *
@@ -57,12 +60,12 @@ enum ModuleKey: string
     {
         return match ($this) {
             self::RandomContent, self::HeadLinks, self::Emoji, self::SelfPings => true,
-            self::Feeds, self::Embeds, self::Pings, self::Comments, self::NiceSearch, self::Admin, self::Menu, self::Notices => false,
+            self::Feeds, self::Embeds, self::Pings, self::Comments, self::NiceSearch, self::Admin, self::Menu, self::Notices, self::Lists => false,
         };
     }
 
     /**
-     * The options of the module and their default values. A flag is a boolean; a list holds strings.
+     * The options of the module and their default values. A flag is a boolean; a choice holds one of a fixed set of strings; a list holds strings.
      *
      * @return array<string, int|bool|string|list<string>|array<string, list<string>>|array<string, string>|array<string, array<string, string>>>
      */
@@ -75,6 +78,7 @@ enum ModuleKey: string
             self::Admin => ['dashboard' => true, 'footer' => true, 'prefetch' => true, 'post_by_email' => true, 'wp_logo' => true, 'available_tools' => true, 'admin_bar' => false],
             self::Menu => ['content' => true, 'content_label' => 'Content', 'content_exclude' => [], 'content_only' => [], 'groups' => [], 'labels' => [], 'hide' => [], 'order' => [], 'rename' => []],
             self::Notices => ['threshold' => 2, 'title' => 'Notifications', 'labels' => []],
+            self::Lists => ['row_actions' => true, 'sticky_save' => true, 'sticky_header' => true, 'density' => 'comfortable'],
             default => [],
         };
     }
@@ -109,6 +113,16 @@ enum ModuleKey: string
     public function isLabelsOption(string $option): bool
     {
         return ($this === self::Menu || $this === self::Notices) && $option === 'labels';
+    }
+
+    /**
+     * The values a choice option accepts, the first being its default; null for an option that is not a choice.
+     *
+     * @return list<string>|null
+     */
+    public function choices(string $option): ?array
+    {
+        return $this === self::Lists && $option === 'density' ? ['comfortable', 'compact'] : null;
     }
 
     /**

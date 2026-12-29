@@ -149,3 +149,14 @@ it('reads the threshold and the title of the notices, and refuses what is not va
         ->and(fn () => SettingsResolver::resolve(['notices' => ['title' => '']]))->toThrow(InvalidSettingsException::class)
         ->and(fn () => SettingsResolver::resolve(['notices' => ['unknown' => 1]]))->toThrow(InvalidSettingsException::class);
 });
+
+it('reads the choice of the lists density, and refuses a value it does not offer', function (): void {
+    expect(SettingsResolver::resolve([])->module(ModuleKey::Lists)->choice('density'))->toBe('comfortable')
+        ->and(SettingsResolver::resolve(['lists' => ['density' => 'compact']])->module(ModuleKey::Lists)->choice('density'))->toBe('compact')
+        ->and(SettingsResolver::resolve(['lists' => ['sticky_save' => false]])->module(ModuleKey::Lists)->flag('sticky_save'))->toBeFalse()
+        ->and(SettingsResolver::resolve([])->module(ModuleKey::Lists)->enabled)->toBeFalse()
+        ->and(fn () => SettingsResolver::resolve(['lists' => ['density' => 'tight']]))
+        ->toThrow(InvalidSettingsException::class, 'The setting "lists.density" must be one of comfortable, compact.')
+        ->and(fn () => SettingsResolver::resolve(['lists' => ['density' => true]]))->toThrow(InvalidSettingsException::class)
+        ->and(fn () => SettingsResolver::resolve(['lists' => ['sticky_save' => 'yes']]))->toThrow(InvalidSettingsException::class);
+});

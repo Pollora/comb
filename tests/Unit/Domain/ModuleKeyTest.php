@@ -29,6 +29,10 @@ it('gives the options of each module', function (): void {
         ->and(ModuleKey::Menu->isMapOption('rename'))->toBeTrue()
         ->and(ModuleKey::Menu->isMapOption('hide'))->toBeFalse()
         ->and(ModuleKey::Admin->isGroupsOption('groups'))->toBeFalse()
+        ->and(ModuleKey::Lists->defaultOptions())->toBe(['row_actions' => true, 'sticky_save' => true, 'sticky_header' => true, 'density' => 'comfortable'])
+        ->and(ModuleKey::Lists->enabledByDefault())->toBeFalse()
+        ->and(ModuleKey::Lists->choices('density'))->toBe(['comfortable', 'compact'])
+        ->and(ModuleKey::Lists->choices('row_actions'))->toBeNull()
         ->and(ModuleKey::Feeds->defaultOptions())->toBe([]);
 });
 
@@ -38,7 +42,9 @@ it('reads an option of the wrong kind as empty', function (): void {
     expect($settings->flag('keep'))->toBeFalse()
         ->and($settings->flag('missing'))->toBeFalse()
         ->and($settings->list('close'))->toBe([])
-        ->and($settings->list('missing'))->toBe([]);
+        ->and($settings->list('missing'))->toBe([])
+        ->and($settings->choice('close'))->toBe('')
+        ->and($settings->choice('missing'))->toBe('');
 });
 
 it('keeps the defaults of the modules it is not given', function (): void {

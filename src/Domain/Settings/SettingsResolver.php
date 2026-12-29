@@ -123,6 +123,7 @@ final class SettingsResolver
             $options[$option] = match (true) {
                 is_bool($options[$option]) => self::bool($optionValue, $path),
                 $module->isIntOption($option) => self::int($optionValue, $path),
+                $module->choices($option) !== null => self::choice($optionValue, $module->choices($option) ?? [], $path),
                 is_string($options[$option]) => self::text($optionValue, $path),
                 $module->isLabelsOption($option) => self::labels($optionValue, $path),
                 $module->isGroupsOption($option) => self::groups($optionValue, $path),
@@ -191,6 +192,20 @@ final class SettingsResolver
         }
 
         return $labels;
+    }
+
+    /**
+     * One of the values a choice option accepts.
+     *
+     * @param  list<string>  $allowed
+     */
+    private static function choice(mixed $value, array $allowed, string $path): string
+    {
+        if (! is_string($value) || ! in_array($value, $allowed, true)) {
+            throw InvalidSettingsException::invalid($path, 'one of '.implode(', ', $allowed));
+        }
+
+        return $value;
     }
 
     /**

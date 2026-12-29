@@ -13,6 +13,7 @@ use Pollora\Comb\Infrastructure\WordPress\Modules\EmbedsModule;
 use Pollora\Comb\Infrastructure\WordPress\Modules\FeedsModule;
 use Pollora\Comb\Infrastructure\WordPress\Modules\MenuModule;
 use Pollora\Comb\Infrastructure\WordPress\Modules\NoticesModule;
+use Pollora\Comb\Infrastructure\WordPress\Modules\ListsModule;
 use Pollora\Comb\Infrastructure\WordPress\Modules\PingsModule;
 
 require_once __DIR__.'/helpers.php';
@@ -527,4 +528,18 @@ it('prints the notices script and styles in the administration, in the language 
         $hooks->restore();
         remove_filter('determine_locale', $setLocale);
     }
+});
+
+it('prints the lists style in the administration, and only there', function (): void {
+    $this->hooks = enable(new ListsModule);
+
+    ob_start();
+    do_action('admin_print_styles');
+    $css = (string) ob_get_clean();
+
+    expect($css)->toContain('<style id="comb-lists">', '.row-actions', 'position:sticky');
+
+    ob_start();
+    do_action('wp_print_styles');
+    expect((string) ob_get_clean())->not()->toContain('comb-lists');
 });
