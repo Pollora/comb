@@ -121,7 +121,7 @@ JS;
             .'#wpadminbar #wp-admin-bar-comb-notices-hub .comb-notices__bell{display:flex;align-items:center;gap:4px;box-sizing:border-box;height:32px;margin:0;padding:0 8px;border:0;background:transparent;color:inherit;font:inherit;cursor:pointer}'
             .'#wpadminbar #wp-admin-bar-comb-notices-hub .comb-notices__bell:hover,#wpadminbar #wp-admin-bar-comb-notices-hub .comb-notices__bell[aria-expanded=true]{background:color-mix(in srgb,currentColor 14%,transparent)}'
             .'#wpadminbar #wp-admin-bar-comb-notices-hub .comb-notices__bell:focus-visible{outline:2px solid var(--wp-admin-theme-color,currentColor);outline-offset:-2px}'
-            .'#wpadminbar #wp-admin-bar-comb-notices-hub .dashicons{float:none;width:20px;height:20px;margin:0;font:normal 20px/1 dashicons;color:inherit}'
+            .'@media screen and (min-width:783px){#wpadminbar #wp-admin-bar-comb-notices-hub .dashicons{float:none;width:20px;height:20px;margin:0;font:normal 20px/1 dashicons;color:inherit}}'
             .'#wpadminbar #wp-admin-bar-comb-notices-hub .comb-notices__count{min-width:16px;padding:0 4px;box-sizing:border-box;border-radius:999px;background:var(--wp-admin-theme-color,currentColor);color:Canvas;font-size:11px;font-weight:600;line-height:16px;text-align:center}'
             .'.comb-notices__drawer{position:fixed;inset-block:32px 0;inset-inline-end:0;z-index:99998;box-sizing:border-box;width:380px;max-width:100vw;overflow:auto;background:Canvas;color:CanvasText;border-inline-start:1px solid color-mix(in srgb,currentColor 18%,transparent);box-shadow:0 0 24px -8px color-mix(in srgb,currentColor 45%,transparent)}'
             .'.comb-notices__title{position:sticky;inset-block-start:0;z-index:1;margin:0;padding:14px 16px;border-block-end:1px solid color-mix(in srgb,currentColor 18%,transparent);background:Canvas;font-size:14px;font-weight:600;line-height:1.4}'
@@ -130,7 +130,7 @@ JS;
             .'.comb-notices__list>*{display:flow-root;position:relative}'
             .'.comb-notices__list a.notice-dismiss{position:static!important;float:none!important;display:block!important;margin:0!important;padding:6px 0 0!important;text-align:start!important}'
             .'.comb-notices__list a.notice-dismiss:before{position:static!important;float:none!important;display:inline-block!important;margin-inline-end:4px;vertical-align:middle}'
-            .'@media screen and (max-width:782px){#wpadminbar #wp-admin-bar-comb-notices-hub{display:block}.comb-notices__drawer{inset-block-start:46px;width:100%}#wpadminbar #wp-admin-bar-comb-notices-hub .comb-notices__bell{height:46px;padding:0 12px}#wpadminbar #wp-admin-bar-comb-notices-hub .dashicons{width:32px;height:32px;font-size:32px;line-height:32px}}'
+            .'@media screen and (max-width:782px){#wpadminbar #wp-admin-bar-comb-notices-hub{display:block}.comb-notices__drawer{inset-block-start:46px;width:100%}#wpadminbar #wp-admin-bar-comb-notices-hub .comb-notices__bell{position:relative;height:46px;padding:0}#wpadminbar #wp-admin-bar-comb-notices-hub .comb-notices__count{position:absolute;inset-block-start:6px;inset-inline-end:4px;min-width:14px;padding:0 3px;font-size:10px;line-height:14px}}'
             .'</style>';
     }
 

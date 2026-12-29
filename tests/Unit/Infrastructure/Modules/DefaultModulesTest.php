@@ -456,7 +456,9 @@ it('keeps the bell in the admin bar under 782px, where WordPress shows a short l
     NoticesModule::printStyles();
     $css = (string) ob_get_clean();
 
-    expect($css)->toContain('@media screen and (max-width:782px){#wpadminbar #wp-admin-bar-comb-notices-hub{display:block}');
+    expect($css)->toContain('@media screen and (max-width:782px){#wpadminbar #wp-admin-bar-comb-notices-hub{display:block}')
+        ->and($css)->toContain('@media screen and (min-width:783px){#wpadminbar #wp-admin-bar-comb-notices-hub .dashicons{')
+        ->and($css)->not()->toContain('.dashicons{width:32px');
 });
 
 it('hides the notices until the script has moved them, and always lifts the guard', function (): void {
