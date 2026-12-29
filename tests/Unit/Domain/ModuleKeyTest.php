@@ -29,7 +29,7 @@ it('gives the options of each module', function (): void {
         ->and(ModuleKey::Menu->isMapOption('rename'))->toBeTrue()
         ->and(ModuleKey::Menu->isMapOption('hide'))->toBeFalse()
         ->and(ModuleKey::Admin->isGroupsOption('groups'))->toBeFalse()
-        ->and(ModuleKey::Lists->defaultOptions())->toBe(['row_actions' => false, 'sticky_save' => true, 'sticky_header' => true, 'density' => 'comfortable'])
+        ->and(ModuleKey::Lists->defaultOptions())->toBe(['row_actions' => false, 'row_ids' => true, 'sticky_save' => true, 'sticky_header' => true, 'density' => 'comfortable'])
         ->and(ModuleKey::Lists->enabledByDefault())->toBeFalse()
         ->and(ModuleKey::Lists->choices('density'))->toBe(['comfortable', 'compact'])
         ->and(ModuleKey::Lists->choices('row_actions'))->toBeNull()

@@ -17,6 +17,9 @@ use Pollora\Comb\Domain\Settings\ModuleSettings;
  *
  * - `row_actions` (off): Edit, Trash, View and the other row actions are always visible instead of showing on hover, with
  *   larger touch targets under the mobile breakpoint of WordPress (782px).
+ * - `row_ids` (on): the ID of the post is the first of the row actions, `ID: 42`, in every list of posts (posts, pages,
+ *   custom post types, media), as WooCommerce does for its products, which keep their own. It is plain text a
+ *   double click selects, for the REST API, a shortcode or a query.
  * - `sticky_save`: the Save button bar of the classic settings screens sticks to the bottom of the viewport.
  * - `sticky_header`: the header row of the list tables stays visible below the admin bar. The bulk actions bar scrolls
  *   away, with no background of its own.
@@ -44,6 +47,13 @@ final class ListsModule implements Module
 
     public function register(HookRegistrar $hooks, ModuleSettings $settings): void
     {
+        if ($settings->flag('row_ids')) {
+            // Late, so that a plugin that adds its own ID (WooCommerce, for its products) has done it already.
+            foreach (['post_row_actions', 'page_row_actions', 'media_row_actions'] as $filter) {
+                $hooks->addFilter($filter, self::rowId(...), 99, 2);
+            }
+        }
+
         if (self::css($settings) === '') {
             return;
         }
@@ -51,6 +61,18 @@ final class ListsModule implements Module
         $hooks->addAction('admin_print_styles', static function () use ($settings): void {
             self::printStyles($settings);
         }, 10, 0);
+    }
+
+    /**
+     * Puts `ID: 42` first among the row actions of a post, unless a plugin already has.
+     */
+    public static function rowId(mixed $actions, mixed $post = null): mixed
+    {
+        if (! is_array($actions) || isset($actions['id']) || isset($actions['comb-id']) || ! is_object($post) || ! isset($post->ID) || ! is_numeric($post->ID)) {
+            return $actions;
+        }
+
+        return ['comb-id' => 'ID: '.(int) $post->ID] + $actions;
     }
 
     /**
@@ -74,6 +96,10 @@ final class ListsModule implements Module
 
         if ($settings->flag('row_actions')) {
             $css .= self::rowActions();
+        }
+
+        if ($settings->flag('row_ids')) {
+            $css .= '.row-actions .comb-id{opacity:.7;user-select:all}';
         }
 
         if ($settings->flag('sticky_save')) {

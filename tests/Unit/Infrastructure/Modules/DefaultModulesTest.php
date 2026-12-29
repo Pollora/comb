@@ -519,16 +519,16 @@ it('prints a script that is valid JavaScript', function (): void {
 
 it('prints the lists styles in the administration only, and only when an option asks for one', function (): void {
     $on = registered(new ListsModule);
-    $none = registered(new ListsModule, new ModuleSettings(ModuleKey::Lists, true, ['row_actions' => false, 'sticky_save' => false, 'sticky_header' => false, 'density' => 'comfortable']));
+    $none = registered(new ListsModule, new ModuleSettings(ModuleKey::Lists, true, ['row_actions' => false, 'row_ids' => false, 'sticky_save' => false, 'sticky_header' => false, 'density' => 'comfortable']));
 
     expect($on->added('admin_print_styles'))->not()->toBeNull()
-        ->and($on->calls)->toHaveCount(1)
+        ->and($on->calls)->toHaveCount(4)
         ->and($none->calls)->toBe([]);
 });
 
 it('asks for each lists rule through its own option', function (): void {
     $css = static fn (array $options): string => ListsModule::css(new ModuleSettings(ModuleKey::Lists, true, [...ModuleKey::Lists->defaultOptions(), ...$options]));
-    $off = ['row_actions' => false, 'sticky_save' => false, 'sticky_header' => false];
+    $off = ['row_actions' => false, 'row_ids' => false, 'sticky_save' => false, 'sticky_header' => false];
 
     expect($css($off))->toBe('')
         ->and($css([...$off, 'row_actions' => true]))->toContain('.row-actions')->not()->toContain('sticky')
@@ -682,4 +682,27 @@ it('hooks the regrouping for a shop alone, and only gives an immersion when the 
         ->and(MenuModule::immersion($settings, $menu))->toBe(['members' => ['woocommerce', 'edit.php?post_type=product'], 'back' => 'Dashboard'])
         ->and(MenuModule::immersion($settings, [55 => $menu[55]]))->toBeNull()
         ->and(MenuModule::immersion($settings, []))->toBeNull();
+});
+
+it('puts the ID of a post first among its row actions, once, and leaves what it cannot read alone', function (): void {
+    $post = new WP_Post(42, 'page');
+    $actions = ['edit' => '<a>Edit</a>', 'trash' => '<a>Trash</a>'];
+
+    expect(ListsModule::rowId($actions, $post))->toBe(['comb-id' => 'ID: 42', ...$actions])
+        ->and(array_key_first(ListsModule::rowId($actions, $post)))->toBe('comb-id')
+        ->and(ListsModule::rowId(['id' => 'ID: 42', ...$actions], $post))->toBe(['id' => 'ID: 42', ...$actions])
+        ->and(ListsModule::rowId(ListsModule::rowId($actions, $post), $post))->toBe(['comb-id' => 'ID: 42', ...$actions])
+        ->and(ListsModule::rowId($actions, null))->toBe($actions)
+        ->and(ListsModule::rowId($actions, new stdClass))->toBe($actions)
+        ->and(ListsModule::rowId('not an array', $post))->toBe('not an array');
+});
+
+it('hooks the row IDs on the lists of posts, pages and media, late, and only when the option is on', function (): void {
+    $on = registered(new ListsModule);
+    $off = registered(new ListsModule, new ModuleSettings(ModuleKey::Lists, true, ['row_ids' => false, 'row_actions' => false, 'sticky_save' => false, 'sticky_header' => false, 'density' => 'comfortable']));
+
+    expect($on->priority('post_row_actions'))->toBe(99)
+        ->and($on->priority('page_row_actions'))->toBe(99)
+        ->and($on->priority('media_row_actions'))->toBe(99)
+        ->and($off->calls)->toBe([]);
 });

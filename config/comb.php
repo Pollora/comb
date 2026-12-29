@@ -77,7 +77,7 @@ return [
     // For example: 'notices' => ['threshold' => 3, 'title' => 'Alerts', 'labels' => ['Alerts' => ['fr' => 'Alertes']]],
     'notices' => false,
 
-    // The lists of the administration, in pure CSS: row actions always visible ('row_actions', off: they show on hover as in WordPress), the Save bar of the settings
+    // The lists of the administration, in pure CSS: the ID of the post first among the row actions ('row_ids'), row actions always visible ('row_actions', off: they show on hover as in WordPress), the Save bar of the settings
     // screens stuck to the bottom ('sticky_save'), the header row stuck under the admin bar
     // ('sticky_header'), on once the module is; and the density of the rows ('density': 'comfortable' or 'compact').
     // For example: 'lists' => ['density' => 'compact', 'sticky_save' => false],
