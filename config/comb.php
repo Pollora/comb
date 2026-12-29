@@ -60,4 +60,10 @@ return [
     // The side menu of the administration, with entries gathered into groups (a label, the slugs it gathers).
     // For example: 'menu' => ['groups' => ['Content' => ['edit.php', 'edit.php?post_type=page', 'upload.php']]],
     'menu' => false,
+
+    // The lists of the administration, in pure CSS: row actions always visible ('row_actions'), the Save bar of the settings
+    // screens stuck to the bottom ('sticky_save'), the header row and bulk actions bar stuck under the admin bar
+    // ('sticky_header'), all on once the module is; and the density of the rows ('density': 'comfortable' or 'compact').
+    // For example: 'lists' => ['density' => 'compact', 'sticky_save' => false],
+    'lists' => false,
 ];

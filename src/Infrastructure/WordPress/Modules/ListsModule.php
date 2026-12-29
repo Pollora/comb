@@ -1,0 +1,149 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Pollora\Comb\Infrastructure\WordPress\Modules;
+
+use Pollora\Comb\Application\Module;
+use Pollora\Comb\Application\Port\HookRegistrar;
+use Pollora\Comb\Domain\Module\ModuleKey;
+use Pollora\Comb\Domain\Settings\ModuleSettings;
+
+/**
+ * Makes the list tables of the administration, and the long settings screens, easier to use. Pure CSS, printed in the
+ * administration only.
+ *
+ * Options, all on once the module is (`density` is a choice):
+ *
+ * - `row_actions`: Edit, Trash, View and the other row actions are always visible instead of showing on hover, with
+ *   larger touch targets under the mobile breakpoint of WordPress (782px).
+ * - `sticky_save`: the Save button bar of the classic settings screens sticks to the bottom of the viewport.
+ * - `sticky_header`: the header row of the list tables and the bulk actions bar stay visible below the admin bar. On
+ *   a narrow screen, where the bulk actions bar wraps over several lines, only the header row sticks.
+ * - `density`: `comfortable` (the default, nothing changes) or `compact`, tighter rows in the list tables.
+ *
+ * No colour is set: text inherits from the admin colour scheme, tints are drawn from it with `color-mix()`, and the
+ * only accent is the one of the scheme. Off by default.
+ */
+final class ListsModule implements Module
+{
+    /** The height of the admin bar, and its height under the mobile breakpoint. */
+    private const string BAR = '32px';
+
+    private const string BAR_MOBILE = '46px';
+
+    /** The height of the bulk actions bar of a list table: 30px, its 6px and 4px margins, and its 5px of padding. */
+    private const string TABLENAV = '45px';
+
+    public function key(): ModuleKey
+    {
+        return ModuleKey::Lists;
+    }
+
+    public function isSupported(): bool
+    {
+        return true;
+    }
+
+    public function register(HookRegistrar $hooks, ModuleSettings $settings): void
+    {
+        if (self::css($settings) === '') {
+            return;
+        }
+
+        $hooks->addAction('admin_print_styles', static function () use ($settings): void {
+            self::printStyles($settings);
+        }, 10, 0);
+    }
+
+    /**
+     * Prints the style block; nothing when no option asks for a rule.
+     */
+    public static function printStyles(ModuleSettings $settings): void
+    {
+        $css = self::css($settings);
+
+        if ($css !== '') {
+            echo '<style id="comb-lists">'.$css.'</style>';
+        }
+    }
+
+    /**
+     * The rules the options ask for, minified; empty when none does.
+     */
+    public static function css(ModuleSettings $settings): string
+    {
+        $css = '';
+
+        if ($settings->flag('row_actions')) {
+            $css .= self::rowActions();
+        }
+
+        if ($settings->flag('sticky_save')) {
+            $css .= self::stickySave();
+        }
+
+        if ($settings->flag('sticky_header')) {
+            $css .= self::stickyHeader();
+        }
+
+        if ($settings->choice('density') === 'compact') {
+            $css .= self::compact();
+        }
+
+        return $css;
+    }
+
+    /**
+     * Core moves the row actions off screen and brings them back on hover or focus. They stay in the flow instead.
+     */
+    private static function rowActions(): string
+    {
+        return '.wp-list-table .row-actions{position:static;left:auto}'
+            .'@media (max-width:782px){'
+            .'.wp-list-table .row-actions a{display:inline-block;padding:10px 6px;min-height:24px}'
+            .'}';
+    }
+
+    /**
+     * The bar sticks to the bottom edge of its form. The background is the canvas colour of the browser under a
+     * faint tint of the text colour: solid, so that the fields scrolling under it never show through, and readable
+     * with every colour scheme of the admin, whose text colour it follows.
+     */
+    private static function stickySave(): string
+    {
+        return '#wpbody-content form>p.submit,#wpbody-content form>.submit{position:sticky;bottom:0;z-index:5;margin-bottom:0;padding-inline:12px;'
+            .'color:inherit;background:linear-gradient(color-mix(in srgb,currentColor 4%,transparent),color-mix(in srgb,currentColor 4%,transparent)),Canvas;'
+            .'border-top:1px solid color-mix(in srgb,currentColor 15%,transparent)}';
+    }
+
+    /**
+     * The header row and the bulk actions bar stay below the admin bar, which is 32px high, 46px under 782px and
+     * scrolls away under 600px. The header row sits under the bulk actions bar where both stick.
+     */
+    private static function stickyHeader(): string
+    {
+        $fill = 'background:linear-gradient(color-mix(in srgb,currentColor 4%,transparent),color-mix(in srgb,currentColor 4%,transparent)),Canvas';
+
+        return '.wp-list-table thead th,.wp-list-table thead td{position:sticky;top:calc('.self::BAR.' + '.self::TABLENAV.');z-index:3;'.$fill.'}'
+            .'.tablenav.top{position:sticky;top:'.self::BAR.';z-index:4;'.$fill.'}'
+            .'@media (max-width:782px){'
+            .'.wp-list-table thead th,.wp-list-table thead td{top:'.self::BAR_MOBILE.'}'
+            .'.tablenav.top{position:static}'
+            .'}'
+            .'@media (max-width:600px){'
+            .'.wp-list-table thead th,.wp-list-table thead td{top:0}'
+            .'}';
+    }
+
+    /**
+     * Tighter rows, through one custom property that a theme of the admin can still override.
+     */
+    private static function compact(): string
+    {
+        return '.wp-list-table{--comb-row-padding:3px}'
+            .'@media (min-width:783px){'
+            .'.wp-list-table tbody td,.wp-list-table tbody th:not(.check-column){padding-block:var(--comb-row-padding)}'
+            .'}';
+    }
+}

@@ -11,6 +11,7 @@ use Pollora\Comb\Infrastructure\WordPress\Modules\EmbedsModule;
 use Pollora\Comb\Infrastructure\WordPress\Modules\EmojiModule;
 use Pollora\Comb\Infrastructure\WordPress\Modules\FeedsModule;
 use Pollora\Comb\Infrastructure\WordPress\Modules\HeadLinksModule;
+use Pollora\Comb\Infrastructure\WordPress\Modules\ListsModule;
 use Pollora\Comb\Infrastructure\WordPress\Modules\MenuModule;
 use Pollora\Comb\Infrastructure\WordPress\Modules\NiceSearchModule;
 use Pollora\Comb\Infrastructure\WordPress\Modules\PingsModule;
@@ -41,6 +42,7 @@ final class DefaultModules
             new NiceSearchModule,
             new AdminModule,
             new MenuModule,
+            new ListsModule,
         ];
     }
 }

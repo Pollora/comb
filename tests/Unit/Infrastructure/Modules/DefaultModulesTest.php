@@ -12,6 +12,7 @@ use Pollora\Comb\Infrastructure\WordPress\Modules\EmbedsModule;
 use Pollora\Comb\Infrastructure\WordPress\Modules\EmojiModule;
 use Pollora\Comb\Infrastructure\WordPress\Modules\FeedsModule;
 use Pollora\Comb\Infrastructure\WordPress\Modules\HeadLinksModule;
+use Pollora\Comb\Infrastructure\WordPress\Modules\ListsModule;
 use Pollora\Comb\Infrastructure\WordPress\Modules\MenuModule;
 use Pollora\Comb\Infrastructure\WordPress\Modules\NiceSearchModule;
 use Pollora\Comb\Infrastructure\WordPress\Modules\PingsModule;
@@ -356,4 +357,42 @@ it('prints styles that set no colour of their own', function (): void {
 
     expect($css)->toContain('var(--wp-admin-theme-color', 'color-mix(in srgb,currentColor')
         ->and($css)->not()->toMatch('/#[0-9a-f]{3,6}\b(?!\s*[;,)])|rgb\(|hsl\(/i');
+});
+
+it('prints the lists styles in the administration only, and only when an option asks for one', function (): void {
+    $on = registered(new ListsModule);
+    $none = registered(new ListsModule, new ModuleSettings(ModuleKey::Lists, true, ['row_actions' => false, 'sticky_save' => false, 'sticky_header' => false, 'density' => 'comfortable']));
+
+    expect($on->added('admin_print_styles'))->not()->toBeNull()
+        ->and($on->calls)->toHaveCount(1)
+        ->and($none->calls)->toBe([]);
+});
+
+it('asks for each lists rule through its own option', function (): void {
+    $css = static fn (array $options): string => ListsModule::css(new ModuleSettings(ModuleKey::Lists, true, [...ModuleKey::Lists->defaultOptions(), ...$options]));
+    $off = ['row_actions' => false, 'sticky_save' => false, 'sticky_header' => false];
+
+    expect($css($off))->toBe('')
+        ->and($css([...$off, 'row_actions' => true]))->toContain('.row-actions')->not()->toContain('sticky')
+        ->and($css([...$off, 'sticky_save' => true]))->toContain('p.submit', 'position:sticky;bottom:0')->not()->toContain('.row-actions')
+        ->and($css([...$off, 'sticky_header' => true]))->toContain('thead th', '.tablenav.top', 'top:32px', 'top:46px')
+        ->and($css([...$off, 'density' => 'compact']))->toContain('--comb-row-padding')
+        ->and($css([...$off, 'density' => 'comfortable']))->toBe('');
+});
+
+it('prints lists styles that set no colour of their own', function (): void {
+    ob_start();
+    ListsModule::printStyles(ModuleSettings::defaults(ModuleKey::Lists)->switched(true));
+    $css = (string) ob_get_clean();
+    ob_start();
+    ListsModule::printStyles(new ModuleSettings(ModuleKey::Lists, true, [...ModuleKey::Lists->defaultOptions(), 'density' => 'compact']));
+    $compact = (string) ob_get_clean();
+
+    expect($css)->toStartWith('<style id="comb-lists">')
+        ->and($css)->toContain('color-mix(in srgb,currentColor')->not()->toContain('--comb-row-padding')
+        ->and($compact)->toContain('--comb-row-padding:3px', 'var(--comb-row-padding)');
+
+    foreach ([$css, $compact] as $block) {
+        expect($block)->not()->toMatch('/#[0-9a-f]{3,6}\b(?!\s*[;,)])|rgb\(|rgba\(|hsl\(/i');
+    }
 });

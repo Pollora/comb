@@ -4,6 +4,10 @@ All notable changes to this package are documented here. The format follows [Kee
 
 ## Unreleased
 
+### Added
+
+- The `lists` module (off by default), in pure CSS: row actions always visible (`row_actions`), the Save bar of the classic settings screens stuck to the bottom (`sticky_save`), the header row and bulk actions bar of the list tables stuck under the admin bar (`sticky_header`), and a `density` option (`'comfortable'` or `'compact'`) for the rows.
+
 ## 0.3.0 - 2026-12-28
 
 ### Added

@@ -11,6 +11,7 @@ use Pollora\Comb\Infrastructure\WordPress\Modules\AdminModule;
 use Pollora\Comb\Infrastructure\WordPress\Modules\CommentsModule;
 use Pollora\Comb\Infrastructure\WordPress\Modules\EmbedsModule;
 use Pollora\Comb\Infrastructure\WordPress\Modules\FeedsModule;
+use Pollora\Comb\Infrastructure\WordPress\Modules\ListsModule;
 use Pollora\Comb\Infrastructure\WordPress\Modules\PingsModule;
 
 require_once __DIR__.'/helpers.php';
@@ -377,4 +378,18 @@ it('leaves the parent alone for a screen outside the groups', function (): void 
             ->and($regrouping->submenuFile('upload.php'))->toBe('upload.php')
             ->and(array_column($GLOBALS['menu'], 2))->toBe(['comb-group-site', 'upload.php']);
     });
+});
+
+it('prints the lists style in the administration, and only there', function (): void {
+    $this->hooks = enable(new ListsModule);
+
+    ob_start();
+    do_action('admin_print_styles');
+    $css = (string) ob_get_clean();
+
+    expect($css)->toContain('<style id="comb-lists">', '.row-actions', 'position:sticky');
+
+    ob_start();
+    do_action('wp_print_styles');
+    expect((string) ob_get_clean())->not()->toContain('comb-lists');
 });
