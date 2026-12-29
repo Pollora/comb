@@ -59,11 +59,11 @@ final class MenuModule implements Module
     {
         echo '<style id="comb-menu">'
             .'#adminmenu .wp-submenu a.comb-entry,#adminmenu .wp-submenu a.comb-child{border-inline-start:3px solid transparent}'
-            .'#adminmenu .wp-submenu a.comb-entry{font-weight:600}'
+            .'#adminmenu .wp-submenu a.comb-entry{display:flex;align-items:center;gap:6px;font-weight:600}'
             .'#adminmenu .wp-submenu a.comb-entry:not(.wp-first-item){margin-top:6px;border-top:1px solid color-mix(in srgb,currentColor 18%,transparent)}'
             .'#adminmenu .wp-submenu a.comb-child{padding-inline-start:12px;font-size:12px;opacity:.8}'
             .'#adminmenu .wp-submenu a.comb-entry.current,#adminmenu .wp-submenu a.comb-child.current{border-inline-start-color:var(--wp-admin-theme-color,currentColor);opacity:1}'
-            .'#adminmenu .wp-submenu .comb-icon{display:inline-block;width:16px;height:16px;margin-inline-end:6px;vertical-align:-3px;opacity:.8}'
+            .'#adminmenu .wp-submenu .comb-icon{flex:none;width:16px;height:16px;opacity:.8}'
             .'#adminmenu .wp-submenu .comb-icon:before{width:16px;height:16px;font-size:16px;line-height:16px}'
             .'#adminmenu .wp-submenu .comb-mask{background:currentColor;-webkit-mask:var(--comb-icon) center/contain no-repeat;mask:var(--comb-icon) center/contain no-repeat}'
             .'</style>';
