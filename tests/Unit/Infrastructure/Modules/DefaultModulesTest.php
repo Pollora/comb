@@ -643,7 +643,7 @@ it('hooks the polish styles and the status pills only for the options that are s
 it('gives the boxes and the tables one line and one radius, and keeps the sticky header working', function (): void {
     $css = static fn (array $options): string => PolishModule::css(new ModuleSettings(ModuleKey::Polish, true, [...ModuleKey::Polish->defaultOptions(), ...$options]));
 
-    expect($css(['primary_actions' => false, 'status_pills' => false]))->toContain('.postbox', '.card', '.plugin-card', '.widefat', 'var(--comb-radius,6px)', 'overflow:clip')
+    expect($css(['primary_actions' => false, 'status_pills' => false]))->toContain('.postbox', '.card', '.plugin-card', '.widefat', 'var(--comb-radius,6px)', 'overflow:clip', 'var(--wpds-border-radius-md,4px)', 'body.wp-admin.wp-core-ui input[type=search]', 'body.wp-admin .notice,body.wp-admin div.updated')
         ->not()->toContain('overflow:hidden')->not()->toContain('comb-pill')
         ->and($css(['cards' => false, 'status_pills' => false]))->toContain('.wp-heading-inline+.page-title-action', 'margin-inline-start:12px', 'var(--wp-admin-theme-color,AccentColor)', 'darker-10')->not()->toContain('.postbox')
         ->and($css(['cards' => false, 'primary_actions' => false]))->toContain('.comb-pill--draft', '.comb-pill--future')->not()->toContain('.postbox')

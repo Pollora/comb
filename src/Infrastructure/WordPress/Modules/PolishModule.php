@@ -122,9 +122,12 @@ final class PolishModule implements Module
     }
 
     /**
-     * One look for every box and table: the same thin line, the same corners, no shadow. The tables turn to separate
-     * borders so that the corners can be round; the clip keeps their cells inside, and unlike `hidden` it leaves the
-     * sticky header of the lists working.
+     * One look for every box, table and field: the same thin line, the same corners, no shadow. The tables turn to
+     * separate borders so that the corners can be round; the clip keeps their cells inside, and unlike `hidden` it
+     * leaves the sticky header of the lists working.
+     * The fields, the buttons and the notices take the corner and the line of the design system of WordPress, the one
+     * the block editor and the recent screens (Connectors) are drawn with; before WordPress 7, where it does not
+     * exist, the fallbacks are its own values.
      */
     private static function cards(): string
     {
@@ -137,7 +140,26 @@ final class PolishModule implements Module
             .'.widefat{border-collapse:separate;border-spacing:0;border:1px solid '.$line.';border-radius:'.$radius.';box-shadow:none;overflow:clip}'
             .'.widefat>thead>tr>*,.widefat>tbody>tr>*,.widefat>tfoot>tr>*{border-color:'.$line.'}'
             .'.widefat>tbody>tr:last-child>*{border-block-end:0}'
-            .'.widefat>tfoot>tr>*{border-block-start:0}';
+            .'.widefat>tfoot>tr>*{border-block-start:0}'
+            .self::fields();
+    }
+
+    /**
+     * The fields, the buttons and the notices: the corner `md` of the design system, a line that reads on the page, and
+     * a notice that keeps its coloured edge but loses its shadow.
+     */
+    private static function fields(): string
+    {
+        $corner = 'var(--wpds-border-radius-md,4px)';
+        $stroke = 'var(--wpds-color-stroke-surface-neutral-strong,#8c8f94)';
+        $fields = implode(',', array_map(
+            static fn (string $field): string => 'body.wp-admin.wp-core-ui '.$field,
+            ['select', 'input[type=text]', 'input[type=search]', 'input[type=email]', 'input[type=url]', 'input[type=tel]', 'input[type=number]', 'input[type=password]', 'input[type=date]', 'textarea'],
+        ));
+
+        return $fields.'{border-radius:'.$corner.';border-color:'.$stroke.'}'
+            .'body.wp-admin.wp-core-ui .button,body.wp-admin.wp-core-ui .button-primary,body.wp-admin.wp-core-ui .page-title-action{border-radius:'.$corner.'}'
+            .'body.wp-admin .notice,body.wp-admin div.updated,body.wp-admin div.error{border-radius:'.$corner.';box-shadow:none;border-block-color:'.self::LINE.';border-inline-end-color:'.self::LINE.'}';
     }
 
     /**
