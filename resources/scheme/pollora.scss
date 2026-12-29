@@ -55,6 +55,20 @@ $paper: #f5f1f0; // the page: a warm grey, 14.9:1 under the text of core
 	$custom-welcome-panel: "false"
 );
 
+// The secondary buttons are plain: the ink on white with a thin neutral line, the action colour only under the pointer.
+body.wp-admin.wp-core-ui .button:where(:not(.button-primary, .button-link, .button-link-delete, .wp-color-result, :disabled, [aria-disabled="true"], .disabled)) {
+	color: $ink;
+	background: #fff;
+	border-color: #d9d1d7;
+}
+
+body.wp-admin.wp-core-ui .button:where(:not(.button-primary, .button-link, .button-link-delete, .wp-color-result, :disabled, [aria-disabled="true"], .disabled)):hover,
+body.wp-admin.wp-core-ui .button:where(:not(.button-primary, .button-link, .button-link-delete, .wp-color-result, :disabled, [aria-disabled="true"], .disabled)):focus {
+	color: $action;
+	background: #fff;
+	border-color: $action;
+}
+
 // The primary buttons take the gradient of the site, deepened on hover; a disabled button is plain.
 .wp-core-ui .button-primary:where(:not(:disabled, [aria-disabled="true"], .disabled)) {
 	background-image: $gradient;

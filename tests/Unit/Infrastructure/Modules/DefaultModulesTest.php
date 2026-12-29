@@ -643,7 +643,7 @@ it('hooks the polish styles and the status pills only for the options that are s
 it('gives the boxes and the tables one line and one radius, and keeps the sticky header working', function (): void {
     $css = static fn (array $options): string => PolishModule::css(new ModuleSettings(ModuleKey::Polish, true, [...ModuleKey::Polish->defaultOptions(), ...$options]));
 
-    expect($css(['primary_actions' => false, 'status_pills' => false]))->toContain('.postbox', '.card', '.plugin-card', '.widefat', 'var(--comb-radius,6px)', 'overflow:clip', 'var(--wpds-border-radius-md,4px)', 'body.wp-admin.wp-core-ui input[type=search]', 'body.wp-admin .notice,body.wp-admin div.updated')
+    expect($css(['primary_actions' => false, 'status_pills' => false]))->toContain('.postbox', '.card', '.plugin-card', '.widefat', 'var(--comb-radius,6px)', 'overflow:clip', 'border-radius:var(--comb-radius,6px);border-color:var(--wpds-color-stroke-surface-neutral,#c3c4c7)', '.search-box input[type=search]', 'min-height:36px', 'body.wp-admin.wp-core-ui input[type=search]', 'body.wp-admin .notice,body.wp-admin div.updated')
         ->not()->toContain('overflow:hidden')->not()->toContain('comb-pill')
         ->and($css(['cards' => false, 'status_pills' => false]))->toContain('.wp-heading-inline+.page-title-action', 'margin-inline-start:12px', 'var(--wp-admin-theme-color,AccentColor)', 'darker-10')->not()->toContain('.postbox')
         ->and($css(['cards' => false, 'primary_actions' => false]))->toContain('.comb-pill--draft', '.comb-pill--future')->not()->toContain('.postbox')
@@ -658,11 +658,11 @@ it('puts the content on a panel with a rounded corner drawn in the colour of the
         ->and(PolishModule::css(new ModuleSettings(ModuleKey::Polish, true, [...$off, 'content_panel' => false])))->toBe('');
 });
 
-it('turns the filters above a list into tabs, hiding the pipes with a zero font size', function (): void {
+it('turns the filters above a list into a segmented control, hiding the pipes with a zero font size', function (): void {
     $off = ['cards' => false, 'primary_actions' => false, 'screen_links' => false, 'table_rows' => false, 'content_panel' => false, 'status_pills' => false];
     $css = PolishModule::css(new ModuleSettings(ModuleKey::Polish, true, [...$off, 'filter_tabs' => true]));
 
-    expect($css)->toContain('.subsubsub li{margin:0;font-size:0', 'body.wp-admin .subsubsub a.current{color:inherit;font-weight:600;border-block-end-color:var(--wp-admin-theme-color,currentColor)}')
+    expect($css)->toContain('.subsubsub li{margin:0;font-size:0', 'body.wp-admin .subsubsub a.current{color:inherit;font-weight:400;background:Canvas;border-color:var(--comb-line,')
         ->and(PolishModule::css(new ModuleSettings(ModuleKey::Polish, true, [...$off, 'filter_tabs' => false])))->toBe('');
 });
 
@@ -670,7 +670,7 @@ it('gives the rows of the lists one height, one line, no zebra and a faint accen
     $off = ['cards' => false, 'primary_actions' => false, 'screen_links' => false, 'status_pills' => false];
     $css = PolishModule::css(new ModuleSettings(ModuleKey::Polish, true, [...$off, 'table_rows' => true]));
 
-    expect($css)->toContain('@media (min-width:783px){.wp-list-table tbody>tr>*{height:var(--comb-row-height,48px)', 'border-block-end:1px solid var(--comb-line,', '.wp-list-table.widefat{border:0;border-radius:0', 'background:var(--comb-page,#f0f0f1)', '.wp-list-table.striped>tbody>tr:nth-child(odd):not(.active,.inactive,.update,.plugin-update-tr){background-color:transparent}', ':hover:not(.active,.inactive,.update,.plugin-update-tr){background-color:color-mix(in srgb,var(--wp-admin-theme-color,currentColor) 5%')
+    expect($css)->toContain('@media (min-width:783px){.wp-list-table tbody>tr>*{height:var(--comb-row-height,48px)', 'border-block-end:1px solid var(--comb-line,', '.wp-list-table.widefat{border:0;border-radius:0', '.wp-list-table.widefat td,.wp-list-table.widefat th{font-size:14px}', 'background:var(--comb-page,#f0f0f1)', '.wp-list-table.striped>tbody>tr:nth-child(odd):not(.active,.inactive,.update,.plugin-update-tr){background-color:transparent}', ':hover:not(.active,.inactive,.update,.plugin-update-tr){background-color:color-mix(in srgb,var(--wp-admin-theme-color,currentColor) 5%')
         ->and(PolishModule::css(new ModuleSettings(ModuleKey::Polish, true, [...$off, 'table_rows' => false])))->toBe('');
 });
 

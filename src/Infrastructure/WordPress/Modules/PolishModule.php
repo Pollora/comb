@@ -29,8 +29,8 @@ use Pollora\Comb\Domain\Settings\ModuleSettings;
  * - `content_panel`: the content area is a white panel (the canvas colour) against the menu, its top-left corner rounded
  *   with the corner `xl` of the design system, drawn in the colour of the menu so it follows any colour scheme. The
  *   header of the tables, the Screen Options bar and the footer take the colour of the panel. From tablet width up.
- * - `filter_tabs`: the filters above a list (All, Published, Trash...) become tabs: muted text, the current one in
- *   bold with an underline in the accent, and no `|` between them (core prints them as text, which is hidden by a
+ * - `filter_tabs`: the filters above a list (All, Published, Trash...) become a segmented control: muted text on a faint
+ *   track, the current one a white segment with a thin line, and no `|` between them (core prints them as text, which is hidden by a
  *   zero font size on the item).
  * - `status_pills`: the states WordPress prints after the title of a post in the lists (Draft, Pending, Scheduled,
  *   Private, Sticky...) become small pills, without the dash and the commas between them.
@@ -157,13 +157,13 @@ final class PolishModule implements Module
     }
 
     /**
-     * The fields, the buttons and the notices: the corner `md` of the design system, a line that reads on the page, and
+     * The fields, the buttons and the notices: the corner of the cards, the neutral line of the design system, and
      * a notice that keeps its coloured edge but loses its shadow.
      */
     private static function fields(): string
     {
-        $corner = 'var(--wpds-border-radius-md,4px)';
-        $stroke = 'var(--wpds-color-stroke-surface-neutral-strong,#8c8f94)';
+        $corner = self::RADIUS;
+        $stroke = 'var(--wpds-color-stroke-surface-neutral,#c3c4c7)';
         $fields = implode(',', array_map(
             static fn (string $field): string => 'body.wp-admin.wp-core-ui '.$field,
             ['select', 'input[type=text]', 'input[type=search]', 'input[type=email]', 'input[type=url]', 'input[type=tel]', 'input[type=number]', 'input[type=password]', 'input[type=date]', 'textarea'],
@@ -171,6 +171,7 @@ final class PolishModule implements Module
 
         return $fields.'{border-radius:'.$corner.';border-color:'.$stroke.'}'
             .'body.wp-admin.wp-core-ui .button,body.wp-admin.wp-core-ui .button-primary,body.wp-admin.wp-core-ui .page-title-action{border-radius:'.$corner.'}'
+            .'body.wp-admin.wp-core-ui .search-box input[type=search],body.wp-admin.wp-core-ui .search-box .button{min-height:36px}'
             .'body.wp-admin .notice,body.wp-admin div.updated,body.wp-admin div.error{border-radius:'.$corner.';box-shadow:none;border-block-color:'.self::LINE.';border-inline-end-color:'.self::LINE.'}';
     }
 
@@ -194,18 +195,19 @@ final class PolishModule implements Module
     }
 
     /**
-     * The filters above a list as tabs. The `|` is a text node of the item, so the item has no font size and its
-     * link, which holds the count, has the usual one.
+     * The filters above a list as a segmented control: a faint track with rounded corners, the current filter a white
+     * segment with a thin line. The `|` is a text node of the item, so the item has no font size and its link, which
+     * holds the count, has the usual one.
      */
     private static function filterTabs(): string
     {
-        $muted = 'color-mix(in srgb,currentColor 62%,transparent)';
+        $corner = 'var(--wpds-border-radius-lg,8px)';
 
-        return '.subsubsub{display:flex;flex-wrap:wrap;gap:4px 20px;margin:10px 0 14px}'
+        return '.subsubsub{display:inline-flex;flex-wrap:wrap;margin:10px 0 14px;background:color-mix(in srgb,currentColor 6%,Canvas);border-radius:'.$corner.'}'
             .'.subsubsub li{margin:0;font-size:0;color:inherit}'
-            .'body.wp-admin .subsubsub a{display:inline-block;padding:4px 0;font-size:13px;color:'.$muted.';text-decoration:none;border-block-end:2px solid transparent}'
+            .'body.wp-admin .subsubsub a{display:block;padding:4px 14px;font-size:13px;line-height:18px;color:color-mix(in srgb,currentColor 62%,transparent);text-decoration:none;border:1px solid transparent;border-radius:'.$corner.'}'
             .'body.wp-admin .subsubsub a:hover,body.wp-admin .subsubsub a:focus{color:inherit}'
-            .'body.wp-admin .subsubsub a.current{color:inherit;font-weight:600;border-block-end-color:var(--wp-admin-theme-color,currentColor)}';
+            .'body.wp-admin .subsubsub a.current{color:inherit;font-weight:400;background:Canvas;border-color:'.self::LINE.'}';
     }
 
     /**
@@ -222,6 +224,7 @@ final class PolishModule implements Module
             .'}'
             .'.wp-list-table.widefat{border:0;border-radius:0;background:transparent;box-shadow:none}'
             .'.wp-list-table.widefat>thead>tr>*{background:var(--comb-page,#f0f0f1);font-weight:400;color:color-mix(in srgb,currentColor 62%,transparent);border-block-end:1px solid '.self::LINE.'}'
+            .'.wp-list-table.widefat td,.wp-list-table.widefat th{font-size:14px}'
             .$row.'>*{box-shadow:none;border-block-end:1px solid '.self::LINE.'}'
             .$row.':last-child>*{border-block-end:0}'
             .'.wp-list-table.striped>tbody>tr:nth-child(odd):not(.active,.inactive,.update,.plugin-update-tr){background-color:transparent}'
