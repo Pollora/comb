@@ -644,7 +644,7 @@ it('gives the boxes and the tables one line and one radius, and keeps the sticky
 
     expect($css(['primary_actions' => false, 'status_pills' => false]))->toContain('.postbox', '.card', '.plugin-card', '.widefat', 'var(--comb-radius,6px)', 'overflow:clip')
         ->not()->toContain('overflow:hidden')->not()->toContain('comb-pill')
-        ->and($css(['cards' => false, 'status_pills' => false]))->toContain('.page-title-action', 'var(--wp-admin-theme-color,AccentColor)', 'darker-10')->not()->toContain('.postbox')
+        ->and($css(['cards' => false, 'status_pills' => false]))->toContain('.page-title-action', 'margin-inline-start:12px', 'var(--wp-admin-theme-color,AccentColor)', 'darker-10')->not()->toContain('.postbox')
         ->and($css(['cards' => false, 'primary_actions' => false]))->toContain('.comb-pill--draft', '.comb-pill--future')->not()->toContain('.postbox')
         ->and($css(['cards' => false, 'primary_actions' => false, 'status_pills' => false]))->toBe('');
 });
