@@ -13,11 +13,13 @@ use Pollora\Comb\Domain\Settings\ModuleSettings;
  * Gives the administration a lighter, more even look. Pure CSS, printed in the administration only, plus one filter
  * for the status pills.
  *
- * Options, both on once the module is:
+ * Options, all on once the module is:
  *
  * - `cards`: the boxes (the meta boxes and dashboard widgets, the cards, the plugin cards) and the tables share one
  *   thin border, one corner radius and no shadow. The radius is the custom property `--comb-radius` (6px), which a
  *   stylesheet of the administration can set.
+ * - `primary_actions`: the "Add" button next to the title of a screen (Add Post, Add Page, Add New Plugin...), which core
+ *   draws as a secondary button, is filled with the accent of the colour scheme, like a primary button.
  * - `status_pills`: the states WordPress prints after the title of a post in the lists (Draft, Pending, Scheduled,
  *   Private, Sticky...) become small pills, without the dash and the commas between them.
  *
@@ -73,6 +75,7 @@ final class PolishModule implements Module
     public static function css(ModuleSettings $settings): string
     {
         return ($settings->flag('cards') ? self::cards() : '')
+            .($settings->flag('primary_actions') ? self::primaryActions() : '')
             .($settings->flag('status_pills') ? self::pillStyles() : '');
     }
 
@@ -114,6 +117,19 @@ final class PolishModule implements Module
             .'.widefat>thead>tr>*,.widefat>tbody>tr>*,.widefat>tfoot>tr>*{border-color:'.$line.'}'
             .'.widefat>tbody>tr:last-child>*{border-block-end:0}'
             .'.widefat>tfoot>tr>*{border-block-start:0}';
+    }
+
+    /**
+     * The creation button next to the title: the accent as background and the canvas colour of the browser as text,
+     * which is white on the light administration. The hover is the darker accent core defines for its own buttons.
+     */
+    private static function primaryActions(): string
+    {
+        $accent = 'var(--wp-admin-theme-color,AccentColor)';
+        $dark = 'var(--wp-admin-theme-color-darker-10,'.$accent.')';
+
+        return '.wrap .page-title-action,.wrap .page-title-action:visited{border-color:'.$accent.';background:'.$accent.';color:Canvas}'
+            .'.wrap .page-title-action:hover,.wrap .page-title-action:focus,.wrap .page-title-action:active{border-color:'.$dark.';background:'.$dark.';color:Canvas}';
     }
 
     /**

@@ -627,9 +627,9 @@ it('declares the screen module as off by default and supported', function (): vo
 
 it('hooks the polish styles and the status pills only for the options that are set', function (): void {
     $on = registered(new PolishModule);
-    $cards = registered(new PolishModule, new ModuleSettings(ModuleKey::Polish, true, ['cards' => true, 'status_pills' => false]));
-    $pills = registered(new PolishModule, new ModuleSettings(ModuleKey::Polish, true, ['cards' => false, 'status_pills' => true]));
-    $none = registered(new PolishModule, new ModuleSettings(ModuleKey::Polish, true, ['cards' => false, 'status_pills' => false]));
+    $cards = registered(new PolishModule, new ModuleSettings(ModuleKey::Polish, true, ['cards' => true, 'primary_actions' => false, 'status_pills' => false]));
+    $pills = registered(new PolishModule, new ModuleSettings(ModuleKey::Polish, true, ['cards' => false, 'primary_actions' => false, 'status_pills' => true]));
+    $none = registered(new PolishModule, new ModuleSettings(ModuleKey::Polish, true, ['cards' => false, 'primary_actions' => false, 'status_pills' => false]));
 
     expect($on->added('admin_print_styles'))->not()->toBeNull()
         ->and($on->added('post_states_html'))->not()->toBeNull()
@@ -642,10 +642,11 @@ it('hooks the polish styles and the status pills only for the options that are s
 it('gives the boxes and the tables one line and one radius, and keeps the sticky header working', function (): void {
     $css = static fn (array $options): string => PolishModule::css(new ModuleSettings(ModuleKey::Polish, true, [...ModuleKey::Polish->defaultOptions(), ...$options]));
 
-    expect($css(['status_pills' => false]))->toContain('.postbox', '.card', '.plugin-card', '.widefat', 'var(--comb-radius,6px)', 'overflow:clip')
+    expect($css(['primary_actions' => false, 'status_pills' => false]))->toContain('.postbox', '.card', '.plugin-card', '.widefat', 'var(--comb-radius,6px)', 'overflow:clip')
         ->not()->toContain('overflow:hidden')->not()->toContain('comb-pill')
-        ->and($css(['cards' => false]))->toContain('.comb-pill--draft', '.comb-pill--future')->not()->toContain('.postbox')
-        ->and($css(['cards' => false, 'status_pills' => false]))->toBe('');
+        ->and($css(['cards' => false, 'status_pills' => false]))->toContain('.page-title-action', 'var(--wp-admin-theme-color,AccentColor)', 'darker-10')->not()->toContain('.postbox')
+        ->and($css(['cards' => false, 'primary_actions' => false]))->toContain('.comb-pill--draft', '.comb-pill--future')->not()->toContain('.postbox')
+        ->and($css(['cards' => false, 'primary_actions' => false, 'status_pills' => false]))->toBe('');
 });
 
 it('prints polish styles that set no colour of their own', function (): void {
