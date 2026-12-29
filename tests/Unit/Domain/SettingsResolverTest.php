@@ -119,3 +119,18 @@ it('reads the content options and the labels of the menu, and refuses what is no
         ->and(fn () => SettingsResolver::resolve(['menu' => ['labels' => ['Contenus' => ['fr_FR' => '']]]]))->toThrow(InvalidSettingsException::class)
         ->and(fn () => SettingsResolver::resolve(['menu' => ['content' => 'yes']]))->toThrow(InvalidSettingsException::class);
 });
+
+it('reads the threshold and the title of the notices, and refuses what is not valid', function (): void {
+    $notices = SettingsResolver::resolve(['notices' => ['threshold' => 0, 'title' => 'Alerts', 'labels' => ['Alerts' => ['fr' => 'Alertes']]]])->module(ModuleKey::Notices);
+
+    expect($notices->int('threshold'))->toBe(0)
+        ->and($notices->string('title'))->toBe('Alerts')
+        ->and($notices->labels('labels'))->toBe(['Alerts' => ['fr' => 'Alertes']])
+        ->and(SettingsResolver::resolve(['notices' => true])->module(ModuleKey::Notices)->int('threshold'))->toBe(2)
+        ->and(fn () => SettingsResolver::resolve(['notices' => ['threshold' => -1]]))->toThrow(InvalidSettingsException::class)
+        ->and(fn () => SettingsResolver::resolve(['notices' => ['threshold' => '2']]))->toThrow(InvalidSettingsException::class)
+        ->and(fn () => SettingsResolver::resolve(['notices' => ['threshold' => true]]))->toThrow(InvalidSettingsException::class)
+        ->and(fn () => SettingsResolver::resolve(['notices' => ['threshold' => 1.5]]))->toThrow(InvalidSettingsException::class)
+        ->and(fn () => SettingsResolver::resolve(['notices' => ['title' => '']]))->toThrow(InvalidSettingsException::class)
+        ->and(fn () => SettingsResolver::resolve(['notices' => ['unknown' => 1]]))->toThrow(InvalidSettingsException::class);
+});

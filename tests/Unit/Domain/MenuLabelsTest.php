@@ -29,3 +29,14 @@ it('gathers the post types of the menu but the media and the excluded ones', fun
         ->and(ContentEntries::slugs([...$types, 'attachment'], [], ['product']))->toBe(['edit.php?post_type=page', 'edit.php', 'edit.php?post_type=project'])
         ->and(ContentEntries::slugs($types, ['page', 'attachment', 'post'], ['page']))->toBe(['edit.php?post_type=page', 'upload.php', 'edit.php']);
 });
+
+it('translates the default title of the notices panel, which the configuration can override', function (): void {
+    expect(Labels::resolve('Notifications', [], 'fr_FR'))->toBe('Notifications')
+        ->and(Labels::resolve('Notifications', [], 'de_DE'))->toBe('Benachrichtigungen')
+        ->and(Labels::resolve('Notifications', [], 'es_ES'))->toBe('Notificaciones')
+        ->and(Labels::resolve('Notifications', [], 'it_IT'))->toBe('Notifiche')
+        ->and(Labels::resolve('Notifications', [], 'pt_BR'))->toBe('Notificações')
+        ->and(Labels::resolve('Notifications', [], 'nl_NL'))->toBe('Meldingen')
+        ->and(Labels::resolve('Notifications', [], 'ja'))->toBe('Notifications')
+        ->and(Labels::resolve('Notifications', ['Notifications' => ['de' => 'Hinweise']], 'de_DE'))->toBe('Hinweise');
+});

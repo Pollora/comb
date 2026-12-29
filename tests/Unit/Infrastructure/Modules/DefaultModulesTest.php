@@ -14,6 +14,7 @@ use Pollora\Comb\Infrastructure\WordPress\Modules\FeedsModule;
 use Pollora\Comb\Infrastructure\WordPress\Modules\HeadLinksModule;
 use Pollora\Comb\Infrastructure\WordPress\Modules\MenuModule;
 use Pollora\Comb\Infrastructure\WordPress\Modules\NiceSearchModule;
+use Pollora\Comb\Infrastructure\WordPress\Modules\NoticesModule;
 use Pollora\Comb\Infrastructure\WordPress\Modules\PingsModule;
 use Pollora\Comb\Infrastructure\WordPress\Modules\RandomContentModule;
 use Pollora\Comb\Infrastructure\WordPress\Modules\SelfPingsModule;
@@ -358,4 +359,54 @@ it('prints styles that set no colour of their own', function (): void {
 
     expect($css)->toContain('var(--wp-admin-theme-color', 'color-mix(in srgb,currentColor')
         ->and($css)->not()->toMatch('/#[0-9a-f]{3,6}\b(?!\s*[;,)])|rgb\(|hsl\(/i');
+});
+
+it('prints the notices panel in the administration only, through admin hooks', function (): void {
+    $hooks = registered(new NoticesModule);
+
+    expect(array_column($hooks->calls, 1))->toBe(['admin_print_styles', 'admin_print_footer_scripts'])
+        ->and($hooks->priority('admin_print_styles'))->toBe(10);
+});
+
+it('prints a script with the title in the locale of the user and the threshold', function (): void {
+    $hooks = registered(new NoticesModule, new ModuleSettings(ModuleKey::Notices, true, ['threshold' => 5, 'title' => 'Alerts', 'labels' => ['Alerts' => ['en' => 'Alerts', 'fr' => 'Alertes']]]));
+    $print = $hooks->added('admin_print_footer_scripts');
+    assert(is_callable($print));
+
+    ob_start();
+    $print();
+    $js = (string) ob_get_clean();
+
+    expect($js)->toStartWith('<script id="comb-notices-script">')
+        ->and($js)->toContain('"title":"Alerts","threshold":5')
+        ->and(NoticesModule::script('Alertes', 0))->toContain('"title":"Alertes","threshold":0')
+        ->and(NoticesModule::script('</script><b>"x"', 2))->not()->toContain('</script>');
+});
+
+it('prints a panel script and styles that set no colour of their own', function (): void {
+    ob_start();
+    NoticesModule::printStyles();
+    $css = (string) ob_get_clean();
+    $js = NoticesModule::script('Notifications', 2);
+    $colour = '/#[0-9a-f]{3,8}\b(?!\s*[;,)])|rgba?\(|hsla?\(|\b(red|blue|green|white|black|gray|grey|orange|yellow)\b/i';
+
+    expect($css)->toContain('var(--wp-admin-theme-color', 'color-mix(in srgb,currentColor')
+        ->and($css)->not()->toMatch($colour)
+        ->and($js)->not()->toMatch($colour)
+        ->and($js)->toContain('aria-expanded', 'aria-controls', "'button'");
+});
+
+it('prints a script that is valid JavaScript', function (): void {
+    $node = trim((string) shell_exec('command -v node 2>/dev/null'));
+
+    if ($node === '') {
+        $this->markTestSkipped('node is not installed');
+    }
+
+    $file = tempnam(sys_get_temp_dir(), 'comb-notices').'.js';
+    file_put_contents($file, NoticesModule::script('Notifications', 2));
+    exec(escapeshellarg($node).' --check '.escapeshellarg($file).' 2>&1', $output, $status);
+    unlink($file);
+
+    expect($status)->toBe(0, implode("\n", $output));
 });

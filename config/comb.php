@@ -62,4 +62,10 @@ return [
     // ['post', 'page'] names the ones to gather, 'groups' gathers any entries, 'labels' gives a label its text by locale.
     // For example: 'menu' => ['groups' => ['Admin' => ['users.php', 'plugins.php']], 'labels' => ['Admin' => ['fr' => 'Administration']]],
     'menu' => false,
+
+    // The notices plugins print above every screen of the administration, gathered into one collapsible "Notifications"
+    // panel by a small script (nothing changes without JavaScript). The panel starts collapsed when there are more
+    // notices than 'threshold'; errors stay visible above it. 'title' names it, 'labels' gives its text by locale.
+    // For example: 'notices' => ['threshold' => 3, 'title' => 'Alerts', 'labels' => ['Alerts' => ['fr' => 'Alertes']]],
+    'notices' => false,
 ];

@@ -4,6 +4,10 @@ All notable changes to this package are documented here. The format follows [Kee
 
 ## Unreleased
 
+### Added
+
+- The `notices` module (off by default): the notices plugins print above every screen of the administration gathered into one collapsible "Notifications (n)" panel, with a small script printed in the footer of the administration (nothing changes without JavaScript). Options: `threshold` (`2`, the count above which the panel starts collapsed), `title` and `labels` (the title by locale). Errors stay visible above the panel.
+
 ## 0.3.0 - 2026-12-28
 
 ### Added
