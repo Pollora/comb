@@ -26,12 +26,25 @@ final class Labels
         ],
     ];
 
+    /** The translations of the default title of the notices panel. */
+    public const DEFAULT_NOTIFICATIONS = [
+        'Notifications' => [
+            'en' => 'Notifications',
+            'fr' => 'Notifications',
+            'es' => 'Notificaciones',
+            'de' => 'Benachrichtigungen',
+            'it' => 'Notifiche',
+            'pt' => 'Notificações',
+            'nl' => 'Meldingen',
+        ],
+    ];
+
     /**
      * @param  array<string, array<string, string>>  $labels  label => text by locale
      */
     public static function resolve(string $label, array $labels, string $locale): string
     {
-        $texts = array_merge(self::DEFAULT_CONTENT[$label] ?? [], $labels[$label] ?? []);
+        $texts = array_merge(self::DEFAULT_CONTENT[$label] ?? [], self::DEFAULT_NOTIFICATIONS[$label] ?? [], $labels[$label] ?? []);
 
         if ($texts === []) {
             return $label;
