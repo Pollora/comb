@@ -122,6 +122,7 @@ final class SettingsResolver
 
             $options[$option] = match (true) {
                 is_bool($options[$option]) => self::bool($optionValue, $path),
+                $module->isIntOption($option) => self::nonNegativeInt($optionValue, $path),
                 $module->isGroupsOption($option) => self::groups($optionValue, $path),
                 default => self::strings($optionValue, $path),
             };
@@ -134,6 +135,15 @@ final class SettingsResolver
     {
         if (! is_bool($value)) {
             throw InvalidSettingsException::invalid($path, 'true or false');
+        }
+
+        return $value;
+    }
+
+    private static function nonNegativeInt(mixed $value, string $path): int
+    {
+        if (! is_int($value) || $value < 0) {
+            throw InvalidSettingsException::invalid($path, 'a whole number, 0 or more');
         }
 
         return $value;

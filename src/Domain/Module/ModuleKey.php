@@ -45,6 +45,9 @@ enum ModuleKey: string
     /** The side menu, with entries gathered into groups. */
     case Menu = 'menu';
 
+    /** Default Screen Options of the administration: items per page, hidden columns, hidden meta boxes. */
+    case Screen = 'screen';
+
     /**
      * Whether the module runs when the configuration says nothing about it.
      *
@@ -54,14 +57,14 @@ enum ModuleKey: string
     {
         return match ($this) {
             self::RandomContent, self::HeadLinks, self::Emoji, self::SelfPings => true,
-            self::Feeds, self::Embeds, self::Pings, self::Comments, self::NiceSearch, self::Admin, self::Menu => false,
+            self::Feeds, self::Embeds, self::Pings, self::Comments, self::NiceSearch, self::Admin, self::Menu, self::Screen => false,
         };
     }
 
     /**
      * The options of the module and their default values. A flag is a boolean; a list holds strings.
      *
-     * @return array<string, bool|list<string>|array<string, list<string>>>
+     * @return array<string, bool|int|list<string>|array<string, list<string>>>
      */
     public function defaultOptions(): array
     {
@@ -71,6 +74,7 @@ enum ModuleKey: string
             self::Comments => ['close' => true, 'hide_ui' => true, 'keep' => ['product']],
             self::Admin => ['dashboard' => true, 'footer' => true, 'prefetch' => true, 'post_by_email' => true, 'wp_logo' => true, 'available_tools' => true, 'admin_bar' => false],
             self::Menu => ['groups' => []],
+            self::Screen => ['per_page' => 50, 'hidden_columns' => [], 'hidden_meta_boxes' => []],
             default => [],
         };
     }
@@ -81,6 +85,14 @@ enum ModuleKey: string
     public function isGroupsOption(string $option): bool
     {
         return $this === self::Menu && $option === 'groups';
+    }
+
+    /**
+     * Whether the option holds a non-negative integer.
+     */
+    public function isIntOption(string $option): bool
+    {
+        return $this === self::Screen && $option === 'per_page';
     }
 
     /**

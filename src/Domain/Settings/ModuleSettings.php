@@ -12,7 +12,7 @@ use Pollora\Comb\Domain\Module\ModuleKey;
 final readonly class ModuleSettings
 {
     /**
-     * @param  array<string, bool|list<string>|array<string, list<string>>>  $options  every option of the module, defaults included
+     * @param  array<string, bool|int|list<string>|array<string, list<string>>>  $options  every option of the module, defaults included
      */
     public function __construct(
         public ModuleKey $key,
@@ -42,6 +42,16 @@ final readonly class ModuleSettings
     public function flag(string $option): bool
     {
         return ($this->options[$option] ?? false) === true;
+    }
+
+    /**
+     * The value of an integer option; 0 for an option the module does not have.
+     */
+    public function int(string $option): int
+    {
+        $value = $this->options[$option] ?? 0;
+
+        return is_int($value) ? $value : 0;
     }
 
     /**
