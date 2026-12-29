@@ -242,7 +242,7 @@ final class Labels
      */
     public static function text(string $label, array $labels, string $locale): string
     {
-        return self::pick(array_merge(self::DEFAULT_DASHBOARD[$label] ?? [], $labels[$label] ?? []), $label, $locale);
+        return self::pick(array_merge(self::DEFAULT_DASHBOARD[$label] ?? [], self::DEFAULT_CONTENT[$label] ?? [], $labels[$label] ?? []), $label, $locale);
     }
 
     /**

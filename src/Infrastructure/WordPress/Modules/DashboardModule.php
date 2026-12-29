@@ -52,7 +52,7 @@ final class DashboardModule implements Module
             if ($settings->flag('quick_actions')) {
                 wp_add_dashboard_widget('comb_quick_actions', DashboardWidgets::title($t('Quick Actions')), static function () use ($t): void {
                     echo DashboardWidgets::tiles(self::tiles($t));
-                });
+                }, null, null, 'normal', 'high');
             }
 
             if ($settings->flag('updates') && current_user_can('update_core')) {
@@ -66,13 +66,13 @@ final class DashboardModule implements Module
                         'allUrl' => admin_url('update-core.php'),
                         'none' => $t('Everything is up to date'),
                     ]);
-                });
+                }, null, null, 'side', 'high');
             }
 
             if ($settings->flag('server_health') && current_user_can('manage_options')) {
                 wp_add_dashboard_widget('comb_server', DashboardWidgets::title($t('Server Health')), static function () use ($t): void {
                     echo self::server($t);
-                });
+                }, null, null, 'side');
             }
 
             if ($settings->flag('content')) {
@@ -221,7 +221,7 @@ final class DashboardModule implements Module
     {
         $rows = [];
 
-        foreach (get_post_types(['show_ui' => true], 'objects') as $type) {
+        foreach (get_post_types(['show_ui' => true, 'public' => true], 'objects') as $type) {
             if ($type->name === 'attachment' || ! current_user_can(self::str(self::prop($type->cap, 'edit_posts')))) {
                 continue;
             }

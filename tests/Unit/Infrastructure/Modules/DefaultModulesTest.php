@@ -832,6 +832,7 @@ it('measures a quantity against its limit and picks the tone of its gauge', func
 
 it('gives the text of a dashboard widget in the locale, the configuration having the last word', function (): void {
     expect(Labels::text('Quick Actions', [], 'fr_FR'))->toBe('Actions rapides')
+        ->and(Labels::text('Content', [], 'fr_FR'))->toBe('Contenus')
         ->and(Labels::text('Quick Actions', [], 'ja'))->toBe('Quick Actions')
         ->and(Labels::text('Quick Actions', ['Quick Actions' => ['fr' => 'Raccourcis']], 'fr_FR'))->toBe('Raccourcis')
         ->and(Labels::resolve('Settings', [], 'fr_FR'))->toBe('Settings');
