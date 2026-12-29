@@ -10,7 +10,7 @@
 // The brand.
 $ink: #1d142a; // the dark violet of the logo background: the admin bar and the side menu
 $ink-deep: #150e20; // a step below, for the open submenus
-$rose: #c31851; // the interactive accent: deep enough for white text (5.9:1) and for a link on the page (5.2:1)
+$accent: #c43008; // the interactive accent, the deep end of the coral of the site: white text 5.6:1, a link on the page 5.0:1
 $coral: #ff9479; // the soft coral: the hover of a menu entry, 8.8:1 on the deep ink
 $amber: #feb017; // the bubbles: apart from the accent, so an update count is never mistaken for a button
 $lavender: #cfc6dc; // the icons and secondary menu text, 10.8:1 on the ink
@@ -23,19 +23,19 @@ $paper: #f5f1f0; // the page: a warm grey, 14.9:1 under the text of core
 	$base-color: $ink,
 	$icon-color: $lavender,
 	$text-color: $mist,
-	$highlight-color: $rose,
+	$highlight-color: $accent,
 	$notification-color: $amber,
 
 	$body-background: $paper,
 
-	$link: $rose,
-	$link-focus: color.adjust($rose, $lightness: -8%),
-	$button-color: $rose,
-	$form-checked: $rose,
+	$link: $accent,
+	$link-focus: color.adjust($accent, $lightness: -8%),
+	$button-color: $accent,
+	$form-checked: $accent,
 
 	$menu-highlight-text: #fff,
 	$menu-highlight-icon: #fff,
-	$menu-highlight-background: $rose,
+	$menu-highlight-background: $accent,
 
 	$menu-bubble-text: $ink,
 

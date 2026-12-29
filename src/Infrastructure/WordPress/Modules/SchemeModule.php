@@ -11,7 +11,7 @@ use Pollora\Comb\Domain\Scheme\SchemeChoice;
 use Pollora\Comb\Domain\Settings\ModuleSettings;
 
 /**
- * The Pollora colour scheme of the administration: a dark violet admin bar and side menu, the rose of the brand for
+ * The Pollora colour scheme of the administration: a dark violet admin bar and side menu, the coral of the brand for
  * links, buttons and the current entry, a warm grey page under the dark text of core.
  *
  * The scheme is registered like a core one, so it shows in the picker of the profile screen (Users > Profile) with its
@@ -81,13 +81,13 @@ final class SchemeModule implements Module
     }
 
     /**
-     * The swatches of the picker, from the darkest: the ink of the bar, the rose, the coral, the amber.
+     * The swatches of the picker, from the darkest: the ink of the bar, the coral, the soft coral, the amber.
      *
      * @return list<string>
      */
     public static function swatches(): array
     {
-        return ['#1d142a', '#c31851', '#ff9479', '#feb017'];
+        return ['#1d142a', '#c43008', '#ff9479', '#feb017'];
     }
 
     /**

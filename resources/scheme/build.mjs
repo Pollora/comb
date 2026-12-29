@@ -17,7 +17,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const arg = (name) => process.argv.find((a) => a.startsWith(`--${name}=`))?.split('=')[1];
 
 // The six custom properties that the editor and core read; core defines them for its own schemes in admin-schemes.css.
-const ACCENT = [0xc3, 0x18, 0x51];
+const ACCENT = [0xc4, 0x30, 0x08];
 
 const channel = (c) => { c /= 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
 const luminance = (rgb) => 0.2126 * channel(rgb[0]) + 0.7152 * channel(rgb[1]) + 0.0722 * channel(rgb[2]);
@@ -50,15 +50,15 @@ if (process.argv.includes('--audit')) {
     ['menu icon on the ink', '#cfc6dc', '#1d142a', 4.5],
     ['submenu text on the deep ink', '#cfc6dc', '#150e20', 4.5],
     ['submenu hover (coral) on the deep ink', '#ff9479', '#150e20', 4.5],
-    ['current entry: white on the rose', '#ffffff', '#c31851', 4.5],
+    ['current entry: white on the accent', '#ffffff', '#c43008', 4.5],
     ['bubble: ink on amber', '#1d142a', '#feb017', 4.5],
-    ['button: white on the rose', '#ffffff', '#c31851', 4.5],
-    ['link: rose on the page', '#c31851', '#f5f1f0', 4.5],
-    ['link: rose on a card', '#c31851', '#ffffff', 4.5],
+    ['button: white on the accent', '#ffffff', '#c43008', 4.5],
+    ['link: accent on the page', '#c43008', '#f5f1f0', 4.5],
+    ['link: accent on a card', '#c43008', '#ffffff', 4.5],
     ['text of core on the page', '#1e1e1e', '#f5f1f0', 4.5],
-    ['focus ring: rose on the page', '#c31851', '#f5f1f0', 3],
+    ['focus ring: accent on the page', '#c43008', '#f5f1f0', 3],
     ['focus ring: coral on the ink', '#ff9479', '#1d142a', 3],
-    ['current entry marker: rose on the ink', '#c31851', '#1d142a', 3],
+    ['current entry marker: accent on the ink', '#c43008', '#1d142a', 3],
   ];
   let failed = 0;
   for (const [name, fg, bg, min] of pairs) {
