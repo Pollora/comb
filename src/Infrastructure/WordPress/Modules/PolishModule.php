@@ -23,6 +23,9 @@ use Pollora\Comb\Domain\Settings\ModuleSettings;
  * - `screen_links`: the two tabs under the admin bar, Screen Options and Help, become two small icons, a gear and a
  *   question mark, as in the WooCommerce header. While a panel is open the other icon stays, dimmed. Their text stays for screen readers and shows as a tooltip, through a
  *   one-line script printed in the footer. The panels they open are the ones of WordPress.
+ * - `table_rows`: the rows of the lists are one even height (48px, the custom property `--comb-row-height`, from tablet
+ *   width up), separated by one thin line, without the zebra, and the one under the pointer takes a faint tint of the
+ *   accent. The header of the table is left as core draws it.
  * - `status_pills`: the states WordPress prints after the title of a post in the lists (Draft, Pending, Scheduled,
  *   Private, Sticky...) become small pills, without the dash and the commas between them.
  *
@@ -84,6 +87,7 @@ final class PolishModule implements Module
         return ($settings->flag('cards') ? self::cards() : '')
             .($settings->flag('primary_actions') ? self::primaryActions() : '')
             .($settings->flag('screen_links') ? self::screenLinks() : '')
+            .($settings->flag('table_rows') ? self::tableRows() : '')
             .($settings->flag('status_pills') ? self::pillStyles() : '');
     }
 
@@ -160,6 +164,24 @@ final class PolishModule implements Module
         return $fields.'{border-radius:'.$corner.';border-color:'.$stroke.'}'
             .'body.wp-admin.wp-core-ui .button,body.wp-admin.wp-core-ui .button-primary,body.wp-admin.wp-core-ui .page-title-action{border-radius:'.$corner.'}'
             .'body.wp-admin .notice,body.wp-admin div.updated,body.wp-admin div.error{border-radius:'.$corner.';box-shadow:none;border-block-color:'.self::LINE.';border-inline-end-color:'.self::LINE.'}';
+    }
+
+    /**
+     * The rows of the lists: one height, one line, no zebra, a faint accent under the pointer. The lines replace the
+     * stripes, so the plugin rows that core tints on purpose (active, inactive, update) keep their own colour.
+     * The row height is a minimum, a row with more content grows; it is below 783px that the table turns to cards.
+     */
+    private static function tableRows(): string
+    {
+        $row = '.wp-list-table tbody>tr';
+
+        return '@media (min-width:783px){'
+            .$row.'>*{height:var(--comb-row-height,48px);box-sizing:border-box;vertical-align:middle}'
+            .'}'
+            .$row.'>*{box-shadow:none;border-block-end:1px solid '.self::LINE.'}'
+            .$row.':last-child>*{border-block-end:0}'
+            .'.wp-list-table.striped>tbody>tr:nth-child(odd):not(.active,.inactive,.update,.plugin-update-tr){background-color:transparent}'
+            .$row.':hover:not(.active,.inactive,.update,.plugin-update-tr){background-color:color-mix(in srgb,var(--wp-admin-theme-color,currentColor) 5%,transparent)}';
     }
 
     /**

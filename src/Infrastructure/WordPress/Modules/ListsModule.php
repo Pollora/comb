@@ -184,7 +184,7 @@ final class ListsModule implements Module
      */
     private static function compact(): string
     {
-        return '.wp-list-table{--comb-row-padding:3px}'
+        return '.wp-list-table{--comb-row-padding:3px;--comb-row-height:0px}'
             .'@media (min-width:783px){'
             .'.wp-list-table tbody td,.wp-list-table tbody th:not(.check-column){padding-block:var(--comb-row-padding)}'
             .'}';

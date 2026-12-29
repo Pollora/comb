@@ -89,7 +89,7 @@ return [
     'screen' => false,
 
     // A lighter look for the administration: one thin border, one radius ('cards', the custom property --comb-radius
-    // sets it) for the boxes, cards and tables, the Add button next to a title filled with the accent ('primary_actions'), Screen Options and Help as two icons ('screen_links'), and the states after a title in the lists as small pills ('status_pills').
+    // sets it) for the boxes, cards and tables, the Add button next to a title filled with the accent ('primary_actions'), Screen Options and Help as two icons ('screen_links'), the rows of the lists at one height with a thin line, no zebra and a faint accent under the pointer ('table_rows'), and the states after a title in the lists as small pills ('status_pills').
     // Both are on once the module is. For example: 'polish' => ['status_pills' => false],
     'polish' => false,
 

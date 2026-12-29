@@ -647,7 +647,16 @@ it('gives the boxes and the tables one line and one radius, and keeps the sticky
         ->not()->toContain('overflow:hidden')->not()->toContain('comb-pill')
         ->and($css(['cards' => false, 'status_pills' => false]))->toContain('.wp-heading-inline+.page-title-action', 'margin-inline-start:12px', 'var(--wp-admin-theme-color,AccentColor)', 'darker-10')->not()->toContain('.postbox')
         ->and($css(['cards' => false, 'primary_actions' => false]))->toContain('.comb-pill--draft', '.comb-pill--future')->not()->toContain('.postbox')
-        ->and($css(['cards' => false, 'primary_actions' => false, 'screen_links' => false, 'status_pills' => false]))->toBe('');
+        ->and($css(['cards' => false, 'primary_actions' => false, 'screen_links' => false, 'table_rows' => false, 'status_pills' => false]))->toBe('');
+});
+
+it('gives the rows of the lists one height, one line, no zebra and a faint accent under the pointer', function (): void {
+    $off = ['cards' => false, 'primary_actions' => false, 'screen_links' => false, 'status_pills' => false];
+    $css = PolishModule::css(new ModuleSettings(ModuleKey::Polish, true, [...$off, 'table_rows' => true]));
+
+    expect($css)->toContain('@media (min-width:783px){.wp-list-table tbody>tr>*{height:var(--comb-row-height,48px)', 'border-block-end:1px solid var(--comb-line,', '.wp-list-table.striped>tbody>tr:nth-child(odd):not(.active,.inactive,.update,.plugin-update-tr){background-color:transparent}', ':hover:not(.active,.inactive,.update,.plugin-update-tr){background-color:color-mix(in srgb,var(--wp-admin-theme-color,currentColor) 5%')
+        ->not()->toContain('thead')
+        ->and(PolishModule::css(new ModuleSettings(ModuleKey::Polish, true, [...$off, 'table_rows' => false])))->toBe('');
 });
 
 it('prints polish styles that set no colour of their own', function (): void {
