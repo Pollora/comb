@@ -12,7 +12,7 @@ use Pollora\Comb\Domain\Module\ModuleKey;
 final readonly class ModuleSettings
 {
     /**
-     * @param  array<string, bool|string|list<string>|array<string, list<string>>|array<string, array<string, string>>>  $options  every option of the module, defaults included
+     * @param  array<string, bool|string|list<string>|array<string, list<string>>|array<string, string>|array<string, array<string, string>>>  $options  every option of the module, defaults included
      */
     public function __construct(
         public ModuleKey $key,
@@ -41,7 +41,7 @@ final readonly class ModuleSettings
      */
     public function with(string $option, mixed $value): self
     {
-        /** @var array<string, bool|string|list<string>|array<string, list<string>>|array<string, array<string, string>>> $options */
+        /** @var array<string, bool|string|list<string>|array<string, list<string>>|array<string, string>|array<string, array<string, string>>> $options */
         $options = [...$this->options, $option => $value];
 
         return new self($this->key, $this->enabled, $options);
@@ -121,5 +121,24 @@ final readonly class ModuleSettings
         }
 
         return $groups;
+    }
+
+    /**
+     * The value of a map option: keys, each with a text; empty for an option the module does not have.
+     *
+     * @return array<string, string>
+     */
+    public function map(string $option): array
+    {
+        $value = $this->options[$option] ?? [];
+        $map = [];
+
+        foreach (is_array($value) ? $value : [] as $key => $text) {
+            if (is_string($key) && is_string($text)) {
+                $map[$key] = $text;
+            }
+        }
+
+        return $map;
     }
 }
