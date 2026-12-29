@@ -175,3 +175,12 @@ it('reads the options of the screen module, and refuses what is not a whole numb
         ->and(fn () => SettingsResolver::resolve(['screen' => ['hidden_columns' => 'author']]))->toThrow(InvalidSettingsException::class)
         ->and(fn () => SettingsResolver::resolve(['screen' => ['hidden_meta_boxes' => [1]]]))->toThrow(InvalidSettingsException::class);
 });
+
+it('reads the shop mode of the menu, and refuses a value it does not offer', function (): void {
+    expect(SettingsResolver::resolve([])->module(ModuleKey::Menu)->choice('shop'))->toBe('off')
+        ->and(SettingsResolver::resolve(['menu' => ['shop' => 'immersive', 'shop_label' => 'Store']])->module(ModuleKey::Menu)->choice('shop'))->toBe('immersive')
+        ->and(SettingsResolver::resolve(['menu' => ['shop' => 'group', 'shop_exclude' => ['woocommerce-marketing']]])->module(ModuleKey::Menu)->list('shop_exclude'))->toBe(['woocommerce-marketing'])
+        ->and(fn () => SettingsResolver::resolve(['menu' => ['shop' => 'sidebar']]))
+        ->toThrow(InvalidSettingsException::class, 'The setting "menu.shop" must be one of off, group, immersive.')
+        ->and(fn () => SettingsResolver::resolve(['menu' => ['shop' => true]]))->toThrow(InvalidSettingsException::class);
+});

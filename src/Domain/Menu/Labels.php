@@ -52,12 +52,38 @@ final class Labels
         ],
     ];
 
+    /** The translations of the default label of the shop entry. */
+    public const DEFAULT_SHOP = [
+        'Shop' => [
+            'en' => 'Shop',
+            'fr' => 'Boutique',
+            'es' => 'Tienda',
+            'de' => 'Shop',
+            'it' => 'Negozio',
+            'pt' => 'Loja',
+            'nl' => 'Winkel',
+        ],
+    ];
+
+    /** The translations of the link that leaves the shop for the dashboard. */
+    public const DEFAULT_BACK = [
+        'Back to the dashboard' => [
+            'en' => 'Back to the dashboard',
+            'fr' => 'Retour au tableau de bord',
+            'es' => 'Volver al escritorio',
+            'de' => 'Zurück zur Übersicht',
+            'it' => 'Torna alla bacheca',
+            'pt' => 'Voltar ao painel',
+            'nl' => 'Terug naar het dashboard',
+        ],
+    ];
+
     /**
      * @param  array<string, array<string, string>>  $labels  label => text by locale
      */
     public static function resolve(string $label, array $labels, string $locale): string
     {
-        $texts = array_merge(self::DEFAULT_CONTENT[$label] ?? [], self::DEFAULT_NOTIFICATIONS[$label] ?? [], self::DEFAULT_EMPTY[$label] ?? [], $labels[$label] ?? []);
+        $texts = array_merge(self::DEFAULT_CONTENT[$label] ?? [], self::DEFAULT_NOTIFICATIONS[$label] ?? [], self::DEFAULT_EMPTY[$label] ?? [], self::DEFAULT_SHOP[$label] ?? [], self::DEFAULT_BACK[$label] ?? [], $labels[$label] ?? []);
 
         if ($texts === []) {
             return $label;

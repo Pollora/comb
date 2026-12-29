@@ -30,8 +30,11 @@ final class AdminMenuRegrouping
     /**
      * @param  \Closure(): array<string, list<string>>  $groups  group label => the slugs of the entries it gathers, worked
      *                                                           out when the menu is printed, once the post types exist
+     * @param  \Closure(array<int|string, array<int|string, mixed>>): (array{members: list<string>, back: string}|null)|null  $immersion
+     *                                                                                                                                    for an immersive section: given the menu, the slugs of its entries and the text of the way back, or null
+     *                                                                                                                                    when there is nothing to show; the menu of a screen of that section is then the section alone
      */
-    public function __construct(private readonly \Closure $groups) {}
+    public function __construct(private readonly \Closure $groups, private readonly ?\Closure $immersion = null) {}
 
     /**
      * The `parent_file` filter: gathers the entries, and names the group of the current entry.
@@ -48,19 +51,29 @@ final class AdminMenuRegrouping
         $submenu = is_array($GLOBALS['submenu'] ?? null) ? $GLOBALS['submenu'] : [];
 
         $this->originalSubmenu = $submenu;
+        $this->originalParent = is_string($parentFile) ? $parentFile : '';
+
+        $section = $this->immersion !== null ? ($this->immersion)($menu) : null;
+
+        if ($section !== null && $this->currentMember($section['members']) !== null) {
+            // Inside the section: the section alone. Its entries keep their own parents, so nothing else changes.
+            $this->regrouping = MenuRegrouper::immerse($menu, $submenu, $section['members'], $section['back']);
+            $GLOBALS['menu'] = $this->regrouping->menu;
+            $GLOBALS['submenu'] = $this->regrouping->submenu;
+
+            return $parentFile;
+        }
+
         $this->regrouping = MenuRegrouper::regroup($menu, $submenu, ($this->groups)(), self::address(...));
         $GLOBALS['menu'] = $this->regrouping->menu;
         $GLOBALS['submenu'] = $this->regrouping->submenu;
 
-        $this->originalParent = is_string($parentFile) ? $parentFile : '';
-        $self = $GLOBALS['self'] ?? null;
+        $slug = $this->currentMember(array_keys($this->regrouping->groupOf));
 
-        foreach (array_keys($this->regrouping->groupOf) as $slug) {
-            if ($this->originalParent === $slug || (empty($GLOBALS['typenow']) && $self === $slug)) {
-                $this->current = $slug;
+        if ($slug !== null) {
+            $this->current = $slug;
 
-                return $this->regrouping->groupOf[$slug];
-            }
+            return $this->regrouping->groupOf[$slug];
         }
 
         return $parentFile;
@@ -106,6 +119,24 @@ final class AdminMenuRegrouping
         $viaParent = (file_exists(WP_PLUGIN_DIR.'/'.$parentFile) && ! is_dir(WP_PLUGIN_DIR.'/'.$parent)) || file_exists($parentFile);
 
         return esc_url(add_query_arg(['page' => $slug], $viaParent ? $parent : 'admin.php'));
+    }
+
+    /**
+     * The slug, among `$slugs`, of the entry the current screen belongs to.
+     *
+     * @param  list<int|string>  $slugs
+     */
+    private function currentMember(array $slugs): ?string
+    {
+        $self = $GLOBALS['self'] ?? null;
+
+        foreach ($slugs as $slug) {
+            if ($this->originalParent === $slug || (empty($GLOBALS['typenow']) && $self === $slug)) {
+                return (string) $slug;
+            }
+        }
+
+        return null;
     }
 
     /**

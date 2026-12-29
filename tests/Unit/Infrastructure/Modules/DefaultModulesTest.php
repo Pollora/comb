@@ -667,3 +667,19 @@ it('turns the states after a title into one pill each, with the slug in a class'
         ->and(PolishModule::pills('', []))->toBe('')
         ->and(PolishModule::pills('x', ['a b"><' => 'Odd']))->toContain('comb-pill--ab');
 });
+
+it('hooks the regrouping for a shop alone, and only gives an immersion when the shop has two entries', function (): void {
+    $shop = registered(new MenuModule, new ModuleSettings(ModuleKey::Menu, true, ['content' => false, 'shop' => 'group']));
+    $off = registered(new MenuModule, new ModuleSettings(ModuleKey::Menu, true, ['content' => false, 'shop' => 'off']));
+    $settings = new ModuleSettings(ModuleKey::Menu, true, ['shop_include' => [], 'shop_exclude' => [], 'labels' => []]);
+    $menu = [
+        26 => ['Products', 'edit_products', 'edit.php?post_type=product', '', 'menu-top', 'menu-posts-product', ''],
+        55 => ['WooCommerce', 'manage_woocommerce', 'woocommerce', '', 'menu-top', 'toplevel_page_woocommerce', ''],
+    ];
+
+    expect($shop->added('parent_file'))->not()->toBeNull()
+        ->and($off->added('parent_file'))->toBeNull()
+        ->and(MenuModule::immersion($settings, $menu))->toBe(['members' => ['woocommerce', 'edit.php?post_type=product'], 'back' => 'Back to the dashboard'])
+        ->and(MenuModule::immersion($settings, [55 => $menu[55]]))->toBeNull()
+        ->and(MenuModule::immersion($settings, []))->toBeNull();
+});

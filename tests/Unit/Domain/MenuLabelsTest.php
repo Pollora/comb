@@ -47,3 +47,12 @@ it('translates the default text of an empty notifications drawer', function (): 
         ->and(Labels::resolve('No notifications', ['No notifications' => ['fr' => 'Rien à signaler']], 'fr_FR'))->toBe('Rien à signaler')
         ->and(Labels::resolve('No notifications', [], 'ja'))->toBe('No notifications');
 });
+
+it('translates the shop label and the way back to the dashboard, and lets the configuration win', function (): void {
+    expect(Labels::resolve('Shop', [], 'fr_FR'))->toBe('Boutique')
+        ->and(Labels::resolve('Shop', [], 'de_DE'))->toBe('Shop')
+        ->and(Labels::resolve('Shop', [], 'ja'))->toBe('Shop')
+        ->and(Labels::resolve('Shop', ['Shop' => ['fr' => 'Magasin']], 'fr_FR'))->toBe('Magasin')
+        ->and(Labels::resolve('Back to the dashboard', [], 'fr_FR'))->toBe('Retour au tableau de bord')
+        ->and(Labels::resolve('Back to the dashboard', [], 'es_ES'))->toBe('Volver al escritorio');
+});

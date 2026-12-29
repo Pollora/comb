@@ -11,6 +11,7 @@ use Pollora\Comb\Domain\Menu\Labels;
 use Pollora\Comb\Domain\Menu\MenuOrder;
 use Pollora\Comb\Domain\Menu\MenuTarget;
 use Pollora\Comb\Domain\Menu\MenuTitles;
+use Pollora\Comb\Domain\Menu\ShopEntries;
 use Pollora\Comb\Domain\Module\ModuleKey;
 use Pollora\Comb\Domain\Settings\ModuleSettings;
 use Pollora\Comb\Infrastructure\WordPress\AdminMenuRegrouping;
@@ -28,6 +29,12 @@ use Pollora\Comb\Infrastructure\WordPress\AdminMenuRegrouping;
  * first entry was, with the icon of its first entry in the list. Its submenu lists each gathered entry, then the
  * screens under it, all of them kept. A group needs two entries that exist; the entries the configuration does not
  * name stay where they are. Off by default.
+ *
+ * Option `shop`: `'off'` (the default), `'group'` or `'immersive'`. The entries WooCommerce and its extensions add (the
+ * shop: WooCommerce, Products, Payments, Analytics, Marketing...) are gathered into one entry, named by `shop_label`
+ * (`'Shop'`, shown as `Boutique` in French). With `'immersive'`, a screen of the shop shows only the shop in the menu,
+ * each entry with its own submenu, under a link back to the dashboard; the other screens show the one entry. `shop_include`
+ * adds slugs the detection does not know, `shop_exclude` keeps slugs out. The shop claims its entries before `content`.
  *
  * Three options work on their own, whether `content` and `groups` are on or not. `hide` lists the slugs taken off the
  * menu (`'tools.php'`, or `'options-general.php>options-discussion.php'` for a screen under an entry): a comfort, the
@@ -67,11 +74,13 @@ final class MenuModule implements Module
             $hooks->addFilter('menu_order', static fn (mixed $slugs): mixed => self::order($slugs, $settings->list('order')), PHP_INT_MAX);
         }
 
-        if ($settings->groups('groups') === [] && ! $settings->flag('content')) {
+        if ($settings->groups('groups') === [] && ! $settings->flag('content') && ! in_array($settings->choice('shop'), ['group', 'immersive'], true)) {
             return;
         }
 
-        $regrouping = new AdminMenuRegrouping(static fn (): array => self::groups($settings));
+        $section = static fn (array $menu): ?array => self::immersion($settings, $menu);
+        $immersion = $settings->choice('shop') === 'immersive' ? $section : null;
+        $regrouping = new AdminMenuRegrouping(static fn (): array => self::groups($settings), $immersion);
         $hooks->addFilter('parent_file', $regrouping->parentFile(...), PHP_INT_MAX);
         $hooks->addFilter('submenu_file', $regrouping->submenuFile(...), PHP_INT_MAX);
         $hooks->addAction('in_admin_header', $regrouping->restoreParentFile(...), 0, 0);
@@ -129,6 +138,28 @@ final class MenuModule implements Module
     }
 
     /**
+     * The section of an immersive shop: its entries, and the text of the way back to the dashboard in the language of
+     * the user; null when the shop has fewer than two entries, so that there is nothing to immerse in.
+     *
+     * @param  array<mixed>  $menu  the top-level entries, as `$menu` holds them
+     * @return array{members: list<string>, back: string}|null
+     */
+    public static function immersion(ModuleSettings $settings, array $menu): ?array
+    {
+        /** @var array<int|string, array<int|string, mixed>> $entries */
+        $entries = $menu;
+        $members = ShopEntries::slugs($entries, $settings->list('shop_include'), $settings->list('shop_exclude'));
+
+        if (count($members) < 2) {
+            return null;
+        }
+
+        $locale = function_exists('determine_locale') ? determine_locale() : 'en_US';
+
+        return ['members' => $members, 'back' => Labels::resolve('Back to the dashboard', $settings->labels('labels'), $locale)];
+    }
+
+    /**
      * The look of the rows of a group. No colour is set: the text takes the colour of the admin colour scheme, the
      * lines and tints are drawn from it, and the current row takes the accent of the scheme.
      */
@@ -160,6 +191,12 @@ final class MenuModule implements Module
 
         foreach ($settings->groups('groups') as $label => $entries) {
             $groups[Labels::resolve($label, $labels, $locale)] = $entries;
+        }
+
+        if (in_array($settings->choice('shop'), ['group', 'immersive'], true)) {
+            /** @var array<int|string, array<int|string, mixed>> $menu */
+            $menu = is_array($GLOBALS['menu'] ?? null) ? $GLOBALS['menu'] : [];
+            $groups += [Labels::resolve($settings->string('shop_label'), $labels, $locale) => ShopEntries::slugs($menu, $settings->list('shop_include'), $settings->list('shop_exclude'))];
         }
 
         if ($settings->flag('content')) {
