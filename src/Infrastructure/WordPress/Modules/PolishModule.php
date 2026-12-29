@@ -188,7 +188,7 @@ final class PolishModule implements Module
         return '@media (min-width:783px){'
             .'body.wp-admin #wpcontent,body.wp-admin #wpfooter{--comb-page:Canvas;background:Canvas}'
             .'body.wp-admin #wpcontent{min-height:calc(100vh - 32px)}'
-            .'body.wp-admin:not(.woocommerce-embed-page) #wpbody-content>#screen-meta-links{background:Canvas}'
+            .'body.wp-admin:not(.woocommerce-embed-page) #wpbody-content>#screen-meta-links{background:var(--comb-tint,Canvas)}'
             .'#adminmenuback::after{content:"";position:absolute;top:32px;left:100%;width:'.$corner.';height:'.$corner.';background-color:inherit;pointer-events:none;'
             .'-webkit-mask:radial-gradient(circle at 100% 100%,transparent '.$corner.',black 0);mask:radial-gradient(circle at 100% 100%,transparent '.$corner.',black 0)}'
             .'}';

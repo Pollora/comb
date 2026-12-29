@@ -69,6 +69,14 @@ body.wp-admin.wp-core-ui .button:where(:not(.button-primary, .button-link, .butt
 	border-color: $action;
 }
 
+// The bar of Screen Options and Help (and the header of WooCommerce, which holds the same icons) and the open tab of the
+// help are the light beige of the brand, in place of the grey of core and the pink tint of the accent.
+body.wp-admin .contextual-help-tabs .active,
+body.wp-admin #contextual-help-back,
+body.wp-admin.woocommerce-embed-page .woocommerce-layout__header {
+	background: #f5f1f0;
+}
+
 // The primary buttons take the gradient of the site, deepened on hover; a disabled button is plain.
 .wp-core-ui .button-primary:where(:not(:disabled, [aria-disabled="true"], .disabled)) {
 	background-image: $gradient;
