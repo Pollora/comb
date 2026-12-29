@@ -135,7 +135,8 @@ final class DashboardWidgets
         $css = '';
 
         if ($native) {
-            $css .= '#dashboard-widgets .postbox{padding:4px;border:1px solid '.$line.';border-radius:16px;background:color-mix(in srgb,currentColor 3%,Canvas);box-shadow:none}'
+            $css .= 'body.index-php #wpbody-content>.wrap>h1{margin-block-end:16px;font-size:22px;font-weight:600}'
+                .'#dashboard-widgets .postbox{padding:4px;border:1px solid '.$line.';border-radius:16px;background:color-mix(in srgb,currentColor 3%,Canvas);box-shadow:none}'
                 .'#dashboard-widgets .postbox-header{border:0}'
                 .'#dashboard-widgets .postbox-header .hndle{padding:10px 12px;font-size:14px;font-weight:600}'
                 .'#dashboard-widgets .postbox-header .handle-actions{opacity:0;transition:opacity .15s}'
