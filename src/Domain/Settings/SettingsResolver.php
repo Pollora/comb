@@ -120,10 +120,12 @@ final class SettingsResolver
                 throw InvalidSettingsException::unknownKey($path);
             }
 
+            $choices = $module->choices($option);
+
             $options[$option] = match (true) {
                 is_bool($options[$option]) => self::bool($optionValue, $path),
                 $module->isIntOption($option) => self::int($optionValue, $path),
-                $module->choices($option) !== null => self::choice($optionValue, $module->choices($option) ?? [], $path),
+                $choices !== null => self::choice($optionValue, $choices, $path),
                 is_string($options[$option]) => self::text($optionValue, $path),
                 $module->isLabelsOption($option) => self::labels($optionValue, $path),
                 $module->isGroupsOption($option) => self::groups($optionValue, $path),
