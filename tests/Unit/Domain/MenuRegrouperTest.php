@@ -67,6 +67,13 @@ it('lists each entry as a heading, then its other screens, dropping the one the 
     ]);
 });
 
+it('drops the submenus of the gathered entries, which WordPress would look the current screen up in again', function (): void {
+    $result = MenuRegrouper::regroup(sampleMenu(), sampleSubmenu(), ['Content' => ['edit.php', 'edit.php?post_type=page', 'upload.php']], sampleAddress(...));
+
+    expect(array_keys($result->submenu))->not->toContain('edit.php', 'edit.php?post_type=page', 'upload.php')
+        ->and(array_keys($result->submenu))->toContain('comb-group-content');
+});
+
 it('stores the address of a plugin page, worked out from its original parent', function (): void {
     $result = MenuRegrouper::regroup(sampleMenu(), sampleSubmenu(), ['Shop and posts' => ['shop', 'edit.php']], sampleAddress(...));
     $rows = $result->submenu['comb-group-shop-and-posts'];
