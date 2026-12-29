@@ -101,16 +101,22 @@ final class SchemeModule implements Module
     }
 
     /**
-     * The address of the stylesheet, versioned by the date of the file so that a new build is fetched.
+     * The address of the stylesheet, versioned by the date of the file in `v`, since core sets `ver` itself and would
+     * overwrite it, so that a new build is fetched through the year of cache.
      */
     public static function url(): string
     {
+        return admin_url('admin-ajax.php?action='.self::ACTION.'&v='.self::version());
+    }
+
+    /**
+     * The version of the stylesheet: the date of the file.
+     */
+    public static function version(): string
+    {
         $time = @filemtime(self::file());
 
-        return add_query_arg(
-            ['action' => self::ACTION, 'ver' => $time === false ? '1' : (string) $time],
-            admin_url('admin-ajax.php'),
-        );
+        return $time === false ? '1' : (string) $time;
     }
 
     /**

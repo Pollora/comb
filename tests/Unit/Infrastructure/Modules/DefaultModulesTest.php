@@ -782,3 +782,7 @@ it('takes the scheme over only once it is registered, and for a user who has non
         }
     }
 });
+
+it('versions the stylesheet by the date of its file', function (): void {
+    expect(SchemeModule::version())->toBe((string) filemtime(dirname(__DIR__, 4).'/resources/scheme/pollora.css'));
+});
