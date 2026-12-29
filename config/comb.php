@@ -60,4 +60,9 @@ return [
     // The side menu of the administration, with entries gathered into groups (a label, the slugs it gathers).
     // For example: 'menu' => ['groups' => ['Content' => ['edit.php', 'edit.php?post_type=page', 'upload.php']]],
     'menu' => false,
+
+    // Default Screen Options, for the accounts that have not set their own (a value the user saved always wins):
+    // items per page ('per_page', 0 leaves WordPress alone), columns ('hidden_columns') and meta boxes ('hidden_meta_boxes') hidden by default.
+    // For example: 'screen' => ['per_page' => 50, 'hidden_columns' => ['author', 'tags', 'comments'], 'hidden_meta_boxes' => ['postcustom']],
+    'screen' => false,
 ];

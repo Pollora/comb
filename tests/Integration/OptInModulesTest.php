@@ -12,6 +12,7 @@ use Pollora\Comb\Infrastructure\WordPress\Modules\CommentsModule;
 use Pollora\Comb\Infrastructure\WordPress\Modules\EmbedsModule;
 use Pollora\Comb\Infrastructure\WordPress\Modules\FeedsModule;
 use Pollora\Comb\Infrastructure\WordPress\Modules\PingsModule;
+use Pollora\Comb\Infrastructure\WordPress\Modules\ScreenModule;
 
 require_once __DIR__.'/helpers.php';
 
@@ -377,4 +378,46 @@ it('leaves the parent alone for a screen outside the groups', function (): void 
             ->and($regrouping->submenuFile('upload.php'))->toBe('upload.php')
             ->and(array_column($GLOBALS['menu'], 2))->toBe(['comb-group-site', 'upload.php']);
     });
+});
+
+it('gives a user without a preference the default number of items per page, and keeps the one a user saved', function (): void {
+    $this->hooks = removableHooks();
+    (new ScreenModule)->register($this->hooks, ModuleSettings::defaults(ModuleKey::Screen)->switched(true));
+    do_action('admin_init');
+
+    $user = self::factory()->user->create(['role' => 'administrator']);
+    wp_set_current_user($user);
+
+    // WordPress's own default is 20, and its own lookup of the user option is what the module has to respect.
+    expect(apply_filters('edit_post_per_page', 20))->toBe(50)
+        ->and(apply_filters('edit_page_per_page', 20))->toBe(50)
+        ->and(apply_filters('edit_category_per_page', 20))->toBe(50)
+        ->and(apply_filters('users_per_page', 20))->toBe(50)
+        ->and(apply_filters('upload_per_page', 20))->toBe(50);
+
+    update_user_option($user, 'edit_post_per_page', 10);
+
+    expect(apply_filters('edit_post_per_page', 10))->toBe(10)
+        ->and(apply_filters('edit_page_per_page', 20))->toBe(50);
+});
+
+it('hides the columns and the meta boxes by default, until the user saves a choice', function (): void {
+    $this->hooks = removableHooks();
+    (new ScreenModule)->register($this->hooks, new ModuleSettings(ModuleKey::Screen, true, ['per_page' => 0, 'hidden_columns' => ['author', 'tags'], 'hidden_meta_boxes' => ['postcustom']]));
+
+    $user = self::factory()->user->create(['role' => 'administrator']);
+    wp_set_current_user($user);
+    $screen = WP_Screen::get('edit-post');
+
+    expect(get_hidden_columns($screen))->toContain('author', 'tags');
+
+    $screen = WP_Screen::get('post');
+
+    expect(get_hidden_meta_boxes($screen))->toContain('postcustom');
+
+    update_user_option($user, 'manageedit-postcolumnshidden', ['comments']);
+    update_user_option($user, 'metaboxhidden_post', ['slugdiv']);
+
+    expect(get_hidden_columns(WP_Screen::get('edit-post')))->toBe(['comments'])
+        ->and(get_hidden_meta_boxes(WP_Screen::get('post')))->toBe(['slugdiv']);
 });

@@ -4,6 +4,10 @@ All notable changes to this package are documented here. The format follows [Kee
 
 ## Unreleased
 
+### Added
+
+- The `screen` module (off by default): default Screen Options for the administration, never over a value the user saved. Option `per_page` (50, 0 leaves WordPress alone) sets the items per page of the list tables; `hidden_columns` and `hidden_meta_boxes` hide columns and meta boxes by default.
+
 ## 0.3.0 - 2026-12-28
 
 ### Added
