@@ -88,6 +88,12 @@ return [
     // For example: 'screen' => ['per_page' => 50, 'hidden_columns' => ['author', 'tags', 'comments'], 'hidden_meta_boxes' => ['postcustom']],
     'screen' => false,
 
+    // Four widgets for the dashboard, in the look of the cards: quick actions ('quick_actions'), pending updates
+    // ('updates', 'updates_shown' of them listed), server health ('server_health', administrators only) and content counts ('content'),
+    // and the titles of the boxes of the dashboard one size ('style'). They move and hide from Screen Options like the others.
+    // The texts come in seven languages; 'labels' gives the text to show in a locale. For example: 'dashboard' => ['server_health' => false],
+    'dashboard' => false,
+
     // A lighter look for the administration: one thin border, one radius ('cards', the custom property --comb-radius
     // sets it) for the boxes, cards and tables, the Add button next to a title filled with the accent ('primary_actions'), Screen Options and Help as two icons ('screen_links'), the rows of the lists at one height with a thin line, no zebra and a faint accent under the pointer ('table_rows'), the content on a white panel with a rounded corner against the menu ('content_panel'), the filters above a list as tabs ('filter_tabs'), and the states after a title in the lists as small pills ('status_pills').
     // Both are on once the module is. For example: 'polish' => ['status_pills' => false],

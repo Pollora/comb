@@ -3,11 +3,15 @@
 declare(strict_types=1);
 
 use Pollora\Comb\Application\Module;
+use Pollora\Comb\Domain\Dashboard\Meter;
+use Pollora\Comb\Domain\Menu\Labels;
 use Pollora\Comb\Domain\Module\ModuleKey;
 use Pollora\Comb\Domain\Settings\ModuleSettings;
+use Pollora\Comb\Infrastructure\WordPress\DashboardWidgets;
 use Pollora\Comb\Infrastructure\WordPress\DefaultModules;
 use Pollora\Comb\Infrastructure\WordPress\Modules\AdminModule;
 use Pollora\Comb\Infrastructure\WordPress\Modules\CommentsModule;
+use Pollora\Comb\Infrastructure\WordPress\Modules\DashboardModule;
 use Pollora\Comb\Infrastructure\WordPress\Modules\EmbedsModule;
 use Pollora\Comb\Infrastructure\WordPress\Modules\EmojiModule;
 use Pollora\Comb\Infrastructure\WordPress\Modules\FeedsModule;
@@ -815,4 +819,51 @@ it('takes the scheme over only once it is registered, and for a user who has non
 
 it('versions the stylesheet by the date of its file', function (): void {
     expect(SchemeModule::version())->toBe((string) filemtime(dirname(__DIR__, 4).'/resources/scheme/pollora.css'));
+});
+
+it('measures a quantity against its limit and picks the tone of its gauge', function (): void {
+    expect((new Meter(0, 0))->percent())->toBe(0.0)
+        ->and((new Meter(50, 100))->tone())->toBe('ok')
+        ->and((new Meter(70, 100))->tone())->toBe('warn')
+        ->and((new Meter(95, 100))->tone())->toBe('bad')
+        ->and((new Meter(500, 100))->percent())->toBe(100.0)
+        ->and([Meter::bytes(512), Meter::bytes(33554432), Meter::bytes(1610612736)])->toBe(['512 B', '32 MB', '1.5 GB']);
+});
+
+it('gives the text of a dashboard widget in the locale, the configuration having the last word', function (): void {
+    expect(Labels::text('Quick Actions', [], 'fr_FR'))->toBe('Actions rapides')
+        ->and(Labels::text('Quick Actions', [], 'ja'))->toBe('Quick Actions')
+        ->and(Labels::text('Quick Actions', ['Quick Actions' => ['fr' => 'Raccourcis']], 'fr_FR'))->toBe('Raccourcis')
+        ->and(Labels::resolve('Settings', [], 'fr_FR'))->toBe('Settings');
+});
+
+it('draws the widgets of the dashboard from plain data, with every text escaped', function (): void {
+    $tiles = DashboardWidgets::tiles([['label' => 'A <b>', 'url' => 'https://example.org/?a=1&b=2', 'icon' => 'edit']]);
+    $texts = ['check' => 'Check', 'all' => 'All', 'checkUrl' => '/c', 'allUrl' => '/a', 'none' => 'Nothing'];
+    $items = [['name' => 'P', 'from' => '1', 'to' => '2', 'icon' => 'admin-plugins'], ['name' => 'Q', 'from' => '1', 'to' => '2', 'icon' => 'admin-plugins']];
+
+    expect($tiles)->toContain('A &lt;b&gt;', 'a=1&amp;b=2', 'dashicons-edit')->not()->toContain('<b>')
+        ->and(DashboardWidgets::updates([], 5, $texts))->toContain('Nothing')->not()->toContain('comb-list')
+        ->and(DashboardWidgets::updates($items, 1, $texts))->toContain('<strong>P</strong>', '1 &rarr; 2', 'href="/a"')->not()->toContain('<strong>Q</strong>')
+        ->and(DashboardWidgets::server([['label' => 'PHP', 'value' => '8.3']], [['label' => 'Memory', 'meter' => new Meter(32, 100)]]))->toContain('comb-meter--ok', 'style="width:32%"', '32 B / 100 B')
+        ->and(DashboardWidgets::content([['label' => 'Posts', 'url' => '/p', 'published' => 3, 'draft' => 1, 'future' => 0]], ['published' => 'Published', 'draft' => 'Drafts', 'future' => 'Scheduled']))->toContain('<td>3</td>', 'Scheduled')
+        ->and(DashboardWidgets::badge(0))->toBe('')
+        ->and(DashboardWidgets::badge(7, 'warn'))->toContain('comb-badge--warn', '>7<')
+        ->and(DashboardWidgets::title('A & B', ' <i>'))->toBe('A &amp; B <i>');
+});
+
+it('registers the dashboard widgets and styles, and prints the styles of the options that are on', function (): void {
+    $hooks = registered(new DashboardModule);
+
+    expect(array_column($hooks->calls, 1))->toContain('wp_dashboard_setup', 'admin_print_styles');
+
+    $off = ['style' => false, 'quick_actions' => false, 'updates' => false, 'server_health' => false, 'content' => false];
+
+    expect(DashboardWidgets::css(false, false))->toBe('')
+        ->and(DashboardWidgets::css(false, true))->toBe('#dashboard-widgets .postbox-header .hndle{font-size:14px;font-weight:600}')
+        ->and(DashboardWidgets::css(true, false))->toContain('#comb_quick_actions .inside,#comb_updates .inside', '.comb-tiles{display:grid', 'var(--comb-line,')
+        ->and(ModuleKey::Dashboard->defaultOptions())->toMatchArray([...array_map(static fn (bool $v): bool => ! $v, $off), 'updates_shown' => 5])
+        ->and(ModuleKey::Dashboard->isIntOption('updates_shown'))->toBeTrue()
+        ->and(ModuleKey::Dashboard->isLabelsOption('labels'))->toBeTrue()
+        ->and(ModuleKey::Dashboard->enabledByDefault())->toBeFalse();
 });

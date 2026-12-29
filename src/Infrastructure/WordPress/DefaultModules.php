@@ -7,6 +7,7 @@ namespace Pollora\Comb\Infrastructure\WordPress;
 use Pollora\Comb\Application\Module;
 use Pollora\Comb\Infrastructure\WordPress\Modules\AdminModule;
 use Pollora\Comb\Infrastructure\WordPress\Modules\CommentsModule;
+use Pollora\Comb\Infrastructure\WordPress\Modules\DashboardModule;
 use Pollora\Comb\Infrastructure\WordPress\Modules\EmbedsModule;
 use Pollora\Comb\Infrastructure\WordPress\Modules\EmojiModule;
 use Pollora\Comb\Infrastructure\WordPress\Modules\FeedsModule;
@@ -49,6 +50,7 @@ final class DefaultModules
             new NoticesModule,
             new ListsModule,
             new ScreenModule,
+            new DashboardModule,
             new PolishModule,
             new SchemeModule,
         ];

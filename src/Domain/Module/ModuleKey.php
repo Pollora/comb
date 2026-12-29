@@ -54,6 +54,9 @@ enum ModuleKey: string
     /** Default Screen Options of the administration: items per page, hidden columns, hidden meta boxes. */
     case Screen = 'screen';
 
+    /** Widgets for the dashboard: quick actions, pending updates, server health, content counts. */
+    case Dashboard = 'dashboard';
+
     /** The look of the administration: lighter cards and tables, a filled Add button, Screen Options and Help as icons, status pills in the lists. */
     case Polish = 'polish';
 
@@ -70,7 +73,7 @@ enum ModuleKey: string
     {
         return match ($this) {
             self::RandomContent, self::HeadLinks, self::Emoji, self::SelfPings, self::Scheme => true,
-            self::Feeds, self::Embeds, self::Pings, self::Comments, self::NiceSearch, self::Admin, self::Menu, self::Notices, self::Lists, self::Screen, self::Polish => false,
+            self::Feeds, self::Embeds, self::Pings, self::Comments, self::NiceSearch, self::Admin, self::Menu, self::Notices, self::Lists, self::Screen, self::Dashboard, self::Polish => false,
         };
     }
 
@@ -90,6 +93,7 @@ enum ModuleKey: string
             self::Notices => ['threshold' => 1, 'title' => 'Notifications', 'empty' => 'No notifications', 'labels' => []],
             self::Lists => ['row_actions' => false, 'row_ids' => true, 'sticky_save' => true, 'sticky_header' => true, 'density' => 'comfortable'],
             self::Screen => ['per_page' => 50, 'hidden_columns' => [], 'hidden_meta_boxes' => []],
+            self::Dashboard => ['style' => true, 'quick_actions' => true, 'updates' => true, 'updates_shown' => 5, 'server_health' => true, 'content' => true, 'labels' => []],
             self::Polish => ['cards' => true, 'primary_actions' => true, 'screen_links' => true, 'table_rows' => true, 'content_panel' => true, 'filter_tabs' => true, 'status_pills' => true],
             self::Scheme => ['default' => true],
             default => [],
@@ -117,7 +121,7 @@ enum ModuleKey: string
      */
     public function isIntOption(string $option): bool
     {
-        return ($this === self::Notices && $option === 'threshold') || ($this === self::Screen && $option === 'per_page');
+        return ($this === self::Notices && $option === 'threshold') || ($this === self::Screen && $option === 'per_page') || ($this === self::Dashboard && $option === 'updates_shown');
     }
 
     /**
@@ -125,7 +129,7 @@ enum ModuleKey: string
      */
     public function isLabelsOption(string $option): bool
     {
-        return ($this === self::Menu || $this === self::Notices) && $option === 'labels';
+        return ($this === self::Menu || $this === self::Notices || $this === self::Dashboard) && $option === 'labels';
     }
 
     /**
