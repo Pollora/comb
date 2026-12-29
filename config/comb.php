@@ -67,9 +67,10 @@ return [
     'menu' => false,
 
     // The notices plugins print above every screen of the administration, gathered into a notification hub by a small
-    // script (nothing changes without JavaScript): a bell in the admin bar, with their number, opens a drawer on the
-    // right of the screen. Fewer than 'threshold' notices stay where they are; errors always stay visible above the
-    // content. 'title' names the hub, 'labels' gives its text by locale.
+    // script (nothing changes without JavaScript): a bell in the admin bar, counting the notices you have not seen
+    // yet, opens a drawer on the right of the screen, with an icon for the severity of each notice. Errors, the
+    // notices of the settings API and the success notices after an action stay in place. Fewer than 'threshold'
+    // notices stay where they are. 'title' names the hub, 'empty' its empty drawer, 'labels' gives their text by locale.
     // For example: 'notices' => ['threshold' => 3, 'title' => 'Alerts', 'labels' => ['Alerts' => ['fr' => 'Alertes']]],
     'notices' => false,
 

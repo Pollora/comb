@@ -429,7 +429,7 @@ it('builds a bell in the admin bar and a drawer, and reads the notices of the wr
     $js = NoticesModule::script('Notifications', 2);
 
     expect($js)->toContain('wp-admin-bar-', '__bell', "'aside'", "'Escape'", "'mousedown'")
-        ->and($js)->toContain("matches('.wrap')", 'rest.length<c.threshold')
+        ->and($js)->toContain("matches('.wrap')", 'found.length>=c.threshold')
         ->and($js)->not()->toContain('comb-notices__toggle');
 });
 
@@ -470,7 +470,35 @@ it('hides the notices until the script has moved them, and always lifts the guar
     expect($head)->toContain('comb-notices-pending', 'setTimeout')
         ->and($head)->toContain('#wpbody-content>.wrap>:is(.notice')
         ->and($head)->not()->toContain('notice-error{display')
-        ->and($js)->toContain("-pending'", 'function run(){release();gather();}');
+        ->and($js)->toContain("-pending'", "function run(){\nrelease();");
+});
+
+it('keeps errors, settings notices and the answers to an action where they are', function (): void {
+    $js = NoticesModule::script('Notifications', 1);
+
+    ob_start();
+    NoticesModule::printStyles();
+    $head = (string) ob_get_clean();
+
+    expect($js)->toContain('.notice-error,.error,.settings-error', "fb&&n.matches('.updated,.notice-success')", "-action'")
+        ->and($head)->toContain('comb-notices-action', 'settings-updated', 'trashed', 'location.search');
+});
+
+it('draws a severity icon in the colour of the own border of a notice, and counts what was not seen', function (): void {
+    $js = NoticesModule::script('Notifications', 1);
+
+    expect($js)->toContain("'dismiss'", "'warning'", "'yes-alt'", "'info'", 'borderInlineStartColor', '--comb-severity', 'localStorage', 'is-unseen')
+        ->and($js)->toContain('MutationObserver', 'addedNodes', 'head.focus', 'aria-labelledby');
+});
+
+it('prints an empty state, a status for screen readers, and no background or border on the notices of the drawer', function (): void {
+    ob_start();
+    NoticesModule::printStyles();
+    $css = (string) ob_get_clean();
+
+    expect(NoticesModule::bell('N'))->toContain('role="status"', 'aria-live="polite"')
+        ->and(NoticesModule::script('N', 1, 'Nothing'))->toContain('"empty":"Nothing"')
+        ->and($css)->toContain('.comb-notices__empty', 'border:0!important;background:none!important;box-shadow:none!important', 'var(--comb-severity,currentColor)');
 });
 
 it('prints a script that is valid JavaScript', function (): void {

@@ -70,7 +70,7 @@ it('keeps the defaults of the modules it is not given', function (): void {
 it('gives the notices module a threshold and a title, off by default', function (): void {
     expect(ModuleKey::Notices->enabledByDefault())->toBeFalse()
         ->and(ModuleKey::Notices->switchName())->toBe('COMB_NOTICES')
-        ->and(ModuleKey::Notices->defaultOptions())->toBe(['threshold' => 1, 'title' => 'Notifications', 'labels' => []])
+        ->and(ModuleKey::Notices->defaultOptions())->toBe(['threshold' => 1, 'title' => 'Notifications', 'empty' => 'No notifications', 'labels' => []])
         ->and(ModuleKey::Notices->isIntOption('threshold'))->toBeTrue()
         ->and(ModuleKey::Notices->isIntOption('title'))->toBeFalse()
         ->and(ModuleKey::Menu->isIntOption('threshold'))->toBeFalse()

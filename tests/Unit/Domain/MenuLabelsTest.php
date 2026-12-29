@@ -40,3 +40,10 @@ it('translates the default title of the notices panel, which the configuration c
         ->and(Labels::resolve('Notifications', [], 'ja'))->toBe('Notifications')
         ->and(Labels::resolve('Notifications', ['Notifications' => ['de' => 'Hinweise']], 'de_DE'))->toBe('Hinweise');
 });
+
+it('translates the default text of an empty notifications drawer', function (): void {
+    expect(Labels::resolve('No notifications', [], 'fr_FR'))->toBe('Aucune notification')
+        ->and(Labels::resolve('No notifications', [], 'de_DE'))->toBe('Keine Benachrichtigungen')
+        ->and(Labels::resolve('No notifications', ['No notifications' => ['fr' => 'Rien à signaler']], 'fr_FR'))->toBe('Rien à signaler')
+        ->and(Labels::resolve('No notifications', [], 'ja'))->toBe('No notifications');
+});

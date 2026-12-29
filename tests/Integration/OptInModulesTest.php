@@ -524,7 +524,7 @@ it('prints the notices script and styles in the administration, in the language 
         do_action('admin_print_styles');
         $output = (string) ob_get_clean();
 
-        expect($output)->toContain('comb-notices-script', '"title":"Notifications","threshold":1', '<style id="comb-notices">');
+        expect($output)->toContain('comb-notices-script', '"title":"Notifications","threshold":1,"empty":"Aucune notification"', '<style id="comb-notices">');
     } finally {
         $hooks->restore();
         remove_filter('determine_locale', $setLocale);

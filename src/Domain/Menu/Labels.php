@@ -39,12 +39,25 @@ final class Labels
         ],
     ];
 
+    /** The translations of the default text of an empty notifications drawer. */
+    public const DEFAULT_EMPTY = [
+        'No notifications' => [
+            'en' => 'No notifications',
+            'fr' => 'Aucune notification',
+            'es' => 'Sin notificaciones',
+            'de' => 'Keine Benachrichtigungen',
+            'it' => 'Nessuna notifica',
+            'pt' => 'Nenhuma notificação',
+            'nl' => 'Geen meldingen',
+        ],
+    ];
+
     /**
      * @param  array<string, array<string, string>>  $labels  label => text by locale
      */
     public static function resolve(string $label, array $labels, string $locale): string
     {
-        $texts = array_merge(self::DEFAULT_CONTENT[$label] ?? [], self::DEFAULT_NOTIFICATIONS[$label] ?? [], $labels[$label] ?? []);
+        $texts = array_merge(self::DEFAULT_CONTENT[$label] ?? [], self::DEFAULT_NOTIFICATIONS[$label] ?? [], self::DEFAULT_EMPTY[$label] ?? [], $labels[$label] ?? []);
 
         if ($texts === []) {
             return $label;
