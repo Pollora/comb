@@ -627,9 +627,9 @@ it('declares the screen module as off by default and supported', function (): vo
 
 it('hooks the polish styles and the status pills only for the options that are set', function (): void {
     $on = registered(new PolishModule);
-    $cards = registered(new PolishModule, new ModuleSettings(ModuleKey::Polish, true, ['cards' => true, 'primary_actions' => false, 'status_pills' => false]));
-    $pills = registered(new PolishModule, new ModuleSettings(ModuleKey::Polish, true, ['cards' => false, 'primary_actions' => false, 'status_pills' => true]));
-    $none = registered(new PolishModule, new ModuleSettings(ModuleKey::Polish, true, ['cards' => false, 'primary_actions' => false, 'status_pills' => false]));
+    $cards = registered(new PolishModule, new ModuleSettings(ModuleKey::Polish, true, ['cards' => true, 'primary_actions' => false, 'screen_links' => false, 'status_pills' => false]));
+    $pills = registered(new PolishModule, new ModuleSettings(ModuleKey::Polish, true, ['cards' => false, 'primary_actions' => false, 'screen_links' => false, 'status_pills' => true]));
+    $none = registered(new PolishModule, new ModuleSettings(ModuleKey::Polish, true, ['cards' => false, 'primary_actions' => false, 'screen_links' => false, 'status_pills' => false]));
 
     expect($on->added('admin_print_styles'))->not()->toBeNull()
         ->and($on->added('post_states_html'))->not()->toBeNull()
@@ -646,7 +646,7 @@ it('gives the boxes and the tables one line and one radius, and keeps the sticky
         ->not()->toContain('overflow:hidden')->not()->toContain('comb-pill')
         ->and($css(['cards' => false, 'status_pills' => false]))->toContain('.wp-heading-inline+.page-title-action', 'margin-inline-start:12px', 'var(--wp-admin-theme-color,AccentColor)', 'darker-10')->not()->toContain('.postbox')
         ->and($css(['cards' => false, 'primary_actions' => false]))->toContain('.comb-pill--draft', '.comb-pill--future')->not()->toContain('.postbox')
-        ->and($css(['cards' => false, 'primary_actions' => false, 'status_pills' => false]))->toBe('');
+        ->and($css(['cards' => false, 'primary_actions' => false, 'screen_links' => false, 'status_pills' => false]))->toBe('');
 });
 
 it('prints polish styles that set no colour of their own', function (): void {
@@ -705,4 +705,18 @@ it('hooks the row IDs on the lists of posts, pages and media, last, and only whe
         ->and($on->priority('page_row_actions'))->toBe(PHP_INT_MAX)
         ->and($on->priority('media_row_actions'))->toBe(PHP_INT_MAX)
         ->and($off->calls)->toBe([]);
+});
+
+it('turns Screen Options and Help into two icons, with their text kept as a tooltip', function (): void {
+    $css = PolishModule::css(new ModuleSettings(ModuleKey::Polish, true, ['cards' => false, 'primary_actions' => false, 'screen_links' => true, 'status_pills' => false]));
+    $on = registered(new PolishModule);
+    $off = registered(new PolishModule, new ModuleSettings(ModuleKey::Polish, true, ['cards' => false, 'primary_actions' => false, 'screen_links' => false, 'status_pills' => false]));
+    ob_start();
+    PolishModule::printTitles();
+    $script = (string) ob_get_clean();
+
+    expect($css)->toContain('#screen-meta-links', 'font-size:0', '\\f111', '\\f223', '#contextual-help-link')->not()->toContain('.postbox')
+        ->and($on->added('admin_print_footer_scripts'))->not()->toBeNull()
+        ->and($off->added('admin_print_footer_scripts'))->toBeNull()
+        ->and($script)->toContain('<script id="comb-polish-script">', '.show-settings', 'b.title=');
 });

@@ -54,7 +54,7 @@ enum ModuleKey: string
     /** Default Screen Options of the administration: items per page, hidden columns, hidden meta boxes. */
     case Screen = 'screen';
 
-    /** The look of the administration: lighter cards and tables, a filled Add button, status pills in the lists. */
+    /** The look of the administration: lighter cards and tables, a filled Add button, Screen Options and Help as icons, status pills in the lists. */
     case Polish = 'polish';
 
     /**
@@ -86,7 +86,7 @@ enum ModuleKey: string
             self::Notices => ['threshold' => 1, 'title' => 'Notifications', 'empty' => 'No notifications', 'labels' => []],
             self::Lists => ['row_actions' => false, 'row_ids' => true, 'sticky_save' => true, 'sticky_header' => true, 'density' => 'comfortable'],
             self::Screen => ['per_page' => 50, 'hidden_columns' => [], 'hidden_meta_boxes' => []],
-            self::Polish => ['cards' => true, 'primary_actions' => true, 'status_pills' => true],
+            self::Polish => ['cards' => true, 'primary_actions' => true, 'screen_links' => true, 'status_pills' => true],
             default => [],
         };
     }

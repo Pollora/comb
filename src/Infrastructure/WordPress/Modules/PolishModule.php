@@ -20,6 +20,9 @@ use Pollora\Comb\Domain\Settings\ModuleSettings;
  *   stylesheet of the administration can set.
  * - `primary_actions`: the "Add" button next to the title of a screen (Add Post, Add Page, Add New Plugin...), which core
  *   draws as a secondary button, is filled with the accent of the colour scheme, like a primary button.
+ * - `screen_links`: the two tabs under the admin bar, Screen Options and Help, become two small icons, a gear and a
+ *   question mark, as in the WooCommerce header. Their text stays for screen readers and shows as a tooltip, through a
+ *   one-line script printed in the footer. The panels they open are the ones of WordPress.
  * - `status_pills`: the states WordPress prints after the title of a post in the lists (Draft, Pending, Scheduled,
  *   Private, Sticky...) become small pills, without the dash and the commas between them.
  *
@@ -52,6 +55,10 @@ final class PolishModule implements Module
             }, 10, 0);
         }
 
+        if ($settings->flag('screen_links')) {
+            $hooks->addAction('admin_print_footer_scripts', self::printTitles(...), 10, 0);
+        }
+
         if ($settings->flag('status_pills')) {
             $hooks->addFilter('post_states_html', self::pills(...), 10, 2);
         }
@@ -76,7 +83,16 @@ final class PolishModule implements Module
     {
         return ($settings->flag('cards') ? self::cards() : '')
             .($settings->flag('primary_actions') ? self::primaryActions() : '')
+            .($settings->flag('screen_links') ? self::screenLinks() : '')
             .($settings->flag('status_pills') ? self::pillStyles() : '');
+    }
+
+    /**
+     * Gives the two icons the text they hide as a tooltip.
+     */
+    public static function printTitles(): void
+    {
+        echo '<script id="comb-polish-script">document.querySelectorAll("#screen-meta-links .show-settings").forEach(function(b){b.title=b.textContent.trim()})</script>';
     }
 
     /**
@@ -132,6 +148,22 @@ final class PolishModule implements Module
 
         return '#wpbody-content .wrap .wp-heading-inline+.page-title-action,#wpbody-content .wrap .wp-heading-inline+.page-title-action:visited{margin-inline-start:12px;border-color:'.$accent.';background:'.$accent.';color:Canvas}'
             .'#wpbody-content .wrap .wp-heading-inline+.page-title-action:hover,#wpbody-content .wrap .wp-heading-inline+.page-title-action:focus,#wpbody-content .wrap .wp-heading-inline+.page-title-action:active{border-color:'.$dark.';background:'.$dark.';color:Canvas}';
+    }
+
+    /**
+     * Screen Options and Help as icons: the text goes (a font size of zero keeps it for screen readers), the arrow of
+     * the tab gives way to a Dashicon, a gear and a question mark, and the button loses its frame until it is hovered
+     * or its panel is open.
+     */
+    private static function screenLinks(): string
+    {
+        $button = '#screen-meta-links .screen-meta-toggle .show-settings';
+
+        return $button.'{display:inline-flex;align-items:center;justify-content:center;width:30px;min-width:0;height:28px;padding:0;font-size:0;line-height:0;'
+            .'border-color:transparent;background:transparent;box-shadow:none;border-radius:'.self::RADIUS.';opacity:.65}'
+            .$button.':after,#screen-meta-links .screen-meta-active .show-settings:after{margin:0;padding:0;font-size:18px;content:"\f111" / ""}'
+            .'#screen-meta-links #contextual-help-link:after,#screen-meta-links .screen-meta-active #contextual-help-link:after{content:"\f223" / ""}'
+            .$button.':hover,#screen-meta-links .screen-meta-active .show-settings{opacity:1;background:color-mix(in srgb,currentColor 8%,transparent)}';
     }
 
     /**
