@@ -26,6 +26,9 @@ use Pollora\Comb\Domain\Settings\ModuleSettings;
  * - `table_rows`: the rows of the lists are one even height (48px, the custom property `--comb-row-height`, from tablet
  *   width up), separated by one thin line, without the zebra, and the one under the pointer takes a faint tint of the
  *   accent. The table has no frame, and its header is plain grey text over one thin line.
+ * - `content_panel`: the content area is a white panel (the canvas colour) against the menu, its top-left corner rounded
+ *   with the corner `xl` of the design system, drawn in the colour of the menu so it follows any colour scheme. The
+ *   header of the tables, the Screen Options bar and the footer take the colour of the panel. From tablet width up.
  * - `status_pills`: the states WordPress prints after the title of a post in the lists (Draft, Pending, Scheduled,
  *   Private, Sticky...) become small pills, without the dash and the commas between them.
  *
@@ -87,6 +90,7 @@ final class PolishModule implements Module
         return ($settings->flag('cards') ? self::cards() : '')
             .($settings->flag('primary_actions') ? self::primaryActions() : '')
             .($settings->flag('screen_links') ? self::screenLinks() : '')
+            .($settings->flag('content_panel') ? self::contentPanel() : '')
             .($settings->flag('table_rows') ? self::tableRows() : '')
             .($settings->flag('status_pills') ? self::pillStyles() : '');
     }
@@ -164,6 +168,25 @@ final class PolishModule implements Module
         return $fields.'{border-radius:'.$corner.';border-color:'.$stroke.'}'
             .'body.wp-admin.wp-core-ui .button,body.wp-admin.wp-core-ui .button-primary,body.wp-admin.wp-core-ui .page-title-action{border-radius:'.$corner.'}'
             .'body.wp-admin .notice,body.wp-admin div.updated,body.wp-admin div.error{border-radius:'.$corner.';box-shadow:none;border-block-color:'.self::LINE.';border-inline-end-color:'.self::LINE.'}';
+    }
+
+    /**
+     * The content on a panel of the canvas colour, set against the menu. The inverted corner is a 12px square at the top
+     * right of the menu background, in the colour of that background (so it follows the scheme), cut by a mask whose
+     * disc is the rounded corner of the panel. It is on the menu, which is above the content in the stacking order.
+     * `--comb-page` is the colour the header of the tables takes, so it is the panel's.
+     */
+    private static function contentPanel(): string
+    {
+        $corner = 'var(--wpds-border-radius-xl,12px)';
+
+        return '@media (min-width:783px){'
+            .'body.wp-admin #wpcontent,body.wp-admin #wpfooter{--comb-page:Canvas;background:Canvas}'
+            .'body.wp-admin #wpcontent{min-height:calc(100vh - 32px)}'
+            .'body.wp-admin:not(.woocommerce-embed-page) #wpbody-content>#screen-meta-links{background:Canvas}'
+            .'#adminmenuback::after{content:"";position:absolute;top:32px;left:100%;width:'.$corner.';height:'.$corner.';background-color:inherit;pointer-events:none;'
+            .'-webkit-mask:radial-gradient(circle at 100% 100%,transparent '.$corner.',black 0);mask:radial-gradient(circle at 100% 100%,transparent '.$corner.',black 0)}'
+            .'}';
     }
 
     /**

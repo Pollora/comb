@@ -647,7 +647,15 @@ it('gives the boxes and the tables one line and one radius, and keeps the sticky
         ->not()->toContain('overflow:hidden')->not()->toContain('comb-pill')
         ->and($css(['cards' => false, 'status_pills' => false]))->toContain('.wp-heading-inline+.page-title-action', 'margin-inline-start:12px', 'var(--wp-admin-theme-color,AccentColor)', 'darker-10')->not()->toContain('.postbox')
         ->and($css(['cards' => false, 'primary_actions' => false]))->toContain('.comb-pill--draft', '.comb-pill--future')->not()->toContain('.postbox')
-        ->and($css(['cards' => false, 'primary_actions' => false, 'screen_links' => false, 'table_rows' => false, 'status_pills' => false]))->toBe('');
+        ->and($css(['cards' => false, 'primary_actions' => false, 'screen_links' => false, 'table_rows' => false, 'content_panel' => false, 'status_pills' => false]))->toBe('');
+});
+
+it('puts the content on a panel with a rounded corner drawn in the colour of the menu', function (): void {
+    $off = ['cards' => false, 'primary_actions' => false, 'screen_links' => false, 'table_rows' => false, 'status_pills' => false];
+    $css = PolishModule::css(new ModuleSettings(ModuleKey::Polish, true, [...$off, 'content_panel' => true]));
+
+    expect($css)->toContain('@media (min-width:783px){', '--comb-page:Canvas;background:Canvas', '#adminmenuback::after{', 'left:100%', 'background-color:inherit', 'radial-gradient(circle at 100% 100%,transparent var(--wpds-border-radius-xl,12px),black 0)')
+        ->and(PolishModule::css(new ModuleSettings(ModuleKey::Polish, true, [...$off, 'content_panel' => false])))->toBe('');
 });
 
 it('gives the rows of the lists one height, one line, no zebra and a faint accent under the pointer', function (): void {

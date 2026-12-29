@@ -37,7 +37,7 @@ it('gives the options of each module', function (): void {
         ->and(ModuleKey::Menu->choices('content'))->toBeNull()
         ->and(ModuleKey::Screen->defaultOptions())->toBe(['per_page' => 50, 'hidden_columns' => [], 'hidden_meta_boxes' => []])
         ->and(ModuleKey::Screen->enabledByDefault())->toBeFalse()
-        ->and(ModuleKey::Polish->defaultOptions())->toBe(['cards' => true, 'primary_actions' => true, 'screen_links' => true, 'table_rows' => true, 'status_pills' => true])
+        ->and(ModuleKey::Polish->defaultOptions())->toBe(['cards' => true, 'primary_actions' => true, 'screen_links' => true, 'table_rows' => true, 'content_panel' => true, 'status_pills' => true])
         ->and(ModuleKey::Polish->enabledByDefault())->toBeFalse()
         ->and(ModuleKey::Polish->switchName())->toBe('COMB_POLISH')
         ->and(ModuleKey::Scheme->defaultOptions())->toBe(['default' => true])
