@@ -65,4 +65,10 @@ return [
     // an entry a new text (['edit-comments.php' => 'Feedback']), translated through 'labels'.
     // For example: 'menu' => ['groups' => ['Admin' => ['users.php', 'plugins.php']], 'labels' => ['Admin' => ['fr' => 'Administration']]],
     'menu' => false,
+
+    // The notices plugins print above every screen of the administration, gathered into one collapsible "Notifications"
+    // panel by a small script (nothing changes without JavaScript). The panel starts collapsed when there are more
+    // notices than 'threshold'; errors stay visible above it. 'title' names it, 'labels' gives its text by locale.
+    // For example: 'notices' => ['threshold' => 3, 'title' => 'Alerts', 'labels' => ['Alerts' => ['fr' => 'Alertes']]],
+    'notices' => false,
 ];

@@ -47,3 +47,21 @@ it('keeps the defaults of the modules it is not given', function (): void {
     expect($settings->enabledModules())->toContain(ModuleKey::Feeds, ModuleKey::RandomContent)
         ->and(Settings::defaults()->module(ModuleKey::Feeds)->enabled)->toBeFalse();
 });
+
+it('gives the notices module a threshold and a title, off by default', function (): void {
+    expect(ModuleKey::Notices->enabledByDefault())->toBeFalse()
+        ->and(ModuleKey::Notices->switchName())->toBe('COMB_NOTICES')
+        ->and(ModuleKey::Notices->defaultOptions())->toBe(['threshold' => 2, 'title' => 'Notifications', 'labels' => []])
+        ->and(ModuleKey::Notices->isIntOption('threshold'))->toBeTrue()
+        ->and(ModuleKey::Notices->isIntOption('title'))->toBeFalse()
+        ->and(ModuleKey::Menu->isIntOption('threshold'))->toBeFalse()
+        ->and(ModuleKey::Notices->isLabelsOption('labels'))->toBeTrue();
+});
+
+it('reads a whole-number option, and nothing else as one', function (): void {
+    $settings = new ModuleSettings(ModuleKey::Notices, true, ['threshold' => 4, 'title' => 'Notifications']);
+
+    expect($settings->int('threshold'))->toBe(4)
+        ->and($settings->int('title'))->toBe(0)
+        ->and($settings->int('missing'))->toBe(0);
+});

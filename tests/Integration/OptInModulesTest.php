@@ -12,6 +12,7 @@ use Pollora\Comb\Infrastructure\WordPress\Modules\CommentsModule;
 use Pollora\Comb\Infrastructure\WordPress\Modules\EmbedsModule;
 use Pollora\Comb\Infrastructure\WordPress\Modules\FeedsModule;
 use Pollora\Comb\Infrastructure\WordPress\Modules\MenuModule;
+use Pollora\Comb\Infrastructure\WordPress\Modules\NoticesModule;
 use Pollora\Comb\Infrastructure\WordPress\Modules\PingsModule;
 
 require_once __DIR__.'/helpers.php';
@@ -499,4 +500,31 @@ it('renames an entry in the language of the user and keeps the counter, with the
             remove_filter('determine_locale', $setLocale);
         }
     });
+});
+
+it('prints the notices script and styles in the administration, in the language of the user, and not on the site', function (): void {
+    $setLocale = static fn (): string => 'fr_FR';
+    add_filter('determine_locale', $setLocale);
+
+    $hooks = removableHooks();
+    (new NoticesModule)->register($hooks, ModuleSettings::defaults(ModuleKey::Notices)->switched(true));
+
+    try {
+        ob_start();
+        do_action('wp_head');
+        do_action('wp_footer');
+        $site = (string) ob_get_clean();
+
+        expect($site)->not()->toContain('comb-notices');
+
+        ob_start();
+        do_action('admin_print_footer_scripts');
+        do_action('admin_print_styles');
+        $output = (string) ob_get_clean();
+
+        expect($output)->toContain('comb-notices-script', '"title":"Notifications","threshold":2', '<style id="comb-notices">');
+    } finally {
+        $hooks->restore();
+        remove_filter('determine_locale', $setLocale);
+    }
 });

@@ -13,6 +13,7 @@ use Pollora\Comb\Infrastructure\WordPress\Modules\FeedsModule;
 use Pollora\Comb\Infrastructure\WordPress\Modules\HeadLinksModule;
 use Pollora\Comb\Infrastructure\WordPress\Modules\MenuModule;
 use Pollora\Comb\Infrastructure\WordPress\Modules\NiceSearchModule;
+use Pollora\Comb\Infrastructure\WordPress\Modules\NoticesModule;
 use Pollora\Comb\Infrastructure\WordPress\Modules\PingsModule;
 use Pollora\Comb\Infrastructure\WordPress\Modules\RandomContentModule;
 use Pollora\Comb\Infrastructure\WordPress\Modules\SelfPingsModule;
@@ -41,6 +42,7 @@ final class DefaultModules
             new NiceSearchModule,
             new AdminModule,
             new MenuModule,
+            new NoticesModule,
         ];
     }
 }

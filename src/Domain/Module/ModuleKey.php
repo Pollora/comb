@@ -45,6 +45,9 @@ enum ModuleKey: string
     /** The side menu, with entries gathered into groups. */
     case Menu = 'menu';
 
+    /** The notices plugins print above every screen of the administration, gathered into one collapsible panel. */
+    case Notices = 'notices';
+
     /**
      * Whether the module runs when the configuration says nothing about it.
      *
@@ -54,14 +57,14 @@ enum ModuleKey: string
     {
         return match ($this) {
             self::RandomContent, self::HeadLinks, self::Emoji, self::SelfPings => true,
-            self::Feeds, self::Embeds, self::Pings, self::Comments, self::NiceSearch, self::Admin, self::Menu => false,
+            self::Feeds, self::Embeds, self::Pings, self::Comments, self::NiceSearch, self::Admin, self::Menu, self::Notices => false,
         };
     }
 
     /**
      * The options of the module and their default values. A flag is a boolean; a list holds strings.
      *
-     * @return array<string, bool|string|list<string>|array<string, list<string>>|array<string, string>|array<string, array<string, string>>>
+     * @return array<string, int|bool|string|list<string>|array<string, list<string>>|array<string, string>|array<string, array<string, string>>>
      */
     public function defaultOptions(): array
     {
@@ -71,6 +74,7 @@ enum ModuleKey: string
             self::Comments => ['close' => true, 'hide_ui' => true, 'keep' => ['product']],
             self::Admin => ['dashboard' => true, 'footer' => true, 'prefetch' => true, 'post_by_email' => true, 'wp_logo' => true, 'available_tools' => true, 'admin_bar' => false],
             self::Menu => ['content' => true, 'content_label' => 'Content', 'content_exclude' => [], 'content_only' => [], 'groups' => [], 'labels' => [], 'hide' => [], 'order' => [], 'rename' => []],
+            self::Notices => ['threshold' => 2, 'title' => 'Notifications', 'labels' => []],
             default => [],
         };
     }
@@ -92,11 +96,19 @@ enum ModuleKey: string
     }
 
     /**
+     * Whether the option holds a whole number (never negative) rather than a flag, a text or a list.
+     */
+    public function isIntOption(string $option): bool
+    {
+        return $this === self::Notices && $option === 'threshold';
+    }
+
+    /**
      * Whether the option holds translations: a label, and the text it shows for each locale.
      */
     public function isLabelsOption(string $option): bool
     {
-        return $this === self::Menu && $option === 'labels';
+        return ($this === self::Menu || $this === self::Notices) && $option === 'labels';
     }
 
     /**

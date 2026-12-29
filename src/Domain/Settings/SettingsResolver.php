@@ -122,6 +122,7 @@ final class SettingsResolver
 
             $options[$option] = match (true) {
                 is_bool($options[$option]) => self::bool($optionValue, $path),
+                $module->isIntOption($option) => self::int($optionValue, $path),
                 is_string($options[$option]) => self::text($optionValue, $path),
                 $module->isLabelsOption($option) => self::labels($optionValue, $path),
                 $module->isGroupsOption($option) => self::groups($optionValue, $path),
@@ -137,6 +138,15 @@ final class SettingsResolver
     {
         if (! is_bool($value)) {
             throw InvalidSettingsException::invalid($path, 'true or false');
+        }
+
+        return $value;
+    }
+
+    private static function int(mixed $value, string $path): int
+    {
+        if (! is_int($value) || $value < 0) {
+            throw InvalidSettingsException::invalid($path, 'a whole number, zero or more');
         }
 
         return $value;
