@@ -57,7 +57,9 @@ return [
     // and, off unless you ask, the admin bar on the site ('admin_bar'). The Heartbeat is not touched.
     'admin' => false,
 
-    // The side menu of the administration, with entries gathered into groups (a label, the slugs it gathers).
-    // For example: 'menu' => ['groups' => ['Content' => ['edit.php', 'edit.php?post_type=page', 'upload.php']]],
+    // The side menu of the administration, with fewer entries. The post types are gathered into one entry ('content',
+    // named by 'content_label'; media stay apart). 'content_exclude' => ['product'] keeps some apart, 'content_only' =>
+    // ['post', 'page'] names the ones to gather, 'groups' gathers any entries, 'labels' gives a label its text by locale.
+    // For example: 'menu' => ['groups' => ['Admin' => ['users.php', 'plugins.php']], 'labels' => ['Admin' => ['fr' => 'Administration']]],
     'menu' => false,
 ];

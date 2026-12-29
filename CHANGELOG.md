@@ -6,7 +6,7 @@ All notable changes to this package are documented here. The format follows [Kee
 
 ### Added
 
-- The `menu` module (off by default): entries of the side menu of the administration gathered into groups, with all their screens kept and the current group open in place.
+- The `menu` module (off by default): the post types gathered into one entry of the side menu of the administration (`content`, `content_label`, `content_exclude`, `content_only`; media stay apart), and any entries gathered into groups (`groups`), with all their screens kept, their icon, and the current group open in place. `labels` gives a label its text in each locale.
 - The `wp_logo` option of the `admin` module (on): the WordPress menu of the admin bar goes.
 - The `available_tools` option (on): the "Available Tools" entry of the Tools menu goes; `'available_tools' => false` brings it back.
 
