@@ -68,3 +68,11 @@ $paper: #f5f1f0; // the page: a warm grey, 14.9:1 under the text of core
 .wp-core-ui .button-primary:where(:not(:disabled, [aria-disabled="true"], .disabled)):active {
 	background-image: $gradient-deep;
 }
+
+// The current entry of the side menu takes it too.
+#adminmenu li.current > a.menu-top,
+#adminmenu li.wp-has-current-submenu > a.menu-top,
+#adminmenu li.wp-has-current-submenu.opensub > a.menu-top {
+	background-image: $gradient;
+	text-shadow: $text-shadow;
+}
