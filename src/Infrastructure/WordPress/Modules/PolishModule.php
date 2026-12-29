@@ -97,7 +97,8 @@ final class PolishModule implements Module
             .($settings->flag('filter_tabs') ? self::filterTabs() : '')
             .($settings->flag('table_rows') ? self::tableRows() : '')
             .($settings->flag('status_pills') ? self::pillStyles() : '')
-            .self::menuWidth($settings->int('menu_width'));
+            .self::menuWidth($settings->int('menu_width'))
+            .self::foldedRail($settings->int('folded_width'));
     }
 
     /**
@@ -142,6 +143,27 @@ final class PolishModule implements Module
      * the bottom of the bar. It applies where the menu is open: not folded, and above 960px, where core folds it by
      * itself. Nothing for 160 or less, or for no width; the width is capped at 400px.
      */
+    private static function foldedRail(int $width): string
+    {
+        if ($width <= 36) {
+            return '';
+        }
+
+        $w = min($width, 120).'px';
+        $f = 'body.wp-admin.folded';
+
+        return '@media (min-width:961px){'
+            .$f.'{--comb-rail-width:'.$w.'}'
+            .$f.' #adminmenuback,'.$f.' #adminmenuwrap,'.$f.' #adminmenu{width:'.$w.'}'
+            .$f.' #wpcontent,'.$f.' #wpfooter{margin-left:'.$w.'}'
+            .$f.' .woocommerce-layout__header{width:calc(100% - '.$w.')}'
+            .$f.' #adminmenu>li.menu-top{margin-inline:12px}'
+            .$f.' #adminmenu li.menu-top,'.$f.' #adminmenu a.menu-top{border-radius:8px}'
+            .$f.' #adminmenu .wp-menu-image{width:100%}'
+            .$f.' #adminmenu .wp-submenu,'.$f.' #adminmenu li.opensub>.wp-submenu{left:calc(100% + 6px)}'
+            .'}';
+    }
+
     private static function menuWidth(int $width): string
     {
         if ($width <= 160) {

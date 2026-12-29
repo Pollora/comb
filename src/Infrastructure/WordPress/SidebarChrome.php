@@ -120,14 +120,17 @@ final class SidebarChrome
             .'html.wp-toolbar:has(body.'.self::HEAD_CLASS.'){--wp-admin--admin-bar--height:'.self::BAR.'px}'
             // The taller admin bar: its items centred, and the menu below it.
             .$all.'#wpadminbar{height:'.$bar.'}'
-            .$all.'#wpadminbar .ab-top-menu>li,'.$all.'#wpadminbar #wp-admin-bar-top-secondary>li{display:flex;align-items:center;height:'.$bar.'}'
+            .$all.'#wpadminbar #wp-admin-bar-root-default>li:not(#wp-admin-bar-menu-toggle){display:flex;align-items:center;height:'.$bar.'}'
             .$all.str_replace(',', ','.$all, $item).'{display:flex;align-items:center;height:'.$bar.';line-height:'.$bar.'}'
             .$all.'#wpadminbar .ab-item:before,'.$all.'#wpadminbar .ab-icon:before{position:static;float:none;top:auto;padding:0}'
             .'body.wp-admin.sticky-menu.'.self::HEAD_CLASS.' #adminmenuwrap{top:'.$bar.'}'
             // The site and the fold button, in the bar in both states, on the edge of the menu: the button is at the end
             // of the name when the menu is open, and in front of the name when it is folded.
             .$all.'#wpadminbar #wp-admin-bar-root-default{display:flex;align-items:center}'
-            .$all.'#wpadminbar #wp-admin-bar-site-name,'.$all.'#adminmenu #collapse-menu{display:none}'
+            .$all.'#wpadminbar #wp-admin-bar-menu-toggle{display:none}'
+            .$head.'#wpadminbar #wp-admin-bar-site-name,'.$all.'#adminmenu #collapse-menu{display:none}'
+            .$slim.'#wpadminbar #wp-admin-bar-comb-site-head{display:none}'
+            .$slim.'#wpadminbar #wp-admin-bar-site-name{margin-inline-start:14px}'
             .$head.'#wpadminbar{padding-inline-start:0}'
             .$all.'#wpadminbar #wp-admin-bar-comb-site-head{display:flex;order:0}'
             .$all.'#wpadminbar #wp-admin-bar-comb-fold{display:flex;order:1;width:32px}'
@@ -141,9 +144,8 @@ final class SidebarChrome
             .$all.'#wpadminbar #wp-admin-bar-comb-fold .comb-fold__icon{display:block;width:20px;height:20px}'
             .$head.'#wpadminbar #wp-admin-bar-comb-site-head{width:calc(var(--comb-menu-width,160px) - 52px);margin-inline:12px 0}'
             .$head.'#wpadminbar #wp-admin-bar-comb-fold{margin-inline:4px 18px}'
-            .$slim.'#wpadminbar #wp-admin-bar-comb-fold{order:-1;margin-inline:2px 0}'
-            .$slim.'#wpadminbar #wp-admin-bar-comb-site-head{margin-inline:0 12px}'
-            .$slim.'#wpadminbar #wp-admin-bar-comb-fold .comb-fold__icon{transform:scaleX(-1)}'
+            .$slim.'#wpadminbar #wp-admin-bar-comb-fold{order:-1;justify-content:center;width:var(--comb-rail-width,36px);margin-inline:0}'
+                        .$slim.'#wpadminbar #wp-admin-bar-comb-fold .comb-fold__icon{transform:scaleX(-1)}'
             // The card of the user, fixed at the bottom of the menu, which keeps room for it.
             .$user.'#adminmenu{padding-block-end:84px}'
             .$user.'#adminmenu .comb-user{display:block;position:fixed;inset-block-end:0;inset-inline-start:0;box-sizing:border-box;width:var(--comb-menu-width,160px);margin:0;padding:12px;background:inherit}'
@@ -166,7 +168,8 @@ final class SidebarChrome
             .$user.'#wpadminbar #wp-admin-bar-my-account{display:none}'
             // Folded menu: the avatar alone, with room around it; the box opens beside it and touches it.
             .$folded.'#adminmenu{padding-block-end:64px}'
-            .$folded.'#adminmenu .comb-user{width:36px;padding:8px 4px 16px}'
+            .$folded.'#adminmenu .comb-user{width:var(--comb-rail-width,36px);padding:8px 0 16px}'
+            .$folded.'#adminmenu .comb-user__box{width:36px;margin-inline:auto}'
             .$folded.'#adminmenu .comb-user__card,'.$folded.'#adminmenu .comb-user__card:hover,'.$folded.'#adminmenu .comb-user__card:focus{justify-content:center;padding:0;border-radius:50%;background-image:none}'
             .$folded.'#adminmenu .comb-user:hover .comb-user__card,'.$folded.'#adminmenu .comb-user:focus-within .comb-user__card{border-radius:50% 0 0 50%;background-image:'.$wash(14).'}'
             .$folded.'#adminmenu .comb-user__card img{width:24px;height:24px}'

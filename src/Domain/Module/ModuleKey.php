@@ -94,7 +94,7 @@ enum ModuleKey: string
             self::Lists => ['row_actions' => false, 'row_ids' => true, 'sticky_save' => true, 'sticky_header' => true, 'density' => 'comfortable'],
             self::Screen => ['per_page' => 50, 'hidden_columns' => [], 'hidden_meta_boxes' => []],
             self::Dashboard => ['style' => true, 'quick_actions' => true, 'updates' => true, 'updates_shown' => 5, 'server_health' => true, 'content' => true, 'labels' => []],
-            self::Polish => ['cards' => true, 'primary_actions' => true, 'screen_links' => true, 'table_rows' => true, 'content_panel' => true, 'filter_tabs' => true, 'status_pills' => true, 'menu_width' => 240],
+            self::Polish => ['cards' => true, 'primary_actions' => true, 'screen_links' => true, 'table_rows' => true, 'content_panel' => true, 'filter_tabs' => true, 'status_pills' => true, 'menu_width' => 240, 'folded_width' => 64],
             self::Scheme => ['default' => true],
             default => [],
         };
@@ -121,7 +121,7 @@ enum ModuleKey: string
      */
     public function isIntOption(string $option): bool
     {
-        return ($this === self::Notices && $option === 'threshold') || ($this === self::Screen && $option === 'per_page') || ($this === self::Dashboard && $option === 'updates_shown') || ($this === self::Polish && $option === 'menu_width');
+        return ($this === self::Notices && $option === 'threshold') || ($this === self::Screen && $option === 'per_page') || ($this === self::Dashboard && $option === 'updates_shown') || ($this === self::Polish && ($option === 'menu_width' || $option === 'folded_width'));
     }
 
     /**
