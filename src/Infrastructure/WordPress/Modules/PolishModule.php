@@ -152,7 +152,7 @@ final class PolishModule implements Module
         return '@media (min-width:961px){'
             .$open.' #adminmenuback,'.$open.' #adminmenuwrap,'.$open.' #adminmenu,'.$open.' #adminmenu .wp-submenu{width:'.$w.'}'
             .$open.' #adminmenu .wp-not-current-submenu .wp-submenu{width:auto}'
-            .$open.' #adminmenu .wp-submenu{left:'.$w.'}'
+            .$open.' #adminmenu .wp-not-current-submenu .wp-submenu{left:'.$w.'}'
             .$open.' #wpcontent,'.$open.' #wpfooter{margin-left:'.$w.'}'
             .$open.' .woocommerce-layout__header{width:calc(100% - '.$w.')}'
             .'}';
