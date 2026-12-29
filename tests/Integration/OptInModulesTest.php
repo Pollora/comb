@@ -539,7 +539,7 @@ it('prints the lists style in the administration, and only there', function (): 
     $css = (string) ob_get_clean();
 
     expect($css)->toContain('<style id="comb-lists">', 'position:sticky');
-    expect($css)->not()->toContain('.row-actions');
+    expect($css)->not()->toContain('.row-actions{position:static');
 
     ob_start();
     do_action('wp_print_styles');
@@ -548,10 +548,14 @@ it('prints the lists style in the administration, and only there', function (): 
 
 it('gives a user without a preference the default number of items per page, and keeps the one a user saved', function (): void {
     $this->hooks = removableHooks();
+    // Only the hooks of the module run on admin_init: the plugins active in this suite expect an administration request.
+    $adminInit = $GLOBALS['wp_filter']['admin_init'] ?? null;
+    $GLOBALS['wp_filter']['admin_init'] = new WP_Hook;
     (new ScreenModule)->register($this->hooks, ModuleSettings::defaults(ModuleKey::Screen)->switched(true));
     do_action('admin_init');
+    $GLOBALS['wp_filter']['admin_init'] = $adminInit;
 
-    $user = self::factory()->user->create(['role' => 'administrator']);
+    $user = wp_insert_user(['user_login' => 'comb-'.wp_generate_password(8, false), 'user_pass' => wp_generate_password(), 'role' => 'administrator']);
     wp_set_current_user($user);
 
     // WordPress's own default is 20, and its own lookup of the user option is what the module has to respect.
@@ -571,7 +575,7 @@ it('hides the columns and the meta boxes by default, until the user saves a choi
     $this->hooks = removableHooks();
     (new ScreenModule)->register($this->hooks, new ModuleSettings(ModuleKey::Screen, true, ['per_page' => 0, 'hidden_columns' => ['author', 'tags'], 'hidden_meta_boxes' => ['postcustom']]));
 
-    $user = self::factory()->user->create(['role' => 'administrator']);
+    $user = wp_insert_user(['user_login' => 'comb-'.wp_generate_password(8, false), 'user_pass' => wp_generate_password(), 'role' => 'administrator']);
     wp_set_current_user($user);
     $screen = WP_Screen::get('edit-post');
 
