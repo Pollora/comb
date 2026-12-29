@@ -84,4 +84,9 @@ return [
     // items per page ('per_page', 0 leaves WordPress alone), columns ('hidden_columns') and meta boxes ('hidden_meta_boxes') hidden by default.
     // For example: 'screen' => ['per_page' => 50, 'hidden_columns' => ['author', 'tags', 'comments'], 'hidden_meta_boxes' => ['postcustom']],
     'screen' => false,
+
+    // A lighter look for the administration: one thin border, one radius ('cards', the custom property --comb-radius
+    // sets it) for the boxes, cards and tables, and the states after a title in the lists as small pills ('status_pills').
+    // Both are on once the module is. For example: 'polish' => ['status_pills' => false],
+    'polish' => false,
 ];

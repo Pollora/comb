@@ -1,0 +1,134 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Pollora\Comb\Infrastructure\WordPress\Modules;
+
+use Pollora\Comb\Application\Module;
+use Pollora\Comb\Application\Port\HookRegistrar;
+use Pollora\Comb\Domain\Module\ModuleKey;
+use Pollora\Comb\Domain\Settings\ModuleSettings;
+
+/**
+ * Gives the administration a lighter, more even look. Pure CSS, printed in the administration only, plus one filter
+ * for the status pills.
+ *
+ * Options, both on once the module is:
+ *
+ * - `cards`: the boxes (the meta boxes and dashboard widgets, the cards, the plugin cards) and the tables share one
+ *   thin border, one corner radius and no shadow. The radius is the custom property `--comb-radius` (6px), which a
+ *   stylesheet of the administration can set.
+ * - `status_pills`: the states WordPress prints after the title of a post in the lists (Draft, Pending, Scheduled,
+ *   Private, Sticky...) become small pills, without the dash and the commas between them.
+ *
+ * No colour is hard-coded: borders and tints are drawn from the text colour with `color-mix()`, the pill of a
+ * scheduled post takes the accent of the colour scheme, and the other tints are system colours. Off by default.
+ */
+final class PolishModule implements Module
+{
+    /** The corner radius, through one custom property. */
+    private const string RADIUS = 'var(--comb-radius,6px)';
+
+    /** The line of the cards and tables: a faint tint of the text colour. */
+    private const string LINE = 'color-mix(in srgb,currentColor 14%,transparent)';
+
+    public function key(): ModuleKey
+    {
+        return ModuleKey::Polish;
+    }
+
+    public function isSupported(): bool
+    {
+        return true;
+    }
+
+    public function register(HookRegistrar $hooks, ModuleSettings $settings): void
+    {
+        if (self::css($settings) !== '') {
+            $hooks->addAction('admin_print_styles', static function () use ($settings): void {
+                self::printStyles($settings);
+            }, 10, 0);
+        }
+
+        if ($settings->flag('status_pills')) {
+            $hooks->addFilter('post_states_html', self::pills(...), 10, 2);
+        }
+    }
+
+    /**
+     * Prints the style block; nothing when no option asks for a rule.
+     */
+    public static function printStyles(ModuleSettings $settings): void
+    {
+        $css = self::css($settings);
+
+        if ($css !== '') {
+            echo '<style id="comb-polish">'.$css.'</style>';
+        }
+    }
+
+    /**
+     * The rules the options ask for, minified; empty when none does.
+     */
+    public static function css(ModuleSettings $settings): string
+    {
+        return ($settings->flag('cards') ? self::cards() : '')
+            .($settings->flag('status_pills') ? self::pillStyles() : '');
+    }
+
+    /**
+     * Rebuilds the states after a title as one pill each, in place of ` &mdash; Draft, Sticky`. The slug of the state
+     * (`draft`, `pending`, `future`, `private`...) goes in a class, for the tint.
+     *
+     * @param  array<array-key, string>  $states  The states of the post, by slug.
+     */
+    public static function pills(string $html, array $states = []): string
+    {
+        if ($states === []) {
+            return $html;
+        }
+
+        $pills = '';
+
+        foreach ($states as $slug => $label) {
+            $pills .= '<span class="post-state comb-pill comb-pill--'.preg_replace('/[^a-z0-9_-]/i', '', (string) $slug).'">'.$label.'</span>';
+        }
+
+        return ' '.$pills;
+    }
+
+    /**
+     * One look for every box and table: the same thin line, the same corners, no shadow. The tables turn to separate
+     * borders so that the corners can be round; the clip keeps their cells inside, and unlike `hidden` it leaves the
+     * sticky header of the lists working.
+     */
+    private static function cards(): string
+    {
+        $radius = self::RADIUS;
+        $line = self::LINE;
+
+        return '.postbox,.stuffbox,.card,.plugin-card{border:1px solid '.$line.';border-radius:'.$radius.';box-shadow:none}'
+            .'.postbox .postbox-header,.postbox-header{border-block-end:1px solid '.$line.'}'
+            .'.plugin-card-bottom{border-block-start:1px solid '.$line.';border-end-start-radius:'.$radius.';border-end-end-radius:'.$radius.'}'
+            .'.widefat{border-collapse:separate;border-spacing:0;border:1px solid '.$line.';border-radius:'.$radius.';box-shadow:none;overflow:clip}'
+            .'.widefat>thead>tr>*,.widefat>tbody>tr>*,.widefat>tfoot>tr>*{border-color:'.$line.'}'
+            .'.widefat>tbody>tr:last-child>*{border-block-end:0}'
+            .'.widefat>tfoot>tr>*{border-block-start:0}';
+    }
+
+    /**
+     * The pills: a thin line, a faint fill, small type. Only the tint depends on the state; the text keeps the colour
+     * of the page, so it stays readable in every colour scheme.
+     */
+    private static function pillStyles(): string
+    {
+        $pill = 'color-mix(in srgb,currentColor 18%,transparent)';
+
+        return '.comb-pill{display:inline-block;margin-inline-end:6px;padding:1px 8px;border:1px solid '.$pill.';border-radius:999px;'
+            .'background:color-mix(in srgb,currentColor 6%,transparent);font-size:11px;font-weight:400;line-height:1.7;white-space:nowrap}'
+            .'.comb-pill--draft{background:color-mix(in srgb,GrayText 18%,transparent)}'
+            .'.comb-pill--pending{border-color:color-mix(in srgb,Mark 70%,transparent);background:color-mix(in srgb,Mark 35%,transparent)}'
+            .'.comb-pill--future{border-color:color-mix(in srgb,var(--wp-admin-theme-color,AccentColor) 50%,transparent);background:color-mix(in srgb,var(--wp-admin-theme-color,AccentColor) 14%,transparent)}'
+            .'.comb-pill--private,.comb-pill--protected{border-style:dashed}';
+    }
+}

@@ -17,6 +17,7 @@ use Pollora\Comb\Infrastructure\WordPress\Modules\MenuModule;
 use Pollora\Comb\Infrastructure\WordPress\Modules\NiceSearchModule;
 use Pollora\Comb\Infrastructure\WordPress\Modules\NoticesModule;
 use Pollora\Comb\Infrastructure\WordPress\Modules\PingsModule;
+use Pollora\Comb\Infrastructure\WordPress\Modules\PolishModule;
 use Pollora\Comb\Infrastructure\WordPress\Modules\RandomContentModule;
 use Pollora\Comb\Infrastructure\WordPress\Modules\ScreenModule;
 use Pollora\Comb\Infrastructure\WordPress\Modules\SelfPingsModule;
@@ -622,4 +623,46 @@ it('hides the meta boxes by default, unless the user saved a choice for the scre
 it('declares the screen module as off by default and supported', function (): void {
     expect((new ScreenModule)->isSupported())->toBeTrue()
         ->and(ModuleKey::Screen->enabledByDefault())->toBeFalse();
+});
+
+it('hooks the polish styles and the status pills only for the options that are set', function (): void {
+    $on = registered(new PolishModule);
+    $cards = registered(new PolishModule, new ModuleSettings(ModuleKey::Polish, true, ['cards' => true, 'status_pills' => false]));
+    $pills = registered(new PolishModule, new ModuleSettings(ModuleKey::Polish, true, ['cards' => false, 'status_pills' => true]));
+    $none = registered(new PolishModule, new ModuleSettings(ModuleKey::Polish, true, ['cards' => false, 'status_pills' => false]));
+
+    expect($on->added('admin_print_styles'))->not()->toBeNull()
+        ->and($on->added('post_states_html'))->not()->toBeNull()
+        ->and($cards->added('admin_print_styles'))->not()->toBeNull()
+        ->and($cards->added('post_states_html'))->toBeNull()
+        ->and($pills->added('post_states_html'))->not()->toBeNull()
+        ->and($none->calls)->toBe([]);
+});
+
+it('gives the boxes and the tables one line and one radius, and keeps the sticky header working', function (): void {
+    $css = static fn (array $options): string => PolishModule::css(new ModuleSettings(ModuleKey::Polish, true, [...ModuleKey::Polish->defaultOptions(), ...$options]));
+
+    expect($css(['status_pills' => false]))->toContain('.postbox', '.card', '.plugin-card', '.widefat', 'var(--comb-radius,6px)', 'overflow:clip')
+        ->not()->toContain('overflow:hidden')->not()->toContain('comb-pill')
+        ->and($css(['cards' => false]))->toContain('.comb-pill--draft', '.comb-pill--future')->not()->toContain('.postbox')
+        ->and($css(['cards' => false, 'status_pills' => false]))->toBe('');
+});
+
+it('prints polish styles that set no colour of their own', function (): void {
+    ob_start();
+    PolishModule::printStyles(ModuleSettings::defaults(ModuleKey::Polish)->switched(true));
+    $css = (string) ob_get_clean();
+
+    expect($css)->toStartWith('<style id="comb-polish">')
+        ->and($css)->not()->toMatch('/#[0-9a-f]{3,6}\b(?!\s*[;,)])|rgb\(|rgba\(|hsl\(/i');
+});
+
+it('turns the states after a title into one pill each, with the slug in a class', function (): void {
+    $html = ' &mdash; <span class=\'post-state\'>Draft, </span><span class=\'post-state\'>Sticky</span>';
+    $pills = PolishModule::pills($html, ['draft' => 'Draft', 'sticky' => 'Sticky']);
+
+    expect($pills)->toBe(' <span class="post-state comb-pill comb-pill--draft">Draft</span><span class="post-state comb-pill comb-pill--sticky">Sticky</span>')
+        ->and($pills)->not()->toContain('&mdash;')->not()->toContain(', ')
+        ->and(PolishModule::pills('', []))->toBe('')
+        ->and(PolishModule::pills('x', ['a b"><' => 'Odd']))->toContain('comb-pill--ab');
 });

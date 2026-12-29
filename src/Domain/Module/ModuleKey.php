@@ -54,6 +54,9 @@ enum ModuleKey: string
     /** Default Screen Options of the administration: items per page, hidden columns, hidden meta boxes. */
     case Screen = 'screen';
 
+    /** The look of the administration: lighter cards and tables, status pills in the lists. */
+    case Polish = 'polish';
+
     /**
      * Whether the module runs when the configuration says nothing about it.
      *
@@ -63,7 +66,7 @@ enum ModuleKey: string
     {
         return match ($this) {
             self::RandomContent, self::HeadLinks, self::Emoji, self::SelfPings => true,
-            self::Feeds, self::Embeds, self::Pings, self::Comments, self::NiceSearch, self::Admin, self::Menu, self::Notices, self::Lists, self::Screen => false,
+            self::Feeds, self::Embeds, self::Pings, self::Comments, self::NiceSearch, self::Admin, self::Menu, self::Notices, self::Lists, self::Screen, self::Polish => false,
         };
     }
 
@@ -83,6 +86,7 @@ enum ModuleKey: string
             self::Notices => ['threshold' => 1, 'title' => 'Notifications', 'empty' => 'No notifications', 'labels' => []],
             self::Lists => ['row_actions' => true, 'sticky_save' => true, 'sticky_header' => true, 'density' => 'comfortable'],
             self::Screen => ['per_page' => 50, 'hidden_columns' => [], 'hidden_meta_boxes' => []],
+            self::Polish => ['cards' => true, 'status_pills' => true],
             default => [],
         };
     }
