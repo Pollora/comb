@@ -178,9 +178,9 @@ final class PolishModule implements Module
             .$scope.'#screen-meta-links{position:absolute;top:0;right:0;left:-20px;z-index:1;display:flex;justify-content:flex-end;align-items:center;float:none;box-sizing:border-box;height:32px;margin:0;padding:0 12px 0 32px;'
             .'background:var(--comb-surface,color-mix(in srgb,currentColor 4%,transparent));border-bottom:1px solid '.self::LINE.'}'
             // The content has a margin of 20px on the left of the screen, 10px on a phone: the bar goes through it.
-            .'@media (max-width:782px){'.$scope.'#screen-meta-links{left:-10px;padding-left:22px}}'
+            .'@media (max-width:782px){'.$scope.'#screen-meta-links{left:-10px;padding-left:22px}'.$scope.'#screen-meta{margin-left:-10px}}'
             .$scope.'#screen-meta-links .screen-meta-toggle{position:static;float:none;margin:0;border:0;background:none;box-shadow:none;visibility:visible!important}'
-            .$scope.'#screen-meta{margin:0;border-inline:0}'
+            .$scope.'#screen-meta{margin:0 0 0 -20px;border-inline:0}'
             .$button.'{display:inline-flex;align-items:center;justify-content:center;width:34px;min-width:0;height:32px;margin:0;padding:0;font-size:0;line-height:0;'
             .'border:0;border-radius:0;background:transparent;box-shadow:none;opacity:.75}'
             .$button.':after{margin:0;padding:0;font-size:18px;content:"\f111" / ""}'
