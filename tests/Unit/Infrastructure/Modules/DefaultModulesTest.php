@@ -697,12 +697,12 @@ it('puts the ID of a post first among its row actions, once, and leaves what it 
         ->and(ListsModule::rowId('not an array', $post))->toBe('not an array');
 });
 
-it('hooks the row IDs on the lists of posts, pages and media, late, and only when the option is on', function (): void {
+it('hooks the row IDs on the lists of posts, pages and media, last, and only when the option is on', function (): void {
     $on = registered(new ListsModule);
     $off = registered(new ListsModule, new ModuleSettings(ModuleKey::Lists, true, ['row_ids' => false, 'row_actions' => false, 'sticky_save' => false, 'sticky_header' => false, 'density' => 'comfortable']));
 
-    expect($on->priority('post_row_actions'))->toBe(99)
-        ->and($on->priority('page_row_actions'))->toBe(99)
-        ->and($on->priority('media_row_actions'))->toBe(99)
+    expect($on->priority('post_row_actions'))->toBe(PHP_INT_MAX)
+        ->and($on->priority('page_row_actions'))->toBe(PHP_INT_MAX)
+        ->and($on->priority('media_row_actions'))->toBe(PHP_INT_MAX)
         ->and($off->calls)->toBe([]);
 });

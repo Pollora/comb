@@ -48,9 +48,9 @@ final class ListsModule implements Module
     public function register(HookRegistrar $hooks, ModuleSettings $settings): void
     {
         if ($settings->flag('row_ids')) {
-            // Late, so that a plugin that adds its own ID (WooCommerce, for its products) has done it already.
+            // Last, so that a plugin that adds its own ID (WooCommerce does, at priority 100) has done it already.
             foreach (['post_row_actions', 'page_row_actions', 'media_row_actions'] as $filter) {
-                $hooks->addFilter($filter, self::rowId(...), 99, 2);
+                $hooks->addFilter($filter, self::rowId(...), PHP_INT_MAX, 2);
             }
         }
 
