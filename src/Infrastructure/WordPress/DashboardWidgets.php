@@ -142,7 +142,8 @@ final class DashboardWidgets
                 .'#dashboard-widgets .postbox-header .handle-actions{opacity:0;transition:opacity .15s}'
                 .'#dashboard-widgets .postbox:hover .handle-actions,#dashboard-widgets .postbox:focus-within .handle-actions{opacity:1}'
                 .'#dashboard-widgets .postbox>.inside{margin:0;padding:12px;overflow:hidden;border:1px solid '.$line.';border-radius:12px;background:Canvas}'
-                .'#dashboard-widgets .postbox.closed>.inside{display:none}';
+                .'#dashboard-widgets .postbox.closed>.inside{display:none}'
+                .'#dashboard-widgets .activity-block:last-child,#dashboard-widgets .activity-block:last-child .subsubsub{padding-block-end:0;margin-block-end:0}';
         }
 
         if (! $widgets) {
