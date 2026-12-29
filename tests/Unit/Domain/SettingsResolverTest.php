@@ -160,3 +160,18 @@ it('reads the choice of the lists density, and refuses a value it does not offer
         ->and(fn () => SettingsResolver::resolve(['lists' => ['density' => true]]))->toThrow(InvalidSettingsException::class)
         ->and(fn () => SettingsResolver::resolve(['lists' => ['sticky_save' => 'yes']]))->toThrow(InvalidSettingsException::class);
 });
+
+it('reads the options of the screen module, and refuses what is not a whole number or a list', function (): void {
+    $screen = SettingsResolver::resolve(['screen' => ['per_page' => 0, 'hidden_columns' => ['author', 'tags']]])->module(ModuleKey::Screen);
+
+    expect($screen->int('per_page'))->toBe(0)
+        ->and($screen->list('hidden_columns'))->toBe(['author', 'tags'])
+        ->and($screen->list('hidden_meta_boxes'))->toBe([])
+        ->and(SettingsResolver::resolve(['screen' => true])->module(ModuleKey::Screen)->int('per_page'))->toBe(50)
+        ->and(fn () => SettingsResolver::resolve(['screen' => ['per_page' => -1]]))->toThrow(InvalidSettingsException::class)
+        ->and(fn () => SettingsResolver::resolve(['screen' => ['per_page' => '50']]))->toThrow(InvalidSettingsException::class)
+        ->and(fn () => SettingsResolver::resolve(['screen' => ['per_page' => 2.5]]))->toThrow(InvalidSettingsException::class)
+        ->and(fn () => SettingsResolver::resolve(['screen' => ['per_page' => true]]))->toThrow(InvalidSettingsException::class)
+        ->and(fn () => SettingsResolver::resolve(['screen' => ['hidden_columns' => 'author']]))->toThrow(InvalidSettingsException::class)
+        ->and(fn () => SettingsResolver::resolve(['screen' => ['hidden_meta_boxes' => [1]]]))->toThrow(InvalidSettingsException::class);
+});

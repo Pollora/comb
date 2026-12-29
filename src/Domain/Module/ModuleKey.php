@@ -51,6 +51,9 @@ enum ModuleKey: string
     /** The lists of the administration: row actions always visible, sticky headers and Save bar, row density. */
     case Lists = 'lists';
 
+    /** Default Screen Options of the administration: items per page, hidden columns, hidden meta boxes. */
+    case Screen = 'screen';
+
     /**
      * Whether the module runs when the configuration says nothing about it.
      *
@@ -60,7 +63,7 @@ enum ModuleKey: string
     {
         return match ($this) {
             self::RandomContent, self::HeadLinks, self::Emoji, self::SelfPings => true,
-            self::Feeds, self::Embeds, self::Pings, self::Comments, self::NiceSearch, self::Admin, self::Menu, self::Notices, self::Lists => false,
+            self::Feeds, self::Embeds, self::Pings, self::Comments, self::NiceSearch, self::Admin, self::Menu, self::Notices, self::Lists, self::Screen => false,
         };
     }
 
@@ -79,6 +82,7 @@ enum ModuleKey: string
             self::Menu => ['content' => true, 'content_label' => 'Content', 'content_exclude' => [], 'content_only' => [], 'groups' => [], 'labels' => [], 'hide' => [], 'order' => [], 'rename' => []],
             self::Notices => ['threshold' => 2, 'title' => 'Notifications', 'labels' => []],
             self::Lists => ['row_actions' => true, 'sticky_save' => true, 'sticky_header' => true, 'density' => 'comfortable'],
+            self::Screen => ['per_page' => 50, 'hidden_columns' => [], 'hidden_meta_boxes' => []],
             default => [],
         };
     }
@@ -104,7 +108,7 @@ enum ModuleKey: string
      */
     public function isIntOption(string $option): bool
     {
-        return $this === self::Notices && $option === 'threshold';
+        return ($this === self::Notices && $option === 'threshold') || ($this === self::Screen && $option === 'per_page');
     }
 
     /**

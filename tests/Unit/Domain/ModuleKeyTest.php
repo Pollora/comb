@@ -33,7 +33,20 @@ it('gives the options of each module', function (): void {
         ->and(ModuleKey::Lists->enabledByDefault())->toBeFalse()
         ->and(ModuleKey::Lists->choices('density'))->toBe(['comfortable', 'compact'])
         ->and(ModuleKey::Lists->choices('row_actions'))->toBeNull()
+        ->and(ModuleKey::Screen->defaultOptions())->toBe(['per_page' => 50, 'hidden_columns' => [], 'hidden_meta_boxes' => []])
+        ->and(ModuleKey::Screen->enabledByDefault())->toBeFalse()
+        ->and(ModuleKey::Screen->isIntOption('per_page'))->toBeTrue()
+        ->and(ModuleKey::Screen->isIntOption('hidden_columns'))->toBeFalse()
+        ->and(ModuleKey::Menu->isIntOption('per_page'))->toBeFalse()
         ->and(ModuleKey::Feeds->defaultOptions())->toBe([]);
+});
+
+it('reads an integer option, and 0 for what is not one', function (): void {
+    $settings = new ModuleSettings(ModuleKey::Screen, true, ['per_page' => 25, 'hidden_columns' => ['author']]);
+
+    expect($settings->int('per_page'))->toBe(25)
+        ->and($settings->int('hidden_columns'))->toBe(0)
+        ->and($settings->int('missing'))->toBe(0);
 });
 
 it('reads an option of the wrong kind as empty', function (): void {

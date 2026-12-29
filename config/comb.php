@@ -77,4 +77,9 @@ return [
     // ('sticky_header'), all on once the module is; and the density of the rows ('density': 'comfortable' or 'compact').
     // For example: 'lists' => ['density' => 'compact', 'sticky_save' => false],
     'lists' => false,
+
+    // Default Screen Options, for the accounts that have not set their own (a value the user saved always wins):
+    // items per page ('per_page', 0 leaves WordPress alone), columns ('hidden_columns') and meta boxes ('hidden_meta_boxes') hidden by default.
+    // For example: 'screen' => ['per_page' => 50, 'hidden_columns' => ['author', 'tags', 'comments'], 'hidden_meta_boxes' => ['postcustom']],
+    'screen' => false,
 ];

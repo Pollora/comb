@@ -18,6 +18,7 @@ use Pollora\Comb\Infrastructure\WordPress\Modules\NiceSearchModule;
 use Pollora\Comb\Infrastructure\WordPress\Modules\NoticesModule;
 use Pollora\Comb\Infrastructure\WordPress\Modules\PingsModule;
 use Pollora\Comb\Infrastructure\WordPress\Modules\RandomContentModule;
+use Pollora\Comb\Infrastructure\WordPress\Modules\ScreenModule;
 use Pollora\Comb\Infrastructure\WordPress\Modules\SelfPingsModule;
 use Pollora\Comb\Tests\Support\RecordingHooks;
 use Pollora\Comb\Tests\Support\Wp;
@@ -474,4 +475,73 @@ it('prints lists styles that set no colour of their own', function (): void {
     foreach ([$css, $compact] as $block) {
         expect($block)->not()->toMatch('/#[0-9a-f]{3,6}\b(?!\s*[;,)])|rgb\(|rgba\(|hsl\(/i');
     }
+});
+
+it('hooks the screen defaults only for the options that are set', function (): void {
+    $default = registered(new ScreenModule);
+    $none = registered(new ScreenModule, new ModuleSettings(ModuleKey::Screen, true, ['per_page' => 0, 'hidden_columns' => [], 'hidden_meta_boxes' => []]));
+    $all = registered(new ScreenModule, new ModuleSettings(ModuleKey::Screen, true, ['per_page' => 50, 'hidden_columns' => ['author'], 'hidden_meta_boxes' => ['postcustom']]));
+
+    expect($default->added('admin_init'))->not()->toBeNull()
+        ->and($default->added('default_hidden_columns'))->toBeNull()
+        ->and($default->added('default_hidden_meta_boxes'))->toBeNull()
+        ->and($none->calls)->toBe([])
+        ->and($all->added('default_hidden_columns'))->not()->toBeNull()
+        ->and($all->added('default_hidden_meta_boxes'))->not()->toBeNull();
+});
+
+it('adds the per page filters once the content types are registered', function (): void {
+    Wp::$postTypes = ['post', 'page'];
+    Wp::$taxonomies = ['category'];
+    $hooks = registered(new ScreenModule);
+    $init = $hooks->added('admin_init');
+    assert(is_callable($init));
+    $init();
+    $filters = array_values(array_filter(array_column($hooks->calls, 1), static fn (string $hook): bool => str_ends_with($hook, '_per_page')));
+
+    expect($filters)->toBe(['users_per_page', 'upload_per_page', 'edit_post_per_page', 'edit_page_per_page', 'edit_category_per_page']);
+});
+
+it('gives the default number of items per page, until the user saves one', function (): void {
+    $filter = ScreenModule::perPage('edit_post_per_page', 50);
+
+    expect($filter(20))->toBe(50);
+
+    Wp::$userOptions['edit_post_per_page'] = '10';
+
+    expect($filter(10))->toBe(10);
+
+    Wp::$userOptions['edit_post_per_page'] = '0';
+
+    expect($filter(20))->toBe(50);
+});
+
+it('hides the columns by default, unless the user saved a choice for the screen', function (): void {
+    $filter = ScreenModule::hiddenByDefault(['author', 'tags'], 'manage%scolumnshidden');
+    $screen = (object) ['id' => 'edit-post'];
+
+    expect($filter(['tags'], $screen))->toBe(['tags', 'author'])
+        ->and($filter([], $screen))->toBe(['author', 'tags'])
+        ->and($filter('not a list', $screen))->toBe('not a list')
+        ->and($filter(['x'], null))->toBe(['x']);
+
+    Wp::$userOptions['manageedit-postcolumnshidden'] = [];
+
+    expect($filter([], $screen))->toBe([]);
+});
+
+it('hides the meta boxes by default, unless the user saved a choice for the screen', function (): void {
+    $filter = ScreenModule::hiddenByDefault(['postcustom'], 'metaboxhidden_%s');
+    $screen = (object) ['id' => 'page'];
+
+    expect($filter(['slugdiv'], $screen))->toBe(['slugdiv', 'postcustom']);
+
+    Wp::$userOptions['metaboxhidden_page'] = ['slugdiv'];
+
+    expect($filter(['slugdiv'], $screen))->toBe(['slugdiv']);
+});
+
+it('declares the screen module as off by default and supported', function (): void {
+    expect((new ScreenModule)->isSupported())->toBeTrue()
+        ->and(ModuleKey::Screen->enabledByDefault())->toBeFalse();
 });

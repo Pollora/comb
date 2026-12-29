@@ -100,9 +100,22 @@ namespace {
     /**
      * @return array<string, string>
      */
-    function get_post_types(): array
+    function get_post_types(array $args = []): array
     {
         return array_combine(Wp::$postTypes, Wp::$postTypes);
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    function get_taxonomies(array $args = []): array
+    {
+        return array_combine(Wp::$taxonomies, Wp::$taxonomies);
+    }
+
+    function get_user_option(string $option): mixed
+    {
+        return Wp::$userOptions[$option] ?? false;
     }
 
     function remove_post_type_support(string $type, string $feature): void
