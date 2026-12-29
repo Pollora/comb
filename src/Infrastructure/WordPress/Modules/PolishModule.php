@@ -25,7 +25,7 @@ use Pollora\Comb\Domain\Settings\ModuleSettings;
  *   one-line script printed in the footer. The panels they open are the ones of WordPress.
  * - `table_rows`: the rows of the lists are one even height (48px, the custom property `--comb-row-height`, from tablet
  *   width up), separated by one thin line, without the zebra, and the one under the pointer takes a faint tint of the
- *   accent. The header of the table is left as core draws it.
+ *   accent. The table has no frame, and its header is plain grey text over one thin line.
  * - `status_pills`: the states WordPress prints after the title of a post in the lists (Draft, Pending, Scheduled,
  *   Private, Sticky...) become small pills, without the dash and the commas between them.
  *
@@ -178,6 +178,8 @@ final class PolishModule implements Module
         return '@media (min-width:783px){'
             .$row.'>*{height:var(--comb-row-height,48px);box-sizing:border-box;vertical-align:middle}'
             .'}'
+            .'.wp-list-table.widefat{border:0;border-radius:0;background:transparent;box-shadow:none}'
+            .'.wp-list-table.widefat>thead>tr>*{background:var(--comb-page,#f0f0f1);font-weight:400;color:color-mix(in srgb,currentColor 62%,transparent);border-block-end:1px solid '.self::LINE.'}'
             .$row.'>*{box-shadow:none;border-block-end:1px solid '.self::LINE.'}'
             .$row.':last-child>*{border-block-end:0}'
             .'.wp-list-table.striped>tbody>tr:nth-child(odd):not(.active,.inactive,.update,.plugin-update-tr){background-color:transparent}'

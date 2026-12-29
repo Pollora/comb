@@ -654,8 +654,7 @@ it('gives the rows of the lists one height, one line, no zebra and a faint accen
     $off = ['cards' => false, 'primary_actions' => false, 'screen_links' => false, 'status_pills' => false];
     $css = PolishModule::css(new ModuleSettings(ModuleKey::Polish, true, [...$off, 'table_rows' => true]));
 
-    expect($css)->toContain('@media (min-width:783px){.wp-list-table tbody>tr>*{height:var(--comb-row-height,48px)', 'border-block-end:1px solid var(--comb-line,', '.wp-list-table.striped>tbody>tr:nth-child(odd):not(.active,.inactive,.update,.plugin-update-tr){background-color:transparent}', ':hover:not(.active,.inactive,.update,.plugin-update-tr){background-color:color-mix(in srgb,var(--wp-admin-theme-color,currentColor) 5%')
-        ->not()->toContain('thead')
+    expect($css)->toContain('@media (min-width:783px){.wp-list-table tbody>tr>*{height:var(--comb-row-height,48px)', 'border-block-end:1px solid var(--comb-line,', '.wp-list-table.widefat{border:0;border-radius:0', 'background:var(--comb-page,#f0f0f1)', '.wp-list-table.striped>tbody>tr:nth-child(odd):not(.active,.inactive,.update,.plugin-update-tr){background-color:transparent}', ':hover:not(.active,.inactive,.update,.plugin-update-tr){background-color:color-mix(in srgb,var(--wp-admin-theme-color,currentColor) 5%')
         ->and(PolishModule::css(new ModuleSettings(ModuleKey::Polish, true, [...$off, 'table_rows' => false])))->toBe('');
 });
 
