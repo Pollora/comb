@@ -961,3 +961,9 @@ it('keeps the bar items inside the bar: border-box items, and the left list floa
 
     expect($css)->toContain('align-items:center;box-sizing:border-box;height:var(--wp-admin--admin-bar--height', '#wp-admin-bar-root-default{float:left;height:var(--wp-admin--admin-bar--height', '#wp-admin-bar-root-default>li>.ab-sub-wrapper{top:100%');
 });
+
+it('gives the sub-menus of the top bar the corners and the hover of the side menu fly-outs', function (): void {
+    $css = PolishModule::css(new ModuleSettings(ModuleKey::Polish, true, ['cards' => false, 'primary_actions' => false, 'screen_links' => false, 'table_rows' => false, 'content_panel' => false, 'filter_tabs' => false, 'status_pills' => false, 'menu_width' => 240, 'folded_width' => 0]));
+
+    expect($css)->toContain('#wpadminbar .ab-sub-wrapper{min-width:180px;border-radius:8px', '.ab-submenu .ab-item{border-radius:6px');
+});
