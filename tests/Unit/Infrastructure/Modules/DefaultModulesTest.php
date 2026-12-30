@@ -953,7 +953,7 @@ it('shows the blocks of the menu from 961 pixels only, and keeps the bar as it i
 it('gives the folded menu the same plain look as the open one: no arrow, no bar on the side, a rounded fly-out', function (): void {
     $css = PolishModule::css(new ModuleSettings(ModuleKey::Polish, true, ['cards' => false, 'primary_actions' => false, 'screen_links' => false, 'table_rows' => false, 'content_panel' => false, 'filter_tabs' => false, 'status_pills' => false, 'menu_width' => 0, 'folded_width' => 64]));
 
-    expect($css)->toContain('body.wp-admin.folded #adminmenuwrap', 'body.wp-admin.folded #adminmenu a.menu-top{box-shadow:none}', 'body.wp-admin.folded #adminmenu li.menu-top::after{display:none}', 'body.wp-admin.folded #adminmenu .wp-submenu{min-width:180px', 'border-radius:8px', 'wp-has-current-submenu .wp-submenu .wp-submenu-head{background:transparent}');
+    expect($css)->toContain('body.wp-admin.folded #adminmenuwrap', 'body.wp-admin.folded #adminmenu a.menu-top{box-shadow:none}', 'body.wp-admin.folded #adminmenu li.menu-top::after{display:none}', 'body.wp-admin.folded #adminmenu .wp-submenu{min-width:180px', 'border-radius:8px', 'wp-has-current-submenu .wp-submenu .wp-submenu-head{background:transparent}', '.wp-submenu-head{margin:0 0 2px;padding:6px 12px;border-inline-start:0;box-shadow:none');
 });
 
 it('keeps the bar items inside the bar: border-box items, and the left list floats so the right one stays on the same line', function (): void {
