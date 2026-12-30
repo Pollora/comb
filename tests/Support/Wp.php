@@ -59,6 +59,30 @@ final class Wp
 
     public static int $blogId = 1;
 
+    /** @var list<string>|null the capabilities the current user holds; null means all of them */
+    public static ?array $caps = null;
+
+    /** @var list<array{0: string, 1: string, 2: mixed}> the dashboard widgets added: id, title, callback */
+    public static array $widgets = [];
+
+    public static string $version = '7.2';
+
+    /** @var list<object> */
+    public static array $coreUpdates = [];
+
+    /** @var array<string, object> */
+    public static array $pluginUpdates = [];
+
+    /** @var array<string, object> */
+    public static array $themeUpdates = [];
+
+    public static mixed $themeOffers = null;
+
+    public static ?object $screen = null;
+
+    /** @var array<string, array<string, int>> post type => status => count */
+    public static array $counts = [];
+
     public static function reset(): void
     {
         self::$calls = [];
@@ -81,6 +105,15 @@ final class Wp
         self::$status = null;
         self::$noCache = false;
         self::$blogId = 1;
+        self::$caps = null;
+        self::$widgets = [];
+        self::$version = '7.2';
+        self::$coreUpdates = [];
+        self::$pluginUpdates = [];
+        self::$themeUpdates = [];
+        self::$themeOffers = null;
+        self::$screen = null;
+        self::$counts = [];
         unset($_SERVER['REQUEST_URI']);
         $GLOBALS['wp_query'] = null;
         $GLOBALS['wp_rewrite'] = null;

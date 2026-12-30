@@ -98,10 +98,24 @@ namespace {
     }
 
     /**
-     * @return array<string, string>
+     * @return array<string, string|object>
      */
-    function get_post_types(array $args = []): array
+    function get_post_types(array $args = [], string $output = 'names'): array
     {
+        if ($output === 'objects') {
+            $objects = [];
+
+            foreach (Wp::$postTypes as $name) {
+                $objects[$name] = (object) [
+                    'name' => $name,
+                    'cap' => (object) ['edit_posts' => $name === 'page' ? 'edit_pages' : 'edit_posts'],
+                    'labels' => (object) ['name' => ucfirst($name).'s'],
+                ];
+            }
+
+            return $objects;
+        }
+
         return array_combine(Wp::$postTypes, Wp::$postTypes);
     }
 
@@ -182,6 +196,70 @@ namespace {
     function nocache_headers(): void
     {
         Wp::$noCache = true;
+    }
+
+    function admin_url(string $path = ''): string
+    {
+        return 'https://example.test/wp-admin/'.$path;
+    }
+
+    function current_user_can(string $capability): bool
+    {
+        return Wp::$caps === null || in_array($capability, Wp::$caps, true);
+    }
+
+    function wp_add_dashboard_widget(string $id, string $title, callable $callback, mixed $control = null, mixed $args = null, string $context = 'normal', string $priority = 'core'): void
+    {
+        Wp::$widgets[] = [$id, $title, $callback, $context, $priority];
+    }
+
+    function get_bloginfo(string $show = ''): string
+    {
+        return Wp::$version;
+    }
+
+    function wp_count_posts(string $type): object
+    {
+        return (object) (Wp::$counts[$type] ?? []);
+    }
+
+    /**
+     * @return array<int, object>
+     */
+    function get_core_updates(): array
+    {
+        return Wp::$coreUpdates;
+    }
+
+    /**
+     * @return array<string, object>
+     */
+    function get_plugin_updates(): array
+    {
+        return Wp::$pluginUpdates;
+    }
+
+    /**
+     * @return array<string, object>
+     */
+    function get_theme_updates(): array
+    {
+        return Wp::$themeUpdates;
+    }
+
+    function get_site_transient(string $name): mixed
+    {
+        return Wp::$themeOffers;
+    }
+
+    function get_current_screen(): ?object
+    {
+        return Wp::$screen;
+    }
+
+    function wp_convert_hr_to_bytes(string $value): int
+    {
+        return (int) $value * 1024 * 1024;
     }
 
     function config(string $key): mixed
