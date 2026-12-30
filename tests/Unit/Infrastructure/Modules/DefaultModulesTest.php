@@ -967,3 +967,9 @@ it('gives the sub-menus of the top bar the corners and the hover of the side men
 
     expect($css)->toContain('#wpadminbar .ab-sub-wrapper{min-width:180px;border-radius:0 0 8px 8px', '.ab-top-menu>li>.ab-item{box-sizing:border-box;height:36px;border-radius:8px}', '.ab-submenu .ab-item{border-radius:6px');
 });
+
+it('ties the bar and the menu to the content with a small corner drawn from the menu colour', function (): void {
+    $css = SidebarChrome::css();
+
+    expect($css)->toContain('#adminmenuwrap::after{content:"";position:absolute', 'background:inherit', 'radial-gradient(circle at 100% 100%,transparent 11.5px,black 12px)', '.rtl #adminmenuwrap::after');
+});

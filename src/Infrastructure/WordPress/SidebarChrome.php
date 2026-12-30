@@ -27,6 +27,9 @@ final class SidebarChrome
     /** The height of the admin bar with the head, in pixels. */
     private const int BAR = 48;
 
+    /** Radius, in pixels, of the corner that ties the bar and the menu to the content. */
+    private const int CORNER = 12;
+
     /**
      * The title of the admin bar item of the site: its icon (or its first letter) and its name.
      */
@@ -127,6 +130,10 @@ final class SidebarChrome
             // The hover block of an item is as tall as the one of the side menu, not the whole bar.
             .$all.'#wpadminbar #wp-admin-bar-root-default>li:not([class*="site-status-badge"])>.ab-item{height:36px;line-height:36px}'
             .$all.'#wpadminbar .ab-item:before,'.$all.'#wpadminbar .ab-icon:before{position:static;float:none;top:auto;padding:0}'
+            // The corner that ties the bar and the menu to the content: a quarter disc of the menu colour, cut out of a square
+            // sitting against the menu at the top of the content.
+            .$all.'#adminmenuwrap::after{content:"";position:absolute;inset-block-start:0;inset-inline-start:100%;width:'.self::CORNER.'px;height:'.self::CORNER.'px;background:inherit;pointer-events:none;-webkit-mask:radial-gradient(circle at 100% 100%,transparent '.(self::CORNER - 0.5).'px,black '.self::CORNER.'px);mask:radial-gradient(circle at 100% 100%,transparent '.(self::CORNER - 0.5).'px,black '.self::CORNER.'px)}'
+            .$all.'.rtl #adminmenuwrap::after{-webkit-mask-image:radial-gradient(circle at 0 100%,transparent '.(self::CORNER - 0.5).'px,black '.self::CORNER.'px);mask-image:radial-gradient(circle at 0 100%,transparent '.(self::CORNER - 0.5).'px,black '.self::CORNER.'px)}'
             .'body.wp-admin.sticky-menu.'.self::HEAD_CLASS.' #adminmenuwrap{top:'.$bar.'}'
             // The site and the fold button, in the bar in both states, on the edge of the menu: the button is at the end
             // of the name when the menu is open, and in front of the name when it is folded.
