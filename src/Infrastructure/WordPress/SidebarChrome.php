@@ -122,6 +122,7 @@ final class SidebarChrome
             .$all.'#wpadminbar{height:'.$bar.'}'
             .$all.'#wpadminbar #wp-admin-bar-root-default>li:not(#wp-admin-bar-menu-toggle){display:flex;align-items:center;box-sizing:border-box;height:'.$bar.'}'
             .$all.'#wpadminbar #wp-admin-bar-root-default{float:left;height:'.$bar.'}'
+            .$all.'#wpadminbar #wp-admin-bar-root-default>li>.ab-sub-wrapper{top:100%;margin:0}'
             .$all.str_replace(',', ','.$all, $item).'{display:flex;align-items:center;height:'.$bar.';line-height:'.$bar.'}'
             .$all.'#wpadminbar .ab-item:before,'.$all.'#wpadminbar .ab-icon:before{position:static;float:none;top:auto;padding:0}'
             .'body.wp-admin.sticky-menu.'.self::HEAD_CLASS.' #adminmenuwrap{top:'.$bar.'}'
