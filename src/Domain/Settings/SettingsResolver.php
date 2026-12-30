@@ -120,9 +120,16 @@ final class SettingsResolver
                 throw InvalidSettingsException::unknownKey($path);
             }
 
+            $choices = $module->choices($option);
+
             $options[$option] = match (true) {
                 is_bool($options[$option]) => self::bool($optionValue, $path),
+                $module->isIntOption($option) => self::int($optionValue, $path),
+                $choices !== null => self::choice($optionValue, $choices, $path),
+                is_string($options[$option]) => self::text($optionValue, $path),
+                $module->isLabelsOption($option) => self::labels($optionValue, $path),
                 $module->isGroupsOption($option) => self::groups($optionValue, $path),
+                $module->isMapOption($option) => self::map($optionValue, $path),
                 default => self::strings($optionValue, $path),
             };
         }
@@ -134,6 +141,70 @@ final class SettingsResolver
     {
         if (! is_bool($value)) {
             throw InvalidSettingsException::invalid($path, 'true or false');
+        }
+
+        return $value;
+    }
+
+    private static function int(mixed $value, string $path): int
+    {
+        if (! is_int($value) || $value < 0) {
+            throw InvalidSettingsException::invalid($path, 'a whole number, zero or more');
+        }
+
+        return $value;
+    }
+
+    private static function text(mixed $value, string $path): string
+    {
+        if (! is_string($value) || $value === '') {
+            throw InvalidSettingsException::invalid($path, 'a non-empty string');
+        }
+
+        return $value;
+    }
+
+    /**
+     * Labels, each with the text it shows for each locale.
+     *
+     * @return array<string, array<string, string>>
+     */
+    private static function labels(mixed $value, string $path): array
+    {
+        $expected = 'an array of labels, each with its text by locale (\'fr_FR\' => \'Contenus\')';
+
+        if (! is_array($value)) {
+            throw InvalidSettingsException::invalid($path, $expected);
+        }
+
+        $labels = [];
+
+        foreach ($value as $label => $texts) {
+            if (! is_string($label) || $label === '' || ! is_array($texts)) {
+                throw InvalidSettingsException::invalid($path, $expected);
+            }
+
+            foreach ($texts as $locale => $text) {
+                if (! is_string($locale) || $locale === '' || ! is_string($text) || $text === '') {
+                    throw InvalidSettingsException::invalid($path.'.'.$label, $expected);
+                }
+
+                $labels[$label][$locale] = $text;
+            }
+        }
+
+        return $labels;
+    }
+
+    /**
+     * One of the values a choice option accepts.
+     *
+     * @param  list<string>  $allowed
+     */
+    private static function choice(mixed $value, array $allowed, string $path): string
+    {
+        if (! is_string($value) || ! in_array($value, $allowed, true)) {
+            throw InvalidSettingsException::invalid($path, 'one of '.implode(', ', $allowed));
         }
 
         return $value;
@@ -161,6 +232,32 @@ final class SettingsResolver
         }
 
         return $groups;
+    }
+
+    /**
+     * Keys, each with a text.
+     *
+     * @return array<string, string>
+     */
+    private static function map(mixed $value, string $path): array
+    {
+        $expected = 'an array of keys, each with a non-empty string (\'edit-comments.php\' => \'Feedback\')';
+
+        if (! is_array($value)) {
+            throw InvalidSettingsException::invalid($path, $expected);
+        }
+
+        $map = [];
+
+        foreach ($value as $key => $text) {
+            if (! is_string($key) || $key === '' || ! is_string($text) || $text === '') {
+                throw InvalidSettingsException::invalid($path, $expected);
+            }
+
+            $map[$key] = $text;
+        }
+
+        return $map;
     }
 
     /**

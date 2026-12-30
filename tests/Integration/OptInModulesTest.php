@@ -11,7 +11,11 @@ use Pollora\Comb\Infrastructure\WordPress\Modules\AdminModule;
 use Pollora\Comb\Infrastructure\WordPress\Modules\CommentsModule;
 use Pollora\Comb\Infrastructure\WordPress\Modules\EmbedsModule;
 use Pollora\Comb\Infrastructure\WordPress\Modules\FeedsModule;
+use Pollora\Comb\Infrastructure\WordPress\Modules\ListsModule;
+use Pollora\Comb\Infrastructure\WordPress\Modules\MenuModule;
+use Pollora\Comb\Infrastructure\WordPress\Modules\NoticesModule;
 use Pollora\Comb\Infrastructure\WordPress\Modules\PingsModule;
+use Pollora\Comb\Infrastructure\WordPress\Modules\ScreenModule;
 
 require_once __DIR__.'/helpers.php';
 
@@ -339,7 +343,7 @@ function withSideMenu(callable $test): void
 it('gathers the side menu, keeps the address of a plugin page and marks the current row', function (): void {
     withSideMenu(function (): void {
         $GLOBALS['self'] = 'edit.php';
-        $regrouping = new AdminMenuRegrouping(['Site' => ['edit.php', 'comb-shop', 'upload.php']]);
+        $regrouping = new AdminMenuRegrouping(static fn (): array => ['Site' => ['edit.php', 'comb-shop', 'upload.php']]);
 
         // The control: a plugin page under a parent that does not exist would be printed with its bare slug.
         expect(get_plugin_page_hook('comb-shop-settings', 'comb-site'))->toBeNull();
@@ -360,7 +364,7 @@ it('marks the plugin page being shown as the current row of its group', function
     withSideMenu(function (): void {
         $GLOBALS['self'] = 'admin.php';
         $GLOBALS['plugin_page'] = 'comb-shop-settings';
-        $regrouping = new AdminMenuRegrouping(['Site' => ['edit.php', 'comb-shop']]);
+        $regrouping = new AdminMenuRegrouping(static fn (): array => ['Site' => ['edit.php', 'comb-shop']]);
 
         expect($regrouping->parentFile('comb-shop'))->toBe('comb-group-site')
             ->and($regrouping->submenuFile(null))->toBe('admin.php?page=comb-shop-settings')
@@ -371,10 +375,221 @@ it('marks the plugin page being shown as the current row of its group', function
 it('leaves the parent alone for a screen outside the groups', function (): void {
     withSideMenu(function (): void {
         $GLOBALS['self'] = 'upload.php';
-        $regrouping = new AdminMenuRegrouping(['Site' => ['edit.php', 'comb-shop']]);
+        $regrouping = new AdminMenuRegrouping(static fn (): array => ['Site' => ['edit.php', 'comb-shop']]);
 
         expect($regrouping->parentFile('upload.php'))->toBe('upload.php')
             ->and($regrouping->submenuFile('upload.php'))->toBe('upload.php')
             ->and(array_column($GLOBALS['menu'], 2))->toBe(['comb-group-site', 'upload.php']);
     });
+});
+
+it('gathers the post types by default, leaves the media apart, and names the entry in the language of the user', function (): void {
+    withSideMenu(function (): void {
+        $GLOBALS['menu'][15] = ['Pages', 'read', 'edit.php?post_type=page', '', 'menu-top', 'menu-pages', 'dashicons-admin-page'];
+        $GLOBALS['submenu']['edit.php?post_type=page'] = [5 => ['All Pages', 'read', 'edit.php?post_type=page']];
+        $GLOBALS['self'] = 'upload.php';
+        $GLOBALS['typenow'] = '';
+        $setLocale = static fn (): string => 'fr_FR';
+        add_filter('locale', $setLocale);
+        add_filter('determine_locale', $setLocale);
+
+        $hooks = removableHooks();
+        (new MenuModule)->register($hooks, ModuleSettings::defaults(ModuleKey::Menu)->switched(true));
+
+        try {
+            expect(apply_filters('parent_file', 'upload.php'))->toBe('upload.php')
+                ->and(array_column($GLOBALS['menu'], 2))->toBe(['comb-group-contenus', 'upload.php', 'comb-shop'])
+                ->and($GLOBALS['menu'][5][0])->toBe('Contenus')
+                ->and(array_column($GLOBALS['submenu']['comb-group-contenus'], 2))->toContain('edit.php', 'edit.php?post_type=page');
+        } finally {
+            $hooks->restore();
+            remove_filter('locale', $setLocale);
+            remove_filter('determine_locale', $setLocale);
+        }
+    });
+});
+
+/**
+ * Fires `admin_menu` with only the callbacks added by the test, not the ones of WordPress, which work on a real menu.
+ *
+ * @param  callable(): mixed  $fire
+ */
+function onlyMenuCallbacks(callable $fire): void
+{
+    $saved = $GLOBALS['wp_filter']['admin_menu'] ?? null;
+    $own = new WP_Hook;
+
+    foreach ($saved instanceof WP_Hook ? $saved->callbacks : [] as $priority => $callbacks) {
+        if ($priority >= PHP_INT_MAX - 1) {
+            foreach ($callbacks as $callback) {
+                $own->add_filter('admin_menu', $callback['function'], $priority, $callback['accepted_args']);
+            }
+        }
+    }
+
+    $GLOBALS['wp_filter']['admin_menu'] = $own;
+
+    try {
+        $fire();
+    } finally {
+        if ($saved === null) {
+            unset($GLOBALS['wp_filter']['admin_menu']);
+        } else {
+            $GLOBALS['wp_filter']['admin_menu'] = $saved;
+        }
+    }
+}
+
+it('hides entries and screens on admin_menu, before the regrouping, and gathers what is left', function (): void {
+    withSideMenu(function (): void {
+        $GLOBALS['menu'][15] = ['Pages', 'read', 'edit.php?post_type=page', '', 'menu-top', 'menu-pages', 'dashicons-admin-page'];
+        $GLOBALS['submenu']['edit.php?post_type=page'] = [5 => ['All Pages', 'read', 'edit.php?post_type=page']];
+        $GLOBALS['self'] = 'edit.php';
+
+        $hooks = removableHooks();
+        $settings = ModuleSettings::defaults(ModuleKey::Menu)->switched(true)->with('hide', ['upload.php', 'edit.php>post-new.php']);
+        (new MenuModule)->register($hooks, $settings);
+
+        try {
+            onlyMenuCallbacks(static fn () => do_action('admin_menu', ''));
+            apply_filters('parent_file', 'edit.php');
+
+            expect(array_column($GLOBALS['menu'], 2))->not()->toContain('upload.php')
+                ->and(array_column($GLOBALS['submenu']['comb-group-content'], 2))->not()->toContain('upload.php', 'post-new.php')
+                ->and(array_column($GLOBALS['submenu']['comb-group-content'], 2))->toContain('edit.php', 'edit.php?post_type=page');
+        } finally {
+            $hooks->restore();
+        }
+    });
+});
+
+it('orders the top-level entries with the menu_order filter, with the regrouping off', function (): void {
+    $hooks = removableHooks();
+    $settings = new ModuleSettings(ModuleKey::Menu, true, ['content' => false, 'order' => ['upload.php', 'edit.php']]);
+    (new MenuModule)->register($hooks, $settings);
+
+    try {
+        expect(apply_filters('custom_menu_order', false))->toBeTrue()
+            ->and(apply_filters('menu_order', ['index.php', 'separator1', 'edit.php', 'upload.php', 'plugins.php']))->toBe(['upload.php', 'edit.php', 'index.php', 'separator1', 'plugins.php']);
+    } finally {
+        $hooks->restore();
+    }
+});
+
+it('renames an entry in the language of the user and keeps the counter, with the regrouping off', function (): void {
+    withSideMenu(function (): void {
+        $GLOBALS['menu'][25] = ['Comments <span class="awaiting-mod">2</span>', 'read', 'edit-comments.php', '', 'menu-top', 'menu-comments', 'dashicons-admin-comments'];
+        $GLOBALS['submenu']['edit.php'][10] = ['Add New', 'read', 'post-new.php'];
+        $setLocale = static fn (): string => 'fr_FR';
+        add_filter('determine_locale', $setLocale);
+
+        $hooks = removableHooks();
+        $settings = new ModuleSettings(ModuleKey::Menu, true, [
+            'content' => false,
+            'rename' => ['edit-comments.php' => 'Feedback', 'edit.php>post-new.php' => 'Write'],
+            'labels' => ['Feedback' => ['fr' => 'Retours']],
+        ]);
+        (new MenuModule)->register($hooks, $settings);
+
+        try {
+            onlyMenuCallbacks(static fn () => do_action('admin_menu', ''));
+
+            expect($GLOBALS['menu'][25][0])->toBe('Retours <span class="awaiting-mod">2</span>')
+                ->and($GLOBALS['submenu']['edit.php'][10][0])->toBe('Write')
+                ->and($GLOBALS['menu'][5][0])->toBe('Posts');
+        } finally {
+            $hooks->restore();
+            remove_filter('determine_locale', $setLocale);
+        }
+    });
+});
+
+it('prints the notices script and styles in the administration, in the language of the user, and not on the site', function (): void {
+    // WordPress reads SERVER_NAME when it prints the scripts; the command line has none.
+    $_SERVER['SERVER_NAME'] ??= 'example.org';
+    $setLocale = static fn (): string => 'fr_FR';
+    add_filter('determine_locale', $setLocale);
+
+    $hooks = removableHooks();
+    (new NoticesModule)->register($hooks, ModuleSettings::defaults(ModuleKey::Notices)->switched(true));
+
+    try {
+        ob_start();
+        do_action('wp_head');
+        do_action('wp_footer');
+        $site = (string) ob_get_clean();
+
+        expect($site)->not()->toContain('comb-notices');
+
+        ob_start();
+        do_action('admin_print_footer_scripts');
+        do_action('admin_print_styles');
+        $output = (string) ob_get_clean();
+
+        expect($output)->toContain('comb-notices-script', '"title":"Notifications","threshold":1,"empty":"Aucune notification"', '<style id="comb-notices">');
+    } finally {
+        $hooks->restore();
+        remove_filter('determine_locale', $setLocale);
+    }
+});
+
+it('prints the lists style in the administration, and only there', function (): void {
+    $this->hooks = enable(new ListsModule);
+
+    ob_start();
+    do_action('admin_print_styles');
+    $css = (string) ob_get_clean();
+
+    expect($css)->toContain('<style id="comb-lists">', 'position:sticky');
+    expect($css)->not()->toContain('.row-actions{position:static');
+
+    ob_start();
+    do_action('wp_print_styles');
+    expect((string) ob_get_clean())->not()->toContain('comb-lists');
+});
+
+it('gives a user without a preference the default number of items per page, and keeps the one a user saved', function (): void {
+    $this->hooks = removableHooks();
+    // Only the hooks of the module run on admin_init: the plugins active in this suite expect an administration request.
+    $adminInit = $GLOBALS['wp_filter']['admin_init'] ?? null;
+    $GLOBALS['wp_filter']['admin_init'] = new WP_Hook;
+    (new ScreenModule)->register($this->hooks, ModuleSettings::defaults(ModuleKey::Screen)->switched(true));
+    do_action('admin_init');
+    $GLOBALS['wp_filter']['admin_init'] = $adminInit;
+
+    $user = wp_insert_user(['user_login' => 'comb-'.wp_generate_password(8, false), 'user_pass' => wp_generate_password(), 'role' => 'administrator']);
+    wp_set_current_user($user);
+
+    // WordPress's own default is 20, and its own lookup of the user option is what the module has to respect.
+    expect(apply_filters('edit_post_per_page', 20))->toBe(50)
+        ->and(apply_filters('edit_page_per_page', 20))->toBe(50)
+        ->and(apply_filters('edit_category_per_page', 20))->toBe(50)
+        ->and(apply_filters('users_per_page', 20))->toBe(50)
+        ->and(apply_filters('upload_per_page', 20))->toBe(50);
+
+    update_user_option($user, 'edit_post_per_page', 10);
+
+    expect(apply_filters('edit_post_per_page', 10))->toBe(10)
+        ->and(apply_filters('edit_page_per_page', 20))->toBe(50);
+});
+
+it('hides the columns and the meta boxes by default, until the user saves a choice', function (): void {
+    $this->hooks = removableHooks();
+    (new ScreenModule)->register($this->hooks, new ModuleSettings(ModuleKey::Screen, true, ['per_page' => 0, 'hidden_columns' => ['author', 'tags'], 'hidden_meta_boxes' => ['postcustom']]));
+
+    $user = wp_insert_user(['user_login' => 'comb-'.wp_generate_password(8, false), 'user_pass' => wp_generate_password(), 'role' => 'administrator']);
+    wp_set_current_user($user);
+    $screen = WP_Screen::get('edit-post');
+
+    expect(get_hidden_columns($screen))->toContain('author', 'tags');
+
+    $screen = WP_Screen::get('post');
+
+    expect(get_hidden_meta_boxes($screen))->toContain('postcustom');
+
+    update_user_option($user, 'manageedit-postcolumnshidden', ['comments']);
+    update_user_option($user, 'metaboxhidden_post', ['slugdiv']);
+
+    expect(get_hidden_columns(WP_Screen::get('edit-post')))->toBe(['comments'])
+        ->and(get_hidden_meta_boxes(WP_Screen::get('post')))->toBe(['slugdiv']);
 });

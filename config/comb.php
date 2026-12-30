@@ -20,7 +20,7 @@ declare(strict_types=1);
 return [
     'enabled' => true,
 
-    // On by default: nothing known breaks.
+    // On by default: nothing known breaks, and the colour scheme of Pollora (last entry).
 
     // The /random/ redirect of WordPress 7.2 (a public URL that queries the database on every visit, never cached).
     'random_content' => true,
@@ -57,7 +57,51 @@ return [
     // and, off unless you ask, the admin bar on the site ('admin_bar'). The Heartbeat is not touched.
     'admin' => false,
 
-    // The side menu of the administration, with entries gathered into groups (a label, the slugs it gathers).
-    // For example: 'menu' => ['groups' => ['Content' => ['edit.php', 'edit.php?post_type=page', 'upload.php']]],
+    // The side menu of the administration, with fewer entries. The post types are gathered into one entry ('content',
+    // named by 'content_label'; media stay apart). 'content_exclude' => ['product'] keeps some apart, 'content_only' =>
+    // ['post', 'page'] names the ones to gather, 'groups' gathers any entries, 'labels' gives a label its text by locale.
+    // Three options work on their own: 'hide' takes entries off the menu (['tools.php', 'options-general.php>options-discussion.php'];
+    // a comfort, the screens stay reachable by their address), 'order' lists the top-level entries to show first, 'rename' gives
+    // an entry a new text (['edit-comments.php' => 'Feedback']), translated through 'labels'.
+    // 'shop' gathers the entries of WooCommerce and its extensions into one entry named by 'shop_label' ('Shop', shown as
+    // 'Boutique' in French): 'group' keeps the rest of the menu, 'immersive' shows only the shop inside it, under a link back
+    // to the dashboard. 'shop_include' and 'shop_exclude' adjust it. For example: 'menu' => ['shop' => 'immersive'],
+    // For example: 'menu' => ['groups' => ['Admin' => ['users.php', 'plugins.php']], 'labels' => ['Admin' => ['fr' => 'Administration']]],
+    // 'site_header' and 'user_card' (on) put the name of the site at the top of the menu and the avatar, name and role of the user at the bottom, with the profile and log out in a box that opens on hover; both show from 961 pixels wide, and the admin bar keeps the site name and the account below it. The filter comb_account_actions adds actions to the box.
     'menu' => false,
+
+    // The notices plugins print above every screen of the administration, gathered into a notification hub by a small
+    // script (nothing changes without JavaScript): a bell in the admin bar, counting the notices you have not seen
+    // yet, opens a drawer on the right of the screen, with an icon for the severity of each notice. Errors, the
+    // notices of the settings API and the success notices after an action stay in place. Fewer than 'threshold'
+    // notices stay where they are. 'title' names the hub, 'empty' its empty drawer, 'labels' gives their text by locale.
+    // For example: 'notices' => ['threshold' => 3, 'title' => 'Alerts', 'labels' => ['Alerts' => ['fr' => 'Alertes']]],
+    'notices' => false,
+
+    // The lists of the administration, in pure CSS: the ID of the post first among the row actions ('row_ids'), row actions always visible ('row_actions', off: they show on hover as in WordPress), the Save bar of the settings
+    // screens stuck to the bottom ('sticky_save'), the header row stuck under the admin bar
+    // ('sticky_header'), on once the module is; and the density of the rows ('density': 'comfortable' or 'compact').
+    // For example: 'lists' => ['density' => 'compact', 'sticky_save' => false],
+    'lists' => false,
+
+    // Default Screen Options, for the accounts that have not set their own (a value the user saved always wins):
+    // items per page ('per_page', 0 leaves WordPress alone), columns ('hidden_columns') and meta boxes ('hidden_meta_boxes') hidden by default.
+    // For example: 'screen' => ['per_page' => 50, 'hidden_columns' => ['author', 'tags', 'comments'], 'hidden_meta_boxes' => ['postcustom']],
+    'screen' => false,
+
+    // Four widgets for the dashboard, in the look of the cards: quick actions ('quick_actions'), pending updates
+    // ('updates', 'updates_shown' of them listed), server health ('server_health', administrators only) and content counts ('content'),
+    // and the titles of the boxes of the dashboard one size ('style'). They move and hide from Screen Options like the others.
+    // The texts come in seven languages; 'labels' gives the text to show in a locale. For example: 'dashboard' => ['server_health' => false],
+    'dashboard' => false,
+
+    // A lighter look for the administration: one thin border, one radius ('cards', the custom property --comb-radius
+    // sets it) for the boxes, cards and tables, the Add button next to a title filled with the accent ('primary_actions'), Screen Options and Help as two icons ('screen_links'), the rows of the lists at one height with a thin line, no zebra and a faint accent under the pointer ('table_rows'), the content on a white panel with a rounded corner against the menu ('content_panel'), the filters above a list as tabs ('filter_tabs'), and the states after a title in the lists as small pills ('status_pills'). 'menu_width' widens the menu, in pixels, 240 by default as in the site editor (160 is the width of WordPress, and nothing is changed for it; the menu keeps its own width on small screens). 'folded_width' sets the width of the folded menu, 64 by default (36 or less is the rail of WordPress).
+    // Both are on once the module is. For example: 'polish' => ['status_pills' => false],
+    'polish' => false,
+
+    // The Pollora colour scheme of the administration. It is the scheme of every user who never picked another
+    // ('default'); a user who picks "Default" in their profile keeps it. 'default' => false only adds it to the picker.
+    // To keep the colours of WordPress: 'scheme' => false.
+    'scheme' => true,
 ];

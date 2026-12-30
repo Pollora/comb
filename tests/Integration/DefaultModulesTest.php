@@ -46,6 +46,7 @@ it('booted on muplugins_loaded, with the defaults', function (): void {
         ->and(Comb::isActive('head_links'))->toBeTrue()
         ->and(Comb::isActive('emoji'))->toBeTrue()
         ->and(Comb::isActive('self_pings'))->toBeTrue()
+        ->and(Comb::isActive('scheme'))->toBeTrue()
         ->and(Comb::isActive('feeds'))->toBeFalse();
 });
 

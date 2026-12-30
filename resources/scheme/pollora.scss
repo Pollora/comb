@@ -1,0 +1,159 @@
+// The Pollora admin colour scheme: the palette of the brand, run through the stylesheet WordPress compiles for its own schemes.
+//
+// Compiled by build.mjs against a WordPress checkout; do not edit pollora.css by hand.
+//
+// Every pair of colours that carries text or a control keeps the WCAG 2.2 ratio of its level: 4.5:1 for text, 3:1 for
+// a marker or a focus ring. The ratios are printed by `node build.mjs --audit`.
+
+@use "sass:color";
+
+// The brand.
+$ink: #1d142a; // the dark violet of the logo background: the admin bar and the side menu
+$ink-deep: #150e20; // a step below, for the open submenus
+$action: #cb0060; // the pink of the logo, deepened for text: the current entry, focus rings, the solid fallback of a button. White text 5.7:1
+// The gradient of the buttons on pollora.dev, as the site draws it, and the same deepened until white text keeps 4.5:1,
+// for the hover. The vivid one carries a light shadow under the text instead.
+$gradient: linear-gradient(135deg, #fb196d, #ff314c, #ff5334 50%, #ff8c12);
+$gradient-deep: linear-gradient(135deg, #cb0060, #d01a34 35%, #cf3d0b 70%, #c15800);
+$text-shadow: 0 1px 2px rgba(60, 10, 20, 0.45);
+$accent: #c43008; // the coral of the site, deepened for text: a link on the page 5.0:1
+$coral: #ff9479; // the soft coral: the hover of a menu entry, 8.8:1 on the deep ink
+$amber: #feb017; // the bubbles: apart from the accent, so an update count is never mistaken for a button
+$lavender: #cfc6dc; // the icons and secondary menu text, 10.8:1 on the ink
+$mist: #f4eefa; // the menu text, 15.6:1 on the ink
+$paper: #f5f1f0; // the page: a warm grey, 14.9:1 under the text of core
+
+@use "../_admin.scss" with (
+	$scheme-name: "pollora",
+
+	$base-color: $ink,
+	$icon-color: $lavender,
+	$text-color: $mist,
+	$highlight-color: $action,
+	$notification-color: $amber,
+
+	$body-background: $paper,
+
+	$link: $accent,
+	$link-focus: color.adjust($accent, $lightness: -8%),
+	$button-color: $action,
+	$form-checked: $action,
+
+	$menu-highlight-text: #fff,
+	$menu-highlight-icon: #fff,
+	$menu-highlight-background: $action,
+
+	$menu-bubble-text: $ink,
+
+	$menu-submenu-background: $ink-deep,
+	$menu-submenu-text: $lavender,
+	$menu-submenu-focus-text: $coral,
+
+	$menu-collapse-text: $lavender,
+	$menu-collapse-focus-icon: #fff,
+
+	$custom-welcome-panel: "false"
+);
+
+// The secondary buttons are plain: the ink on white with a thin neutral line, the action colour only under the pointer.
+body.wp-admin.wp-core-ui .button:where(:not(.button-primary, .button-link, .button-link-delete, .wp-color-result, :disabled, [aria-disabled="true"], .disabled)) {
+	color: $ink;
+	background: #fff;
+	border-color: #d9d1d7;
+}
+
+body.wp-admin.wp-core-ui .button:where(:not(.button-primary, .button-link, .button-link-delete, .wp-color-result, :disabled, [aria-disabled="true"], .disabled)):hover,
+body.wp-admin.wp-core-ui .button:where(:not(.button-primary, .button-link, .button-link-delete, .wp-color-result, :disabled, [aria-disabled="true"], .disabled)):focus {
+	color: $action;
+	background: #fff;
+	border-color: $action;
+}
+
+// The bar of Screen Options and Help (and the header of WooCommerce, which holds the same icons) and the open tab of the
+// help are the light beige of the brand, in place of the grey of core and the pink tint of the accent.
+body.wp-admin .contextual-help-tabs .active,
+body.wp-admin #contextual-help-back,
+body.wp-admin .woocommerce-layout__header {
+	background: #f5f1f0;
+}
+
+// The primary buttons take the gradient of the site, deepened on hover; a disabled button is plain.
+.wp-core-ui .button-primary:where(:not(:disabled, [aria-disabled="true"], .disabled)) {
+	background-image: $gradient;
+	background-origin: border-box;
+	border-color: transparent;
+	text-shadow: $text-shadow;
+}
+
+.wp-core-ui .button-primary:where(:not(:disabled, [aria-disabled="true"], .disabled)):hover,
+.wp-core-ui .button-primary:where(:not(:disabled, [aria-disabled="true"], .disabled)):focus,
+.wp-core-ui .button-primary:where(:not(:disabled, [aria-disabled="true"], .disabled)):active {
+	background-image: $gradient-deep;
+}
+
+// The buttons of the block editor components (the Connectors screen, the Site Editor) take the same gradient.
+body .components-button.is-primary:where(:not(:disabled, [aria-disabled="true"], .disabled)) {
+	background-image: $gradient;
+	background-origin: border-box;
+	border-color: transparent;
+	text-shadow: $text-shadow;
+}
+
+body .components-button.is-primary:where(:not(:disabled, [aria-disabled="true"], .disabled)):hover,
+body .components-button.is-primary:where(:not(:disabled, [aria-disabled="true"], .disabled)):focus,
+body .components-button.is-primary:where(:not(:disabled, [aria-disabled="true"], .disabled)):active {
+	background-image: $gradient-deep;
+}
+
+// The current entry of the side menu takes it too.
+#adminmenu li.current > a.menu-top,
+#adminmenu li.wp-has-current-submenu > a.menu-top,
+#adminmenu li.wp-has-current-submenu.opensub > a.menu-top {
+	background-image: $gradient;
+	text-shadow: $text-shadow;
+}
+
+// The stripes of the tables and lists: a warm tint of the page, where core has a cool grey.
+.striped > tbody > :nth-child(odd),
+ul.striped > :nth-child(odd),
+.alternate {
+	background-color: #faf6f5;
+}
+
+// The actions of a row (Edit, Quick Edit, Trash): ink, so that the destructive one, in red, stands out, as it does with the
+// blue links of core. The pointer is answered by the colour and an underline: a tint round the link would run over the
+// separators, which core writes as plain text between the links.
+.row-actions a,
+.row-actions .button-link {
+	color: #3c434a;
+	text-underline-offset: 3px;
+}
+
+.row-actions a:hover,
+.row-actions a:focus,
+.row-actions .button-link:hover,
+.row-actions .button-link:focus {
+	color: $action;
+	text-decoration: underline;
+}
+
+.row-actions .trash a,
+.row-actions .spam a,
+.row-actions .delete a,
+.row-actions .submitdelete,
+.row-actions a.submitdelete,
+.row-actions .button-link.submitdelete {
+	color: #b32d2e;
+}
+
+.row-actions .trash a:hover,
+.row-actions .trash a:focus,
+.row-actions .spam a:hover,
+.row-actions .spam a:focus,
+.row-actions .delete a:hover,
+.row-actions .delete a:focus,
+.row-actions .submitdelete:hover,
+.row-actions .submitdelete:focus {
+	color: #8a1f20;
+	text-decoration: underline;
+}

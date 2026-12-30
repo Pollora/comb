@@ -12,7 +12,7 @@ use Pollora\Comb\Domain\Module\ModuleKey;
 final readonly class ModuleSettings
 {
     /**
-     * @param  array<string, bool|list<string>|array<string, list<string>>>  $options  every option of the module, defaults included
+     * @param  array<string, int|bool|string|list<string>|array<string, list<string>>|array<string, string>|array<string, array<string, string>>>  $options  every option of the module, defaults included
      */
     public function __construct(
         public ModuleKey $key,
@@ -37,11 +37,78 @@ final readonly class ModuleSettings
     }
 
     /**
+     * The same settings, with one option set.
+     */
+    public function with(string $option, mixed $value): self
+    {
+        /** @var array<string, int|bool|string|list<string>|array<string, list<string>>|array<string, string>|array<string, array<string, string>>> $options */
+        $options = [...$this->options, $option => $value];
+
+        return new self($this->key, $this->enabled, $options);
+    }
+
+    /**
      * The value of a boolean option; false for an option the module does not have.
      */
     public function flag(string $option): bool
     {
         return ($this->options[$option] ?? false) === true;
+    }
+
+    /**
+     * The value of a whole-number option; zero for an option the module does not have.
+     */
+    public function int(string $option): int
+    {
+        $value = $this->options[$option] ?? 0;
+
+        return is_int($value) ? $value : 0;
+    }
+
+    /**
+     * The value of a text option; empty for an option the module does not have.
+     */
+    public function string(string $option): string
+    {
+        $value = $this->options[$option] ?? '';
+
+        return is_string($value) ? $value : '';
+    }
+
+    /**
+     * The value of a labels option: for a label, the text it shows in each locale; empty for an option the module
+     * does not have.
+     *
+     * @return array<string, array<string, string>>
+     */
+    public function labels(string $option): array
+    {
+        $value = $this->options[$option] ?? [];
+        $labels = [];
+
+        foreach (is_array($value) ? $value : [] as $label => $texts) {
+            if (! is_string($label) || ! is_array($texts)) {
+                continue;
+            }
+
+            foreach ($texts as $locale => $text) {
+                if (is_string($locale) && is_string($text)) {
+                    $labels[$label][$locale] = $text;
+                }
+            }
+        }
+
+        return $labels;
+    }
+
+    /**
+     * The value of a choice option; empty for an option the module does not have.
+     */
+    public function choice(string $option): string
+    {
+        $value = $this->options[$option] ?? '';
+
+        return is_string($value) ? $value : '';
     }
 
     /**
@@ -74,5 +141,24 @@ final readonly class ModuleSettings
         }
 
         return $groups;
+    }
+
+    /**
+     * The value of a map option: keys, each with a text; empty for an option the module does not have.
+     *
+     * @return array<string, string>
+     */
+    public function map(string $option): array
+    {
+        $value = $this->options[$option] ?? [];
+        $map = [];
+
+        foreach (is_array($value) ? $value : [] as $key => $text) {
+            if (is_string($key) && is_string($text)) {
+                $map[$key] = $text;
+            }
+        }
+
+        return $map;
     }
 }

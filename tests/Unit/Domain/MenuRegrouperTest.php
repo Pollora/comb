@@ -57,7 +57,7 @@ it('lists each entry as a heading, then its other screens, dropping the one the 
     $result = MenuRegrouper::regroup(sampleMenu(), sampleSubmenu(), ['Content' => ['edit.php', 'edit.php?post_type=page', 'upload.php']], sampleAddress(...));
     $rows = $result->submenu['comb-group-content'];
 
-    expect(array_map(static fn (array $row): string => $row[0].'|'.$row[2].'|'.$row[4], $rows))->toBe([
+    expect(array_map(static fn (array $row): string => strip_tags($row[0]).'|'.$row[2].'|'.$row[4], $rows))->toBe([
         'Posts|edit.php|comb-entry',
         'Add New|post-new.php|comb-child',
         'Categories|edit-tags.php?taxonomy=category|comb-child',
@@ -65,6 +65,27 @@ it('lists each entry as a heading, then its other screens, dropping the one the 
         'Add New|post-new.php?post_type=page|comb-child',
         'Media|upload.php|comb-entry',
     ]);
+});
+
+it('puts a small icon before the heading of an entry, from its Dashicon or inline SVG, and none otherwise', function (): void {
+    $svg = 'data:image/svg+xml;base64,PHN2Zz48L3N2Zz4=';
+    $menu = sampleMenu();
+    $menu[10][6] = $svg;
+    $menu[20][6] = 'https://example.test/icon.png';
+    $rows = MenuRegrouper::regroup($menu, sampleSubmenu(), ['Content' => ['edit.php', 'edit.php?post_type=page', 'upload.php']], sampleAddress(...))->submenu['comb-group-content'];
+    $headings = array_values(array_filter($rows, static fn (array $row): bool => $row[4] === 'comb-entry'));
+
+    expect($headings[0][0])->toBe('<span class="comb-icon dashicons-before dashicons-admin-post" aria-hidden="true"></span>Posts')
+        ->and($headings[0][3])->toBe('Posts')
+        ->and($headings[1][0])->toBe('Pages')
+        ->and($headings[2][0])->toBe('<span class="comb-icon comb-mask" style="--comb-icon:url('.$svg.')" aria-hidden="true"></span>Media');
+});
+
+it('drops the submenus of the gathered entries, which WordPress would look the current screen up in again', function (): void {
+    $result = MenuRegrouper::regroup(sampleMenu(), sampleSubmenu(), ['Content' => ['edit.php', 'edit.php?post_type=page', 'upload.php']], sampleAddress(...));
+
+    expect(array_keys($result->submenu))->not->toContain('edit.php', 'edit.php?post_type=page', 'upload.php')
+        ->and(array_keys($result->submenu))->toContain('comb-group-content');
 });
 
 it('stores the address of a plugin page, worked out from its original parent', function (): void {
@@ -102,4 +123,24 @@ it('gives an entry to the first group that names it, and each group its own slug
     expect($result->groupOf['edit.php'])->toBe('comb-group-a-b')
         ->and($result->groupOf['plugins.php'])->toBe('comb-group-a-b-2')
         ->and(array_keys($result->submenu))->toContain('comb-group-a-b', 'comb-group-a-b-2');
+});
+
+it('shows only the entries of a section under a way back to the dashboard, each with its own submenu', function (): void {
+    $result = MenuRegrouper::immerse(sampleMenu(), sampleSubmenu(), ['shop', 'edit.php'], 'Dashboard');
+
+    expect(array_map(static fn (array $entry): string => $entry[2], $result->menu))->toBe(['index.php', 'separator-comb', 'edit.php', 'shop'])
+        ->and($result->menu[0][0])->toBe('Dashboard')
+        ->and($result->menu[0][4])->toBe('menu-top comb-back')
+        ->and($result->menu[0][5])->toBe('comb-back')
+        ->and($result->menu[1][4])->toBe('wp-menu-separator')
+        ->and(array_keys($result->submenu))->toBe(['edit.php', 'shop'])
+        ->and($result->submenu['shop'])->toBe(sampleSubmenu()['shop'])
+        ->and($result->groupOf)->toBe([])
+        ->and($result->rowOf)->toBe([]);
+});
+
+it('leaves the menu alone when the section has no entry', function (): void {
+    $result = MenuRegrouper::immerse(sampleMenu(), sampleSubmenu(), ['no-such-entry'], 'Back');
+
+    expect($result->menu)->toBe(sampleMenu())->and($result->submenu)->toBe(sampleSubmenu());
 });
