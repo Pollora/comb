@@ -973,3 +973,9 @@ it('ties the bar and the menu to the content with a small corner drawn from the 
 
     expect($css)->toContain('#adminmenuwrap::after{content:"";position:absolute', 'background:inherit', 'radial-gradient(circle at 100% 100%,transparent 11.5px,black 12px)', '.rtl #adminmenuwrap::after');
 });
+
+it('paints the Site Editor background with the colour of the bar when it is given one, and only a hex colour', function (): void {
+    expect(SidebarChrome::css('#1d142a'))->toContain('.edit-site-layout{background-color:#1d142a}')
+        ->and(SidebarChrome::css())->not()->toContain('.edit-site-layout')
+        ->and(SidebarChrome::css('red;}body{display:none'))->not()->toContain('.edit-site-layout');
+});

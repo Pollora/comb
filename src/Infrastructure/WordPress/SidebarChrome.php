@@ -103,8 +103,11 @@ final class SidebarChrome
      * The styles. Nothing is set for the colours: the blocks take the ones of the menu, the lines and tints are drawn
      * from them, the box of the actions is the menu colour with a tint of the text colour, as the card is when it is
      * open. The ring of the avatar is the gradient of the scheme when it has one.
+     *
+     * @param  string|null  $chrome  the colour of the bar and the menu (a hex colour), given so that the Site Editor,
+     *                               which paints its own dark behind the content, takes the same one
      */
-    public static function css(): string
+    public static function css(?string $chrome = null): string
     {
         $bar = 'var(--wp-admin--admin-bar--height,32px)';
         $all = 'body.wp-admin.'.self::HEAD_CLASS.' ';
@@ -187,6 +190,7 @@ final class SidebarChrome
             .$folded.'#adminmenu .comb-user__text,'.$folded.'#adminmenu .comb-user__card>.comb-user__icon{display:none}'
             .$folded.'#adminmenu .comb-user__pop{inset-inline:auto;inset-inline-start:100%;bottom:0;min-width:190px}'
             .$folded.'#adminmenu .comb-user__menu{border-radius:0 12px 12px 0;box-shadow:8px 0 16px color-mix(in srgb,black 18%,transparent)}'
+            .($chrome !== null && preg_match('/^#[0-9a-f]{3,8}$/i', $chrome) === 1 ? $all.'.edit-site-layout{background-color:'.$chrome.'}'.$all.'.edit-site-sidebar__screen-wrapper>[class*="items-column"]>[class*="items-row"]:first-child{background-color:transparent}' : '')
             .'}';
     }
 

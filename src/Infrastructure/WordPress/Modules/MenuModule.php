@@ -192,6 +192,21 @@ final class MenuModule implements Module
     }
 
     /**
+     * The colour of the bar and the menu: the first colour of the scheme the user picked (the darkest, the one of the
+     * bar), or null when it cannot be told.
+     */
+    private static function chromeColour(): ?string
+    {
+        global $_wp_admin_css_colors;
+
+        $picked = get_user_option('admin_color');
+        $scheme = is_array($_wp_admin_css_colors) && is_string($picked) ? ($_wp_admin_css_colors[$picked] ?? null) : null;
+        $colour = is_object($scheme) && isset($scheme->colors) && is_array($scheme->colors) ? ($scheme->colors[0] ?? null) : null;
+
+        return is_string($colour) ? $colour : null;
+    }
+
+    /**
      * The head of the admin bar, with the name of the site and the fold button, and the card of the user in the menu.
      * Both are shown from 961 pixels wide only; below it, the admin bar keeps the name of the site and the account.
      */
@@ -225,7 +240,7 @@ final class MenuModule implements Module
         }
 
         $hooks->addAction('admin_print_styles', static function (): void {
-            echo '<style id="comb-sidebar">'.SidebarChrome::css().'</style>';
+            echo '<style id="comb-sidebar">'.SidebarChrome::css(self::chromeColour()).'</style>';
         }, 10, 0);
     }
 
