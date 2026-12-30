@@ -161,6 +161,16 @@ final class PolishModule implements Module
             .$f.' #adminmenu li.menu-top,'.$f.' #adminmenu a.menu-top{border-radius:8px}'
             .$f.' #adminmenu .wp-menu-image{width:100%}'
             .$f.' #adminmenu .wp-submenu,'.$f.' #adminmenu li.opensub>.wp-submenu{left:calc(100% + 6px)}'
+            .$f.' #adminmenu a.menu-top{box-shadow:none}'
+            .$f.' #adminmenu a.wp-has-current-submenu::after,'.$f.' #adminmenu li.current a.current::after,'.$f.' #adminmenu li.menu-top::after{display:none}'
+            .$f.' #adminmenu li.menu-top:not(.current,.wp-has-current-submenu):hover,'.$f.' #adminmenu li.menu-top.opensub:not(.current,.wp-has-current-submenu){background-color:color-mix(in srgb,white 10%,transparent)}'
+            .$f.' #adminmenu li.menu-top:not(.current,.wp-has-current-submenu):hover>a.menu-top,'.$f.' #adminmenu li.menu-top.opensub:not(.current,.wp-has-current-submenu)>a.menu-top{background-color:transparent}'
+            .$f.' #adminmenu li.menu-top.current:hover,'.$f.' #adminmenu li.menu-top.wp-has-current-submenu:hover{background-color:transparent}'
+            .$f.' #adminmenu .wp-submenu{min-width:180px;padding:6px;border:0;border-radius:8px;box-shadow:0 8px 24px color-mix(in srgb,black 28%,transparent)}'
+            .$f.' #adminmenu .wp-submenu li>a{border-inline-start:0;border-radius:6px;padding-inline:12px;box-shadow:none}'
+            .$f.' #adminmenu .wp-submenu li.current>a{background:color-mix(in srgb,currentColor 10%,transparent)}'
+.$f.' #adminmenu .wp-submenu .wp-submenu-head{margin:0 0 2px;padding:6px 12px;font-size:13px;font-weight:600;line-height:18px}'
+            .$f.' #adminmenu .wp-submenu li>a:hover,'.$f.' #adminmenu .wp-submenu li>a:focus{background:color-mix(in srgb,currentColor 14%,transparent)}'
             .'}';
     }
 
