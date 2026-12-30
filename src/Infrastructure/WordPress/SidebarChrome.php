@@ -124,6 +124,8 @@ final class SidebarChrome
             .$all.'#wpadminbar #wp-admin-bar-root-default{float:left;height:'.$bar.'}'
             .$all.'#wpadminbar #wp-admin-bar-root-default>li>.ab-sub-wrapper{top:100%;margin:0}'
             .$all.str_replace(',', ','.$all, $item).'{display:flex;align-items:center;height:'.$bar.';line-height:'.$bar.'}'
+            // The hover block of an item is as tall as the one of the side menu, not the whole bar.
+            .$all.'#wpadminbar #wp-admin-bar-root-default>li:not([class*="site-status-badge"])>.ab-item{height:36px;line-height:36px}'
             .$all.'#wpadminbar .ab-item:before,'.$all.'#wpadminbar .ab-icon:before{position:static;float:none;top:auto;padding:0}'
             .'body.wp-admin.sticky-menu.'.self::HEAD_CLASS.' #adminmenuwrap{top:'.$bar.'}'
             // The site and the fold button, in the bar in both states, on the edge of the menu: the button is at the end
