@@ -4,6 +4,10 @@ All notable changes to this package are documented here. The format follows [Kee
 
 ## Unreleased
 
+### Changed
+
+- The description of the package: Comb tidies WordPress and makes its administration easier to use, two axes (the cleanup and the experience), and says what it leaves to Hornet and Portcullis.
+
 ### Added
 
 - The `scheme` module (**on by default**): the Pollora colour scheme of the administration (a dark violet admin bar and side menu, the pink-to-orange gradient of pollora.dev, as the site draws it, for the primary buttons (deepened on hover, a light shadow under the text), pink for the current entry and focus rings, coral for links, amber bubbles, a warm grey page), registered like a core scheme so it shows in the profile picker and previews live. Contrast of every pair of colours is audited (`resources/scheme/build.mjs --audit`): 4.5:1 for text, 3:1 for focus rings. Option `default` (on) makes it the scheme of every user who never picked another, and remembers a user who picks WordPress's own default afterwards; off, it is one more choice in the picker.

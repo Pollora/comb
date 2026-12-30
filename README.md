@@ -1,6 +1,6 @@
 <p align="center">
   <a href="https://pollora.dev">
-    <img src="https://raw.githubusercontent.com/Pollora/.github/main/brand/banners/comb.png" width="100%" alt="Pollora Comb: turn off what your WordPress site does not use">
+    <img src="https://raw.githubusercontent.com/Pollora/.github/main/brand/banners/comb.png" width="100%" alt="Pollora Comb: tidy WordPress and its administration">
   </a>
 </p>
 
@@ -11,9 +11,11 @@
   <a href="LICENSE"><img src="https://img.shields.io/github/license/Pollora/comb" alt="License"></a>
 </p>
 
-Comb cleans WordPress up, for [Pollora](https://pollora.dev) and beyond: it turns off the features a site does not use and trims what WordPress prints in every page. It runs on a classic WordPress, on Bedrock and on Pollora, with nothing to activate: requiring the package is enough.
+Comb tidies WordPress up and makes its administration easier to use: it turns off the features a site does not use, trims what every page prints, and gives the administration a lighter menu, calmer screens and the Pollora look. It runs on a classic WordPress, on Bedrock and on Pollora, with nothing to activate: requiring the package is enough.
 
-> **Status: early release (`0.1`).** The settings, the switches and `wp comb status` can still change before 1.0: pin the version.
+Comb is about two things only: what WordPress does or prints without being asked (the cleanup), and how its administration looks and works (the experience). What gives the WordPress version away, the security headers and the login belong to [pollora/hornet](https://github.com/Pollora/hornet) and [pollora/portcullis](https://github.com/Pollora/portcullis).
+
+> **Status: early release (`0.x`).** The settings, the switches and `wp comb status` can still change before 1.0: pin the version.
 
 ## Installation
 
