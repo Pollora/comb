@@ -104,6 +104,24 @@ final class AdminMenuRegrouping
     }
 
     /**
+     * The script that keeps a group open while one of its rows is the current one. The React screens of WooCommerce
+     * mark their own row as current once loaded, and only on the top-level entry they know (the one with their id):
+     * the group that holds the row was left closed. It runs at load and each time the classes of the menu change.
+     */
+    public static function keepOpenScript(): string
+    {
+        return '(function(){var m=document.getElementById("adminmenu");if(!m||!window.MutationObserver){return}var busy=false;'
+            .'function fix(){if(busy){return}busy=true;'
+            .'m.querySelectorAll("li.menu-top.comb-group").forEach(function(li){'
+            .'var on=li.classList.contains("wp-has-current-submenu");var cur=li.querySelector(".wp-submenu li.current");'
+            .'if(!cur||on){return}'
+            .'var a=li.querySelector(":scope>a.menu-top");'
+            .'[li,a].forEach(function(e){if(e){e.classList.remove("wp-not-current-submenu");e.classList.add("wp-has-current-submenu","wp-menu-open")}})});'
+            .'busy=false}'
+            .'new MutationObserver(fix).observe(m,{subtree:true,attributes:true,attributeFilter:["class"]});fix()})();';
+    }
+
+    /**
      * The address `_wp_menu_output()` prints for a screen under a parent.
      */
     public static function address(string $parent, string $slug): string

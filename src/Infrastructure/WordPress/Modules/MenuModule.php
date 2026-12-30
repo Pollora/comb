@@ -98,6 +98,9 @@ final class MenuModule implements Module
         $hooks->addFilter('submenu_file', $regrouping->submenuFile(...), PHP_INT_MAX);
         $hooks->addAction('in_admin_header', $regrouping->restoreParentFile(...), 0, 0);
         $hooks->addAction('admin_print_styles', self::printStyles(...), 10, 0);
+        $hooks->addAction('admin_print_footer_scripts', static function (): void {
+            echo '<script id="comb-menu-script">'.AdminMenuRegrouping::keepOpenScript().'</script>';
+        }, 20, 0);
     }
 
     /**

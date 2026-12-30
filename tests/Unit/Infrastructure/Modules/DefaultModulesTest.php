@@ -7,6 +7,7 @@ use Pollora\Comb\Domain\Dashboard\Meter;
 use Pollora\Comb\Domain\Menu\Labels;
 use Pollora\Comb\Domain\Module\ModuleKey;
 use Pollora\Comb\Domain\Settings\ModuleSettings;
+use Pollora\Comb\Infrastructure\WordPress\AdminMenuRegrouping;
 use Pollora\Comb\Infrastructure\WordPress\DashboardWidgets;
 use Pollora\Comb\Infrastructure\WordPress\DefaultModules;
 use Pollora\Comb\Infrastructure\WordPress\Modules\AdminModule;
@@ -982,4 +983,11 @@ it('paints the Site Editor background with the colour of the bar when it is give
 
 it('moves the fixed header of WooCommerce under the taller admin bar', function (): void {
     expect(SidebarChrome::css())->toContain('.woocommerce-layout__header{top:var(--wp-admin--admin-bar--height,32px)}');
+});
+
+it('keeps a group open while one of its rows is current, with a script that watches the menu classes', function (): void {
+    $js = AdminMenuRegrouping::keepOpenScript();
+
+    expect($js)->toContain('li.menu-top.comb-group', 'wp-has-current-submenu', 'wp-menu-open', 'MutationObserver')
+        ->and($js)->not()->toContain('</script>');
 });
