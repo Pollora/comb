@@ -129,7 +129,7 @@ enum ModuleKey: string
      */
     public function isLabelsOption(string $option): bool
     {
-        return ($this === self::Menu || $this === self::Notices || $this === self::Dashboard) && $option === 'labels';
+        return in_array($this, [self::Menu, self::Notices, self::Dashboard], true) && $option === 'labels';
     }
 
     /**

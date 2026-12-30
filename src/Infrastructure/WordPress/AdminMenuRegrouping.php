@@ -53,7 +53,7 @@ final class AdminMenuRegrouping
         $this->originalSubmenu = $submenu;
         $this->originalParent = is_string($parentFile) ? $parentFile : '';
 
-        $section = $this->immersion !== null ? ($this->immersion)($menu) : null;
+        $section = $this->immersion instanceof \Closure ? ($this->immersion)($menu) : null;
 
         if ($section !== null && $this->currentMember($section['members']) !== null) {
             // Inside the section: the section alone. Its entries keep their own parents, so nothing else changes.
