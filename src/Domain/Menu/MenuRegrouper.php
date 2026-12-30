@@ -81,6 +81,38 @@ final class MenuRegrouper
     }
 
     /**
+     * The menu of an immersive section: a way back to the dashboard, then only the entries of the section, each with its
+     * own submenu as WordPress built it. Every other entry is left out.
+     *
+     * @param  array<int|string, array<int|string, mixed>>  $menu
+     * @param  array<string, array<int|string, array<int|string, mixed>>>  $submenu
+     * @param  list<string>  $members  the slugs of the entries of the section
+     * @param  string  $back  the text of the way back
+     */
+    public static function immerse(array $menu, array $submenu, array $members, string $back): Regrouping
+    {
+        $kept = [];
+
+        foreach ($menu as $entry) {
+            if (in_array(self::text($entry[2] ?? null), $members, true)) {
+                $kept[] = $entry;
+            }
+        }
+
+        if ($kept === []) {
+            return new Regrouping($menu, $submenu, [], []);
+        }
+
+        $entries = [
+            [$back, 'read', 'index.php', $back, 'menu-top comb-back', 'comb-back', 'dashicons-arrow-left-alt2'],
+            ['', 'read', 'separator-comb', '', 'wp-menu-separator'],
+            ...$kept,
+        ];
+
+        return new Regrouping($entries, array_intersect_key($submenu, array_flip($members)), [], []);
+    }
+
+    /**
      * The groups that can be made: the entries that exist, each claimed by the first group that names it, and only
      * the groups left with two entries or more.
      *

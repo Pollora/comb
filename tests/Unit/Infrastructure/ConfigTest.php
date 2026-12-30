@@ -57,7 +57,7 @@ it('refuses a switch that is neither true nor false', function (): void {
 })->throws(InvalidSettingsException::class, 'COMB_TEST_SWITCH must be true or false, "maybe" given.');
 
 it('applies the package defaults without any configuration', function (): void {
-    expect(SettingsLoader::load()->enabledModules())->toBe([ModuleKey::RandomContent, ModuleKey::HeadLinks, ModuleKey::Emoji, ModuleKey::SelfPings]);
+    expect(SettingsLoader::load()->enabledModules())->toBe([ModuleKey::RandomContent, ModuleKey::HeadLinks, ModuleKey::Emoji, ModuleKey::SelfPings, ModuleKey::Scheme]);
 });
 
 it('reads the configuration of a Pollora application', function (): void {

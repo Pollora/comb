@@ -1,10 +1,14 @@
 {
     "name": "pollora/comb",
-    "description": "Cleans WordPress up: turns off the features a site does not use (random content, feeds, embeds, pings, comments) and trims what every page prints. Works on classic WordPress, Bedrock and Pollora.",
+    "description": "Tidies WordPress and its administration: turns off the features a site does not use, trims what every page prints, and makes the admin lighter and easier to use (menu, notices, lists, dashboard, colour scheme). Works on classic WordPress, Bedrock and Pollora.",
     "type": "library",
     "keywords": [
         "wordpress",
         "cleanup",
+        "admin",
+        "admin-ui",
+        "dashboard",
+        "ux",
         "performance",
         "emoji",
         "oembed",

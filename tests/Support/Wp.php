@@ -31,6 +31,12 @@ final class Wp
     /** @var list<string> */
     public static array $postTypes = ['post', 'page'];
 
+    /** @var list<string> */
+    public static array $taxonomies = ['category', 'post_tag'];
+
+    /** @var array<string, mixed> the options the current user saved */
+    public static array $userOptions = [];
+
     /** @var list<array{0: string, 1: string}> */
     public static array $removedSupport = [];
 
@@ -63,6 +69,8 @@ final class Wp
         self::$home = 'https://example.test';
         self::$posts = [];
         self::$postTypes = ['post', 'page'];
+        self::$taxonomies = ['category', 'post_tag'];
+        self::$userOptions = [];
         self::$removedSupport = [];
         self::$removed = [];
         self::$config = null;

@@ -100,9 +100,22 @@ namespace {
     /**
      * @return array<string, string>
      */
-    function get_post_types(): array
+    function get_post_types(array $args = []): array
     {
         return array_combine(Wp::$postTypes, Wp::$postTypes);
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    function get_taxonomies(array $args = []): array
+    {
+        return array_combine(Wp::$taxonomies, Wp::$taxonomies);
+    }
+
+    function get_user_option(string $option): mixed
+    {
+        return Wp::$userOptions[$option] ?? false;
     }
 
     function remove_post_type_support(string $type, string $feature): void
@@ -190,9 +203,18 @@ namespace {
         /** @var list<string> */
         public array $removed = [];
 
+        /** @var array<string, mixed> */
+        public array $node = [];
+
         public function remove_node(string $id): void
         {
             $this->removed[] = $id;
+        }
+
+        /** @param array<string, mixed> $node */
+        public function add_node(array $node): void
+        {
+            $this->node = $node;
         }
     }
 
