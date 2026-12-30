@@ -127,6 +127,8 @@ final class SidebarChrome
             // The taller admin bar: its items centred, and the menu below it.
             .$all.'#wpadminbar{height:'.$bar.'}'
             .$all.'#wpadminbar #wp-admin-bar-root-default>li:not(#wp-admin-bar-menu-toggle){display:flex;align-items:center;box-sizing:border-box;height:'.$bar.'}'
+            // The fixed header of WooCommerce (its activity panel) sits under the taller bar, not behind it.
+            .$all.'.woocommerce-layout__header{top:'.$bar.'}'
             .$all.'#wpadminbar #wp-admin-bar-root-default{float:left;gap:4px;height:'.$bar.'}'
             .$all.'#wpadminbar #wp-admin-bar-root-default>li>.ab-sub-wrapper{top:100%;margin:0}'
             .$all.str_replace(',', ','.$all, $item).'{display:flex;align-items:center;height:'.$bar.';line-height:'.$bar.'}'

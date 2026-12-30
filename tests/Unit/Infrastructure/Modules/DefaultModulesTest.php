@@ -979,3 +979,7 @@ it('paints the Site Editor background with the colour of the bar when it is give
         ->and(SidebarChrome::css())->not()->toContain('.edit-site-layout')
         ->and(SidebarChrome::css('red;}body{display:none'))->not()->toContain('.edit-site-layout');
 });
+
+it('moves the fixed header of WooCommerce under the taller admin bar', function (): void {
+    expect(SidebarChrome::css())->toContain('.woocommerce-layout__header{top:var(--wp-admin--admin-bar--height,32px)}');
+});
