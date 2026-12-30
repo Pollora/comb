@@ -172,7 +172,7 @@ final class PolishModule implements Module
             .$f.' #adminmenu .wp-submenu li.current>a{background:color-mix(in srgb,currentColor 10%,transparent)}'
 .$f.' #adminmenu .wp-submenu .wp-submenu-head{margin:0 0 2px;padding:6px 12px;font-size:13px;font-weight:600;line-height:18px}'
 .$f.' #adminmenu li.wp-has-current-submenu .wp-submenu .wp-submenu-head{background:transparent}'
-            .$f.' #adminmenu .wp-submenu li>a:hover,'.$f.' #adminmenu .wp-submenu li>a:focus{background:color-mix(in srgb,white 10%,transparent);color:white}'
+            .$f.' #adminmenu .wp-submenu li>a:hover,'.$f.' #adminmenu .wp-submenu li>a:focus{background:color-mix(in srgb,currentColor 14%,transparent)}'
             .'}';
     }
 
@@ -205,15 +205,15 @@ final class PolishModule implements Module
             .$open.' #adminmenu .wp-submenu li>a{box-shadow:none}'
             .$open.' #adminmenu .wp-submenu li>a{border-inline-start:0;border-radius:6px;padding-inline:12px}'
             .$open.' #adminmenu .wp-submenu li.current>a{background:color-mix(in srgb,currentColor 10%,transparent)}'
-            .$open.' #adminmenu .wp-submenu li>a:hover,'.$open.' #adminmenu .wp-submenu li>a:focus{background:color-mix(in srgb,white 10%,transparent);color:white}'
+            .$open.' #adminmenu .wp-submenu li>a:hover,'.$open.' #adminmenu .wp-submenu li>a:focus{background:color-mix(in srgb,currentColor 14%,transparent)}'
             .$open.' #adminmenu .wp-not-current-submenu .wp-submenu{min-width:180px;padding:6px;border:0;border-radius:0 8px 8px 0;box-shadow:0 8px 24px color-mix(in srgb,black 28%,transparent)}'
             .'body.wp-admin #wpadminbar .ab-sub-wrapper{min-width:180px;border-radius:0 0 8px 8px;box-shadow:0 8px 24px color-mix(in srgb,black 28%,transparent)}'
             .'body.wp-admin #wpadminbar .ab-sub-wrapper>.ab-submenu{padding:6px;border-radius:0 0 8px 8px}'
             .'body.wp-admin #wpadminbar .ab-submenu .ab-item{border-radius:6px;padding-inline:12px}'
             .'body.wp-admin #wpadminbar .ab-top-menu>li:hover,body.wp-admin #wpadminbar .ab-top-menu>li.hover{background:transparent}'
             .'body.wp-admin #wpadminbar .ab-top-menu>li>.ab-item{box-sizing:border-box;height:36px;border-radius:8px}'
-            .'body.wp-admin #wpadminbar .ab-top-menu>li:hover>.ab-item,body.wp-admin #wpadminbar .ab-top-menu>li.hover>.ab-item,body.wp-admin #wpadminbar .ab-top-menu>li.menupop:hover>.ab-item,body.wp-admin #wpadminbar .ab-top-menu>li>.ab-item:focus{background:color-mix(in srgb,white 10%,transparent);color:white}'
-            .'body.wp-admin #wpadminbar .menupop .ab-sub-wrapper .ab-submenu li:hover>.ab-item,body.wp-admin #wpadminbar .menupop .ab-sub-wrapper .ab-submenu li>.ab-item:focus,body.wp-admin #wpadminbar .menupop .ab-sub-wrapper .ab-submenu li>.ab-item:hover{background:color-mix(in srgb,white 10%,transparent);color:white}'
+            .'body.wp-admin #wpadminbar .ab-top-menu>li:hover>.ab-item,body.wp-admin #wpadminbar .ab-top-menu>li.hover>.ab-item,body.wp-admin #wpadminbar .ab-top-menu>li>.ab-item:focus{background:color-mix(in srgb,white 10%,transparent);color:inherit}'
+            .'body.wp-admin #wpadminbar .ab-submenu li:hover>.ab-item,body.wp-admin #wpadminbar .ab-submenu li>.ab-item:focus{background:color-mix(in srgb,currentColor 14%,transparent)}'
             .$open.'{--comb-menu-width:'.$w.'}'
             .$open.':not(.comb-has-user) #adminmenu{display:flex;flex-direction:column;min-height:calc(100vh - var(--wp-admin--admin-bar--height,32px) - 24px)}'
             .$open.':not(.comb-has-user) #adminmenu #collapse-menu{margin-block-start:auto}'
