@@ -120,7 +120,8 @@ final class SidebarChrome
             .'html.wp-toolbar:has(body.'.self::HEAD_CLASS.'){--wp-admin--admin-bar--height:'.self::BAR.'px}'
             // The taller admin bar: its items centred, and the menu below it.
             .$all.'#wpadminbar{height:'.$bar.'}'
-            .$all.'#wpadminbar #wp-admin-bar-root-default>li:not(#wp-admin-bar-menu-toggle){display:flex;align-items:center;height:'.$bar.'}'
+            .$all.'#wpadminbar #wp-admin-bar-root-default>li:not(#wp-admin-bar-menu-toggle){display:flex;align-items:center;box-sizing:border-box;height:'.$bar.'}'
+            .$all.'#wpadminbar #wp-admin-bar-root-default{float:left;height:'.$bar.'}'
             .$all.str_replace(',', ','.$all, $item).'{display:flex;align-items:center;height:'.$bar.';line-height:'.$bar.'}'
             .$all.'#wpadminbar .ab-item:before,'.$all.'#wpadminbar .ab-icon:before{position:static;float:none;top:auto;padding:0}'
             .'body.wp-admin.sticky-menu.'.self::HEAD_CLASS.' #adminmenuwrap{top:'.$bar.'}'

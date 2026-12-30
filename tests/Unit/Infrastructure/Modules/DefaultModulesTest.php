@@ -955,3 +955,9 @@ it('gives the folded menu the same plain look as the open one: no arrow, no bar 
 
     expect($css)->toContain('body.wp-admin.folded #adminmenuwrap', 'body.wp-admin.folded #adminmenu a.menu-top{box-shadow:none}', 'body.wp-admin.folded #adminmenu li.menu-top::after{display:none}', 'body.wp-admin.folded #adminmenu .wp-submenu{min-width:180px', 'border-radius:8px', 'wp-has-current-submenu .wp-submenu .wp-submenu-head{background:transparent}');
 });
+
+it('keeps the bar items inside the bar: border-box items, and the left list floats so the right one stays on the same line', function (): void {
+    $css = SidebarChrome::css();
+
+    expect($css)->toContain('align-items:center;box-sizing:border-box;height:var(--wp-admin--admin-bar--height', '#wp-admin-bar-root-default{float:left;height:var(--wp-admin--admin-bar--height');
+});
