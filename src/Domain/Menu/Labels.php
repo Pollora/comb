@@ -14,7 +14,7 @@ namespace Pollora\Comb\Domain\Menu;
 final class Labels
 {
     /** The translations of the default label of the content entry. */
-    public const DEFAULT_CONTENT = [
+    public const array DEFAULT_CONTENT = [
         'Content' => [
             'en' => 'Content',
             'fr' => 'Contenus',
@@ -27,7 +27,7 @@ final class Labels
     ];
 
     /** The translations of the default title of the notices panel. */
-    public const DEFAULT_NOTIFICATIONS = [
+    public const array DEFAULT_NOTIFICATIONS = [
         'Notifications' => [
             'en' => 'Notifications',
             'fr' => 'Notifications',
@@ -40,7 +40,7 @@ final class Labels
     ];
 
     /** The translations of the default text of an empty notifications drawer. */
-    public const DEFAULT_EMPTY = [
+    public const array DEFAULT_EMPTY = [
         'No notifications' => [
             'en' => 'No notifications',
             'fr' => 'Aucune notification',
@@ -53,7 +53,7 @@ final class Labels
     ];
 
     /** The translations of the default label of the shop entry. */
-    public const DEFAULT_SHOP = [
+    public const array DEFAULT_SHOP = [
         'Shop' => [
             'en' => 'Shop',
             'fr' => 'Boutique',
@@ -66,7 +66,7 @@ final class Labels
     ];
 
     /** The translations of the link that leaves the shop for the dashboard; short, the menu is narrow. */
-    public const DEFAULT_BACK = [
+    public const array DEFAULT_BACK = [
         'Dashboard' => [
             'en' => 'Dashboard',
             'fr' => 'Tableau de bord',
@@ -79,7 +79,7 @@ final class Labels
     ];
 
     /** The translations of the texts of the dashboard widgets. */
-    public const DEFAULT_DASHBOARD = [
+    public const array DEFAULT_DASHBOARD = [
         'Quick Actions' => [
             'en' => 'Quick Actions',
             'fr' => 'Actions rapides',
