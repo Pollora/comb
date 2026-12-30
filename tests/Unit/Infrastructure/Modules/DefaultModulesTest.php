@@ -959,7 +959,7 @@ it('gives the folded menu the same plain look as the open one: no arrow, no bar 
 it('keeps the bar items inside the bar: border-box items, and the left list floats so the right one stays on the same line', function (): void {
     $css = SidebarChrome::css();
 
-    expect($css)->toContain('align-items:center;box-sizing:border-box;height:var(--wp-admin--admin-bar--height', '#wp-admin-bar-root-default{float:left;height:var(--wp-admin--admin-bar--height', '#wp-admin-bar-root-default>li>.ab-sub-wrapper{top:100%', '#wp-admin-bar-root-default>li:not([class*="site-status-badge"])>.ab-item{height:36px;line-height:36px}');
+    expect($css)->toContain('align-items:center;box-sizing:border-box;height:var(--wp-admin--admin-bar--height', '#wp-admin-bar-root-default{float:left;gap:4px;height:var(--wp-admin--admin-bar--height', '#wp-admin-bar-root-default>li>.ab-sub-wrapper{top:100%', '#wp-admin-bar-root-default>li:not([class*="site-status-badge"])>.ab-item{height:36px;line-height:36px}');
 });
 
 it('gives the sub-menus of the top bar the corners and the hover of the side menu fly-outs', function (): void {
