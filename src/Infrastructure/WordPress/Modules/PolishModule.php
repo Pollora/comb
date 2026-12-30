@@ -170,6 +170,7 @@ final class PolishModule implements Module
             .$f.' #adminmenu .wp-submenu li>a{border-inline-start:0;border-radius:6px;padding-inline:12px;box-shadow:none}'
             .$f.' #adminmenu .wp-submenu li.current>a{background:color-mix(in srgb,currentColor 10%,transparent)}'
 .$f.' #adminmenu .wp-submenu .wp-submenu-head{margin:0 0 2px;padding:6px 12px;font-size:13px;font-weight:600;line-height:18px}'
+.$f.' #adminmenu li.wp-has-current-submenu .wp-submenu .wp-submenu-head{background:transparent}'
             .$f.' #adminmenu .wp-submenu li>a:hover,'.$f.' #adminmenu .wp-submenu li>a:focus{background:color-mix(in srgb,currentColor 14%,transparent)}'
             .'}';
     }
