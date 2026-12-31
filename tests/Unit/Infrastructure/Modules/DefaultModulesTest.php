@@ -640,7 +640,7 @@ it('hides the meta boxes by default, unless the user saved a choice for the scre
 it('widens the menu where it is open, in the four places core writes its width and the Woo header', function (): void {
     $css = static fn (int $width): string => PolishModule::css(new ModuleSettings(ModuleKey::Polish, true, ['cards' => false, 'primary_actions' => false, 'screen_links' => false, 'table_rows' => false, 'content_panel' => false, 'filter_tabs' => false, 'status_pills' => false, 'menu_width' => $width]));
 
-    expect($css(240))->toContain('@media (min-width:961px)', 'body.wp-admin:not(.folded) #adminmenuwrap', '#adminmenu{width:240px}', '.wp-not-current-submenu .wp-submenu{left:calc(100% + 12px)}', '#adminmenu>li{margin-inline:12px}', '#adminmenu a.menu-top{box-shadow:none}', 'li.menu-top:not(.current,.wp-has-current-submenu):hover', 'li.menu-top.wp-has-current-submenu:hover{background-color:transparent}', 'color-mix(in srgb,white 10%,transparent)', 'a.wp-has-current-submenu::after', 'li.menu-top::after{display:none}', '.wp-menu-open .wp-submenu{background:transparent}', '.wp-submenu li>a{box-shadow:none}', '.wp-submenu li>a{border-inline-start:0;border-radius:6px', '.wp-submenu li.current>a{background:color-mix', '.wp-not-current-submenu .wp-submenu{min-width:180px;padding:6px;border:0;border-radius:0 8px 8px 0', '#collapse-menu{margin-block-start:auto}', '#wpadminbar{box-sizing:border-box;padding-inline:12px}', '#wpfooter{margin-left:240px}', 'calc(100% - 240px)')
+    expect($css(240))->toContain('@media (min-width:961px)', 'body.wp-admin:not(.folded) #adminmenuwrap', '#adminmenu{width:240px}', '.wp-not-current-submenu .wp-submenu{inset-inline-start:calc(100% + 12px)}', '#adminmenu>li{margin-inline:12px}', '#adminmenu a.menu-top{box-shadow:none}', 'li.menu-top:not(.current,.wp-has-current-submenu):hover', 'li.menu-top.wp-has-current-submenu:hover{background-color:transparent}', 'color-mix(in srgb,white 10%,transparent)', 'a.wp-has-current-submenu::after', 'li.menu-top::after{display:none}', '.wp-menu-open .wp-submenu{background:transparent}', '.wp-submenu li>a{box-shadow:none}', '.wp-submenu li>a{border-inline-start:0;border-radius:6px', '.wp-submenu li.current>a{background:color-mix', '.wp-not-current-submenu .wp-submenu{min-width:180px;padding:6px;border:0;border-radius:0;border-start-end-radius:8px;border-end-end-radius:8px', '#collapse-menu{margin-block-start:auto}', '#wpadminbar{box-sizing:border-box;padding-inline:12px}', '#wpfooter{margin-inline-start:240px}', 'calc(100% - 240px)')
         ->and($css(1000))->toContain('width:400px')->not->toContain('1000px')
         ->and($css(160))->toBe('')
         ->and($css(0))->toBe('');
@@ -679,7 +679,7 @@ it('puts the content on a panel with a rounded corner drawn in the colour of the
     $off = ['cards' => false, 'primary_actions' => false, 'screen_links' => false, 'table_rows' => false, 'status_pills' => false, 'menu_width' => 0];
     $css = PolishModule::css(new ModuleSettings(ModuleKey::Polish, true, [...$off, 'content_panel' => true]));
 
-    expect($css)->toContain('@media (min-width:783px){', '--comb-page:Canvas;background:Canvas', '#adminmenuback::after{', 'left:100%', 'background-color:inherit', 'radial-gradient(circle at 100% 100%,transparent var(--wpds-border-radius-xl,12px),black 0)')
+    expect($css)->toContain('@media (min-width:783px){', '--comb-page:Canvas;background:Canvas', '#adminmenuback::after{', 'inset-inline-start:100%', '.rtl #adminmenuback::after', 'background-color:inherit', 'radial-gradient(circle at 100% 100%,transparent var(--wpds-border-radius-xl,12px),black 0)')
         ->and(PolishModule::css(new ModuleSettings(ModuleKey::Polish, true, [...$off, 'content_panel' => false])))->toBe('');
 });
 
@@ -966,13 +966,13 @@ it('keeps the bar items inside the bar: border-box items, and the left list floa
 it('gives the sub-menus of the top bar the corners and the hover of the side menu fly-outs', function (): void {
     $css = PolishModule::css(new ModuleSettings(ModuleKey::Polish, true, ['cards' => false, 'primary_actions' => false, 'screen_links' => false, 'table_rows' => false, 'content_panel' => false, 'filter_tabs' => false, 'status_pills' => false, 'menu_width' => 240, 'folded_width' => 0]));
 
-    expect($css)->toContain('#wpadminbar .ab-sub-wrapper{min-width:180px;border-radius:0 0 8px 8px', '.ab-top-menu>li>.ab-item{box-sizing:border-box;height:36px;border-radius:8px}', '.ab-submenu .ab-item{border-radius:6px');
+    expect($css)->toContain('#wpadminbar .ab-sub-wrapper{min-width:180px;border-radius:0 0 8px 8px', '.ab-top-menu>li>.ab-item{box-sizing:border-box;height:36px;border-radius:8px}', '.ab-submenu .ab-item{border-radius:6px', '#wpadminbar:not(.mobile)>#wp-toolbar .ab-top-menu>li:hover>.ab-item .ab-label', '.ab-item:focus::before{color:inherit}');
 });
 
 it('ties the bar and the menu to the content with a small corner drawn from the menu colour', function (): void {
     $css = SidebarChrome::css();
 
-    expect($css)->toContain('#adminmenuwrap::after{content:"";position:absolute', 'background:inherit', 'radial-gradient(circle at 100% 100%,transparent 11.5px,black 12px)', '.rtl #adminmenuwrap::after');
+    expect($css)->toContain('#adminmenuwrap::after{content:"";position:absolute', 'background:inherit', 'radial-gradient(circle at 100% 100%,transparent 11.5px,black 12px)', 'body.wp-admin.rtl.comb-has-head #adminmenuwrap::after');
 });
 
 it('paints the Site Editor background with the colour of the bar when it is given one, and only a hex colour', function (): void {
