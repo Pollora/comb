@@ -3,6 +3,7 @@
     "surface": {
         "config:comb.admin": "key",
         "config:comb.comments": "key",
+        "config:comb.dashboard": "key",
         "config:comb.embeds": "key",
         "config:comb.emoji": "key",
         "config:comb.emoji.admin": "key",
@@ -10,10 +11,15 @@
         "config:comb.enabled": "key",
         "config:comb.feeds": "key",
         "config:comb.head_links": "key",
+        "config:comb.lists": "key",
         "config:comb.menu": "key",
         "config:comb.nice_search": "key",
+        "config:comb.notices": "key",
         "config:comb.pings": "key",
+        "config:comb.polish": "key",
         "config:comb.random_content": "key",
+        "config:comb.scheme": "key",
+        "config:comb.screen": "key",
         "config:comb.self_pings": "key"
     }
 }
