@@ -4,8 +4,12 @@ All notable changes to this package are documented here. The format follows [Kee
 
 ## Unreleased
 
+## 0.4.0 - 2026-12-30
+
 ### Changed
 
+- The `scheme` module is **on by default**: the administration takes the Pollora colours for every user who never picked a colour scheme. `'scheme' => false` keeps the colours WordPress gives it.
+- The `content` option of the `menu` module is on once the module is: the post types are gathered into one entry, media stay apart. `'content' => false` keeps the menu of WordPress with the `groups` alone, as in 0.3.0.
 - The description of the package: Comb tidies WordPress and makes its administration easier to use, two axes (the cleanup and the experience), and says what it leaves to Hornet and Portcullis.
 
 ### Added
@@ -17,7 +21,7 @@ All notable changes to this package are documented here. The format follows [Kee
 - The `lists` module (off by default), in pure CSS: the ID of the post first among the row actions in every list of posts (`row_ids`), row actions always visible (`row_actions`, off by default), the Save bar of the classic settings screens stuck to the bottom (`sticky_save`), the header row of the list tables stuck under the admin bar (`sticky_header`), and a `density` option (`'comfortable'` or `'compact'`) for the rows.
 - The `polish` module (off by default): `cards` gives the boxes, cards and tables of the administration one thin border, one corner radius (`--comb-radius`) and no shadow; `primary_actions` fills the Add button next to a screen title with the accent of the colour scheme; `screen_links` turns the Screen Options and Help tabs into two small icons; `status_pills` shows the states after a title in the lists (Draft, Pending, Scheduled, Private...) as small pills.
 - The `screen` module (off by default): default Screen Options for the administration, never over a value the user saved. Option `per_page` (50, 0 leaves WordPress alone) sets the items per page of the list tables; `hidden_columns` and `hidden_meta_boxes` hide columns and meta boxes by default.
-- The `dashboard` module (on by default): four widgets in the look of the cards (quick actions, pending updates, server health, content counts) and the titles of the boxes of the dashboard at one size.
+- The `dashboard` module (off by default): four widgets in the look of the cards (quick actions, pending updates, server health, content counts) and the titles of the boxes of the dashboard at one size.
 - The `site_header` and `user_card` options of the `menu` module (on): the name of the site and the fold button in the admin bar above the menu, which shares its width, and a card pinned at the bottom of the menu with the avatar, name and role of the user and a box that opens on hover (profile, log out), the account entry of the admin bar going; the folded menu keeps both. Screens 961 pixels wide and more. The `comb_account_actions` filter adds entries to the box.
 - The `menu_width` option (`240`) and the `folded_width` option (`64`) of the `polish` module: the width of the side menu and of the folded menu; and the options `table_rows`, `content_panel` and `filter_tabs` (the lists with one row height and a thin line, the content on a white panel with a rounded corner tied to the bar and the menu by a 12 pixel corner of the menu colour, the filters above a list as tabs).
 - The sub-menus of the side menu, folded or not, and of the admin bar share one look (rounded, a soft shadow, a plain hover; the bar's sub-menu flat against its parent, the side one flat against the menu).
