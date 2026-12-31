@@ -138,7 +138,7 @@ final class SidebarChrome
             // The corner that ties the bar and the menu to the content: a quarter disc of the menu colour, cut out of a square
             // sitting against the menu at the top of the content.
             .$all.'#adminmenuwrap::after{content:"";position:absolute;inset-block-start:0;inset-inline-start:100%;width:'.self::CORNER.'px;height:'.self::CORNER.'px;background:inherit;pointer-events:none;-webkit-mask:radial-gradient(circle at 100% 100%,transparent '.(self::CORNER - 0.5).'px,black '.self::CORNER.'px);mask:radial-gradient(circle at 100% 100%,transparent '.(self::CORNER - 0.5).'px,black '.self::CORNER.'px)}'
-            .$all.'.rtl #adminmenuwrap::after{-webkit-mask-image:radial-gradient(circle at 0 100%,transparent '.(self::CORNER - 0.5).'px,black '.self::CORNER.'px);mask-image:radial-gradient(circle at 0 100%,transparent '.(self::CORNER - 0.5).'px,black '.self::CORNER.'px)}'
+            .'body.wp-admin.rtl.'.self::HEAD_CLASS.' #adminmenuwrap::after{-webkit-mask-image:radial-gradient(circle at 0 100%,transparent '.(self::CORNER - 0.5).'px,black '.self::CORNER.'px);mask-image:radial-gradient(circle at 0 100%,transparent '.(self::CORNER - 0.5).'px,black '.self::CORNER.'px)}'
             .'body.wp-admin.sticky-menu.'.self::HEAD_CLASS.' #adminmenuwrap{top:'.$bar.'}'
             // The site and the fold button, in the bar in both states, on the edge of the menu: the button is at the end
             // of the name when the menu is open, and in front of the name when it is folded.
@@ -187,11 +187,12 @@ final class SidebarChrome
             .$folded.'#adminmenu .comb-user{width:var(--comb-rail-width,36px);padding:8px 0 16px}'
             .$folded.'#adminmenu .comb-user__box{width:36px;margin-inline:auto}'
             .$folded.'#adminmenu .comb-user__card,'.$folded.'#adminmenu .comb-user__card:hover,'.$folded.'#adminmenu .comb-user__card:focus{justify-content:center;padding:0;border-radius:50%;background-image:none}'
-            .$folded.'#adminmenu .comb-user:hover .comb-user__card,'.$folded.'#adminmenu .comb-user:focus-within .comb-user__card{border-radius:50% 0 0 50%;background-image:'.$wash(14).'}'
+            .$folded.'#adminmenu .comb-user:hover .comb-user__card,'.$folded.'#adminmenu .comb-user:focus-within .comb-user__card{border-radius:50%;border-start-end-radius:0;border-end-end-radius:0;background-image:'.$wash(14).'}'
             .$folded.'#adminmenu .comb-user__card img{width:24px;height:24px}'
             .$folded.'#adminmenu .comb-user__text,'.$folded.'#adminmenu .comb-user__card>.comb-user__icon{display:none}'
             .$folded.'#adminmenu .comb-user__pop{inset-inline:auto;inset-inline-start:100%;bottom:0;min-width:190px}'
-            .$folded.'#adminmenu .comb-user__menu{border-radius:0 12px 12px 0;box-shadow:8px 0 16px color-mix(in srgb,black 18%,transparent)}'
+            .$folded.'#adminmenu .comb-user__menu{border-radius:0;border-start-end-radius:12px;border-end-end-radius:12px;box-shadow:8px 0 16px color-mix(in srgb,black 18%,transparent)}'
+            .'body.wp-admin.rtl.folded.'.self::USER_CLASS.' #adminmenu .comb-user__menu{box-shadow:-8px 0 16px color-mix(in srgb,black 18%,transparent)}'
             .($chrome !== null && preg_match('/^#[0-9a-f]{3,8}$/i', $chrome) === 1 ? $all.'.edit-site-layout{background-color:'.$chrome.'}'.$all.'.edit-site-sidebar__screen-wrapper>[class*="items-column"]>[class*="items-row"]:first-child{background-color:transparent}' : '')
             .'}';
     }

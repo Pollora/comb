@@ -4,6 +4,11 @@ All notable changes to this package are documented here. The format follows [Kee
 
 ## Unreleased
 
+### Fixed
+
+- The administration is laid out correctly on a right-to-left site: the content margin, the fly-out menus, the rounded corners and the corner that ties the menu to the content now follow the reading direction instead of assuming left-to-right. The selector of the corner under `.rtl` never matched, and now does.
+- In the top bar, the label and the icon of an entry keep their colour on hover, where the colour scheme painted them with its focus colour (`polish` module).
+
 ## 0.4.0 - 2026-12-30
 
 ### Changed
